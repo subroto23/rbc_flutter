@@ -15,6 +15,7 @@ import android.os.Build
 import android.os.Handler
 import android.os.Looper
 import android.os.PowerManager
+import android.os.SystemClock
 import android.util.Log
 import androidx.annotation.RequiresApi
 import java.io.File
@@ -39,14 +40,21 @@ object LauncherMood {
     private const val DAY = 24 * 60 * 60 * 1000L
     private const val LAST_OPEN = "last_open"
     private const val SETTLE = 5_000L
+    private const val UNDO = 9_000L
     private const val RETRY = 15 * 60 * 1000L
 
     private val handler = Handler(Looper.getMainLooper())
     private var showing = false
+    private var replaced = -1
+    private var replacedAt = 0L
 
     fun opened(context: Context) {
         showing = true
         handler.removeCallbacksAndMessages(null)
+        // Back right after a change: Android acts on it only about ten seconds later and would then close this
+        // screen, so take the change back. It is made again when the app is left.
+        if (replaced >= 0 && SystemClock.elapsedRealtime() - replacedAt < UNDO) wear(context.applicationContext, replaced)
+        replaced = -1
         touch(context)
     }
 
@@ -67,6 +75,8 @@ object LauncherMood {
             val stage = due(app)
             if (stage != current(app)) {
                 if (busy(app)) return alarm(app, System.currentTimeMillis() + RETRY)
+                replaced = current(app)
+                replacedAt = SystemClock.elapsedRealtime()
                 wear(app, stage)
             }
         } catch (e: Exception) {
@@ -165,7 +175,7 @@ object LauncherMood {
         stages.map { last + it.afterDays * DAY }.firstOrNull { it > now }?.let { alarm(context, it) }
     }
 
-    /** Inexact and without waking the phone: no extra permission, no battery cost. */
+    /** Within an hour of [at], and without waking the phone: no extra permission, no battery cost. */
     private fun alarm(context: Context, at: Long) {
         val intent = PendingIntent.getBroadcast(
             context,
@@ -173,7 +183,8 @@ object LauncherMood {
             Intent(context, LauncherMoodReceiver::class.java),
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
         )
-        (context.getSystemService(Context.ALARM_SERVICE) as AlarmManager).set(AlarmManager.RTC, at, intent)
+        (context.getSystemService(Context.ALARM_SERVICE) as AlarmManager)
+            .setWindow(AlarmManager.RTC, at, AlarmManager.INTERVAL_HOUR, intent)
     }
 }
 

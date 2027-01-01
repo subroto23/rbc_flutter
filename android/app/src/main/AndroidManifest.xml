@@ -25,6 +25,13 @@
 
       <meta-data android:name="io.flutter.embedding.android.NormalTheme" android:resource="@style/NormalTheme" />
 
+      <!-- Not a launcher icon. getLaunchIntentForPackage() prefers INFO, so notifications and shortcuts open this
+           activity itself and keep working when the alias they were made under is switched off. -->
+      <intent-filter>
+        <action android:name="android.intent.action.MAIN" />
+        <category android:name="android.intent.category.INFO" />
+      </intent-filter>
+
     </activity>
 
     <!-- The launcher icon changes while the app stays unopened (LauncherMood.kt). Exactly one alias is on.
