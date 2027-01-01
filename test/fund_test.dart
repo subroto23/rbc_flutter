@@ -78,6 +78,88 @@ void main() {
     await close(t);
   });
 
+  /// আয় লেখার ফর্ম খুলে সংরক্ষণ করলে সার্ভারে যা যায়
+  Future<List<(String, Object?)>> income(WidgetTester t, Future<void> Function() fill, {Map<String, Object?>? campaign, bool noList = false}) async {
+    final sent = <(String, Object?)>[];
+    final data = jsonDecode(jsonEncode(fund['mgr'])) as Map;
+    final payload = data['payload'] as Map;
+    if (campaign != null) (payload['event'] as Map)['campaign'] = campaign;
+    if (noList) {
+      (payload['event'] as Map).remove('campaign');
+      payload['pledges'] = [];
+    }
+    ApiClient.instance.cache.clear();
+    await open(t, (o) {
+      if (o.method != 'GET' && o.path.contains('/funds/')) {
+        sent.add((o.path.split('/funds/').last, o.data));
+        return (201, {'payload': o.path.endsWith('/pledges') ? [{'_id': 'new1', 'name': 'নতুন দাতা'}] : {'_id': 'x'}});
+      }
+      return o.path.endsWith('/plan') ? (200, {'payload': {'items': [], 'can': {}}}) : (200, data);
+    }, 'rbc');
+    await t.tap(find.text('আয় লিখুন'));
+    for (var i = 0; i < 5; i++) {
+      await t.pump(const Duration(milliseconds: 200));
+    }
+    expect(find.text('গ্রামবাসীর চাঁদা ও প্রণামী'), findsOneWidget);
+    expect(find.text('প্রণামী'), findsNothing);
+    await fill();
+    await t.pump(const Duration(milliseconds: 300));
+    await t.tap(find.text('সংরক্ষণ'));
+    for (var i = 0; i < 5; i++) {
+      await t.pump(const Duration(milliseconds: 100));
+    }
+    await close(t);
+    return sent;
+  }
+
+  Finder box(String hint) => find.ancestor(of: find.text(hint), matching: find.byType(TextField)).first;
+  Future<void> type(WidgetTester t, String hint, String text) async {
+    await t.tap(box(hint));
+    await t.pump(const Duration(milliseconds: 200));
+    await t.enterText(box(hint), text);
+    await t.pump(const Duration(milliseconds: 300));
+  }
+
+  testWidgets('a villager is picked from the pronami list and paid there', (t) async {
+    final sent = await income(t, () async {
+      await type(t, 'প্রণামীর তালিকা থেকে নাম খুঁজুন', 'গোপাল');
+      await t.tap(find.text('গোপাল সরকার').last);
+      await t.pump(const Duration(milliseconds: 300));
+      expect(find.text('আগে জমা'), findsOneWidget);
+      await t.tap(find.textContaining('বাকি পুরোটা দিলেন'));
+    });
+    expect(sent, hasLength(1));
+    expect(sent.single.$1, endsWith('/pledges/6b37b2e83d4b19ac3aed2cc1/pay'));
+    expect((sent.single.$2 as Map)['amount'], 750);
+  });
+
+  testWidgets('a new name joins the list before the payment', (t) async {
+    final sent = await income(t, () async {
+      await type(t, 'প্রণামীর তালিকা থেকে নাম খুঁজুন', 'নতুন দাতা');
+      await t.testTextInput.receiveAction(TextInputAction.done);
+      await t.pump(const Duration(milliseconds: 300));
+      await t.tap(find.text('নতুন নাম হিসেবে তালিকায় যোগ করুন'));
+      await t.pump(const Duration(milliseconds: 300));
+      await type(t, 'ধার্য কত (ঐচ্ছিক)', '300');
+      await type(t, '০', '100');
+    });
+    expect([for (final s in sent) s.$1.split('/').skip(1).join('/')], ['pledges', 'pledges/new1/pay']);
+    expect((sent.first.$2 as Map)['pledges'], [{'name': 'নতুন দাতা', 'amount': 300}]);
+  });
+
+  testWidgets('without a name, or with a closed or missing list, nothing is sent', (t) async {
+    expect(await income(t, () => type(t, '০', '100')), isEmpty);
+    expect(await income(t, () async {
+      await type(t, '০', '100');
+      await type(t, 'প্রণামীর তালিকা থেকে নাম খুঁজুন', 'গোপা');
+    }), isEmpty, reason: 'half typed name');
+    expect(await income(t, () => type(t, '০', '100'), campaign: {'title': 'x', 'status': 'closed'}), isEmpty);
+    expect(await income(t, () async {
+      await type(t, '০', '100');
+      expect(find.text('প্রণামীর তালিকা খুলতে যান'), findsOneWidget);
+    }, noList: true), isEmpty);
+  });
+
   test('fund links open the native pages', () {
     expect(nativeScreen('https://rbcweb.site/fund/abc#cash'), isA<FundPage>().having((p) => p.id, 'id', 'abc').having((p) => p.tab, 'tab', 'cash'));
     expect(nativeScreen('https://evil.com/fund'), isNull);

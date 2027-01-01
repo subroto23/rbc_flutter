@@ -21,6 +21,11 @@ const _giver = {
   'transfer': ('কোন তহবিল থেকে', 'যেমন: ক্লাবের সাধারণ তহবিল'),
   'other': ('কার কাছ থেকে', 'নাম (ঐচ্ছিক)'),
 };
+
+/// গ্রামবাসীর চাঁদা ও প্রণামী একই জিনিস: নতুন লেখায় একটিই বাছাই, নাম আসে প্রণামীর তালিকা থেকে।
+/// আগে আলাদা করে লেখা "প্রণামী" এন্ট্রি যেমন ছিল তেমনই থাকে।
+final _newSources = {...fundSources, 'chada': 'গ্রামবাসীর চাঁদা ও প্রণামী'}..remove('pronami');
+const _listed = {'chada', 'pronami'};
 const _giverRequired = {'guest', 'sponsor', 'transfer'};
 const _holder = {
   'income': 'টাকা কার হাতে জমা হলো',
@@ -50,6 +55,10 @@ class _EntrySheetState extends State<EntrySheet> {
   late final J f;
   bool _busy = false;
   String _newGroup = '';
+
+  /// তালিকায় নেই এমন নতুন নামের ধার্য, আর যোগ হওয়ার পর তার (নাম, id): জমা আটকে গেলে আবার চাপলে নামটি দুবার যোগ হয় না
+  String _newFixed = '', _newOk = '';
+  (String, String)? _made;
 
   J get _data => widget.scope.data;
   bool get _manager => widget.scope.manager;
@@ -171,6 +180,13 @@ class _EntrySheetState extends State<EntrySheet> {
   J? get _item => _items.where((i) => idOf(i) == _s('itemId') && _s('itemId').isNotEmpty).firstOrNull;
   List<J> get _pledges => maps(_data['pledges']);
   J? get _pledge => _pledges.where((p) => idOf(p) == _s('pledgeId')).firstOrNull;
+  J get _campaign => mapOf(widget.scope.event['campaign']);
+
+  /// নতুন চাঁদা/প্রণামী: নাম প্রণামীর তালিকা থেকে (তালিকা যুক্ত না থাকলে তহবিলের নিজের ধার্য তালিকা থেকে)
+  bool get _fromList => _entry == null && f['kind'] == 'income' && f['source'] == 'chada';
+  bool get _listClosed => _fromList && _campaign['status'] == 'closed';
+  bool get _noList => _fromList && _campaign.isEmpty && _pledges.isEmpty;
+  bool get _toPronami => _fromList && _campaign.isNotEmpty && (_pledge == null || truthy(_pledge!['linked']));
   List<J> get _advances => [for (final a in maps(_data['advances'])) if (numOf(a['left']) > 0 || idOf(a) == _s('advanceId')) a];
 
   List<Opt> get _itemOptions {
@@ -238,6 +254,11 @@ class _EntrySheetState extends State<EntrySheet> {
     final party = _s('party').trim(), category = _s('category').trim();
     final error = switch (kind) {
       _ when amount <= 0 => 'টাকার পরিমাণ লিখুন',
+      'income' when _listClosed => 'প্রণামীর তালিকা বন্ধ; এখন আর জমা লেখা যাবে না',
+      'income' when _noList => 'আগে প্রণামীর তালিকা খুলুন',
+      'income' when _fromList && party.isEmpty => 'প্রণামীর তালিকা থেকে নাম বাছুন',
+      // আধা লেখা নাম যেন ভুল করে নতুন নাম হয়ে তালিকায় না ঢোকে: নতুন নামে আলাদা করে টিক লাগে
+      'income' when _fromList && _s('pledgeId').isEmpty && _newOk != party => '“$party” তালিকায় নেই। তালিকা থেকে নাম বাছুন, অথবা নতুন নাম হলে টিক দিন',
       'income' when _giverRequired.contains(source) && party.isEmpty => '${_giver[source]!.$1} লিখুন',
       'advance' || 'out' when party.isEmpty => '${_party[kind]} — লিখুন',
       'refund' when _s('advanceId').isEmpty => 'কোন অগ্রিমের টাকা ফেরত এলো, বাছুন',
@@ -274,8 +295,28 @@ class _EntrySheetState extends State<EntrySheet> {
         ]);
         if (made.isNotEmpty) body['itemId'] = idOf(made.first);
       }
-      _entry == null ? await FundApi.addEntry(widget.scope.id, body) : await FundApi.editEntry(widget.scope.id, idOf(_entry!), body);
-      notifySuccess(_manager ? 'হিসাবে যোগ হয়েছে' : 'জমা হয়েছে · ম্যানেজারের অনুমোদনের অপেক্ষায়');
+      // চাঁদা ও প্রণামী: তালিকায় না থাকলে নামটি আগে তালিকায় যোগ হয়, তারপর সেই নামেই জমা
+      final pronami = _toPronami;
+      if (_fromList && _s('pledgeId').isEmpty) {
+        if (_made?.$1 != party) {
+          final made = (await FundApi.addPledges(widget.scope.id, [
+            {'name': party, 'amount': numOf(_newFixed)},
+          ]))
+              .firstOrNull;
+          if (made == null) {
+            widget.scope.reload();
+            throw '“$party” তালিকায় আগে থেকেই আছে; তালিকা থেকে নামটি বাছুন';
+          }
+          _made = (party, idOf(made));
+        }
+        body['pledgeId'] = _made!.$2;
+      }
+      if (pronami) {
+        await FundApi.payPledge(widget.scope.id, str(body['pledgeId']), {'amount': amount, 'note': f['note'], 'date': f['date'], 'method': f['method'], if (_manager) 'holder': f['holder']});
+      } else {
+        _entry == null ? await FundApi.addEntry(widget.scope.id, body) : await FundApi.editEntry(widget.scope.id, idOf(_entry!), body);
+      }
+      notifySuccess(pronami ? 'প্রণামীর তালিকা ও তহবিলে জমা হয়েছে' : _manager ? 'হিসাবে যোগ হয়েছে' : 'জমা হয়েছে · ম্যানেজারের অনুমোদনের অপেক্ষায়');
       widget.onSaved();
       widget.onClose();
     } catch (e) {
@@ -298,7 +339,7 @@ class _EntrySheetState extends State<EntrySheet> {
       onClose: widget.onClose,
       title: _entry != null ? 'এন্ট্রি বদলান' : 'নতুন লেনদেন',
       footer: hs([
-        ex(T(_manager ? 'আপনি ম্যানেজার: সরাসরি হিসাবে যোগ হবে' : 'ম্যানেজার অনুমোদন দিলে হিসাবে যোগ হবে', s: 12, lh: 16.5, c: C.muted)),
+        ex(T(_toPronami ? 'প্রণামীর তালিকা ও তহবিল, দুই জায়গাতেই একসাথে জমা হবে' : _manager ? 'আপনি ম্যানেজার: সরাসরি হিসাবে যোগ হবে' : 'ম্যানেজার অনুমোদন দিলে হিসাবে যোগ হবে', s: 12, lh: 16.5, c: C.muted)),
         Btn(_busy ? 'সংরক্ষণ হচ্ছে…' : _entry != null ? 'বদল সংরক্ষণ' : 'সংরক্ষণ', onTap: _save, busy: _busy, r: 8),
       ], gap: 12),
       child: vs([
@@ -403,38 +444,97 @@ class _EntrySheetState extends State<EntrySheet> {
 
   Widget _income() {
     final source = _s('source'), giver = _giver[source] ?? _giver['other']!;
-    final own = [for (final p in _pledges) if (!truthy(p['linked'])) p];
-    final campaign = mapOf(widget.scope.event['campaign']);
+    final e = _entry;
     return _gap(vs([
       const Lbl('আয়ের উৎস'),
-      Chips(value: source, onChange: (v) => _set({'source': v}), options: fundSources),
-      if (source == 'chada' && campaign.isNotEmpty)
-        box(
-          TR([sp('এই অনুষ্ঠান '), b(str(campaign['title'])), sp('-এর প্রণামীর তালিকার সাথে যুক্ত। তালিকার কারো চাঁদা প্রণামী পাতায় জমা করুন, এখানে নিজে থেকে চলে আসবে।')], s: 13, lh: 21, c: C.muted),
-          mg: po(t: 12),
-          bd: C.line,
-          r: 8,
-          p: pd(12, 8),
-        ),
-      if (source == 'chada' && own.isNotEmpty)
-        _gap(
-          vs([
-            const Lbl('ধার্য চাঁদার তালিকা থেকে (ঐচ্ছিক)'),
-            Combo(
-              value: str(_pledge?['name']),
-              free: false,
-              hint: 'নাম খুঁজুন',
-              options: [for (final p in own) Opt(str(p['name']), value: idOf(p), hint: 'বাকি ${taka(p['due'])}', group: truthy(p['group']) ? str(p['group']) : null)],
-              onChange: (_, o) => _set({'pledgeId': o?.value ?? '', if (o != null) 'party': o.label}),
-            ),
-            if (_s('pledgeId').isNotEmpty) _link('তালিকার বাইরে রাখুন', () => _set({'pledgeId': ''})),
-          ]),
-          12,
-        ),
-      _gap(field(giver.$1, Input(value: _s('party'), onChanged: (v) => _set({'party': v}), hint: giver.$2), opt: _giverRequired.contains(source) ? null : '(ঐচ্ছিক)'), 12),
+      Chips(
+        value: source,
+        onChange: (v) => _set({'source': v}),
+        // যুক্ত তালিকার তহবিলে অন্য আয়কে চাঁদায় বদলানো যায় না; পুরনো এন্ট্রির নিজের উৎস দেখা যায়
+        options: e == null ? _newSources : {for (final s in fundSources.entries) if (_campaign.isEmpty || !_listed.contains(s.key) || _listed.contains(e['source'])) s.key: s.value},
+      ),
+      if (_fromList)
+        _gap(_listClosed || _noList ? _listMissing() : _fromPronami(), 12)
+      else ...[
+        if (e != null && _listed.contains(source) && _campaign.isNotEmpty && _s('pledgeId').isEmpty)
+          box(T('এটি প্রণামীর তালিকার বাইরে আগে লেখা আয়; তালিকার কারো জমায় ধরা নেই।', s: 13, lh: 21, c: C.muted), mg: po(t: 12), bd: C.line, r: 8, p: pd(12, 8)),
+        _gap(field(giver.$1, Input(value: _s('party'), onChanged: (v) => _set({'party': v}), hint: giver.$2), opt: _giverRequired.contains(source) ? null : '(ঐচ্ছিক)'), 12),
+      ],
       if (source != 'chada')
         _gap(field('বিস্তারিত (ঐচ্ছিক)', Combo(value: _s('sourceLabel'), live: true, onChange: (v, _) => _set({'sourceLabel': v}), options: opts(incomeHints), hint: 'যেমন: সরকারী অনুদান')), 12),
     ]));
+  }
+
+  Widget _listMissing() => box(
+        vs([
+          T(
+            _listClosed
+                ? '${_campaign['title']}-এর প্রণামীর তালিকা বন্ধ, তাই নতুন জমা লেখা যাবে না।'
+                : 'এই তহবিলে এখনো প্রণামীর তালিকা খোলা হয়নি। কার কত ধার্য আর কত জমা মেলাতে ${_manager ? 'আগে তালিকা খুলুন।' : 'ম্যানেজারকে আগে তালিকা খুলতে বলুন।'}',
+            s: 13,
+            lh: 21,
+            c: dl(tw('amber', 900), tw('amber', 200)),
+          ),
+          if (_noList && _manager)
+            Btn('প্রণামীর তালিকা খুলতে যান', r: 8, onTap: () {
+              widget.onClose();
+              widget.scope.go('pledges');
+            }),
+        ], gap: 8),
+        bg: tint('amber'),
+        r: 8,
+        p: pd(12, 10),
+      );
+
+  Widget _fromPronami() {
+    final p = _pledge, name = _s('party').trim();
+    final due = numOf(p?['due']);
+    Widget cell(String label, String value, [Color? c]) => ex(vs([T(label, s: 11, c: C.muted), T(value, w: 700, c: c)], x: CrossAxisAlignment.center));
+    return vs([
+      const Lbl('কার চাঁদা বা প্রণামী'),
+      Combo(
+        value: _s('party'),
+        hint: 'প্রণামীর তালিকা থেকে নাম খুঁজুন',
+        max: 500,
+        options: [
+          for (final x in _pledges)
+            Opt(
+              str(x['name']),
+              value: idOf(x),
+              hint: numOf(x['due']) > 0 ? 'বাকি ${taka(x['due'])}' : numOf(x['amount']) > 0 ? 'পরিশোধিত' : 'ধার্য হয়নি',
+              group: truthy(x['group']) ? str(x['group']) : null,
+            ),
+        ],
+        onChange: (text, o) => _set({'pledgeId': o?.value ?? '', 'party': o?.label ?? text}),
+      ),
+      if (p != null)
+        box(
+          hs([
+            cell('ধার্য', numOf(p['amount']) > 0 ? taka(p['amount']) : 'হয়নি'),
+            cell('আগে জমা', taka(p['paid']), tone('emerald')),
+            cell('বাকি', taka(due), due > 0 ? tw('rose', 600) : null),
+          ]),
+          mg: po(t: 8),
+          bg: C.lineA(.25),
+          r: 8,
+          p: pd(0, 8),
+        ),
+      if (due > 0 && numOf(f['amount']) != due) _gap(Btn.soft('বাকি পুরোটা দিলেন: ${taka(due)}', r: 99, p: pd(12, 6), onTap: () => _set({'amount': plain(due)})), 8),
+      if (p == null && name.isNotEmpty)
+        Padding(
+          padding: po(t: 8),
+          child: Dashed(
+            c: C.brandA(.5),
+            p: pa(10),
+            child: vs([
+              T('“$name” তালিকায় নেই। উপরে চাপ দিয়ে তালিকা থেকে বাছুন, অথবা:', s: 13),
+              Check(value: _newOk == name, label: 'নতুন নাম হিসেবে তালিকায় যোগ করুন', onChange: (v) => setState(() => _newOk = v ? name : '')),
+              if (_newOk == name) Input(value: _newFixed, number: true, allow: moneyChars, hint: 'ধার্য কত (ঐচ্ছিক)', onChanged: (v) => setState(() => _newFixed = v)),
+            ], gap: 6),
+          ),
+        ),
+      const Hint('নাম ছাড়া থালা বা বাক্সের প্রণামী হলে উৎস “অন্যান্য” বাছুন।'),
+    ]);
   }
 
   Widget _itemField(String kind) => _gap(vs([
