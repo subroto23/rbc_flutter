@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:rbc_flutter_professional/core/theme/app_colors.dart';
 import 'package:rbc_flutter_professional/features/auth/auth_controller.dart';
+import 'package:rbc_flutter_professional/features/cast/screen_cast.dart';
 
 enum _Mode { login, signUp, reset }
 
@@ -15,7 +16,7 @@ class EmailLoginSheet extends StatefulWidget {
         isScrollControlled: true,
         useSafeArea: true,
         backgroundColor: RbcColors.surface,
-        builder: (_) => const EmailLoginSheet(),
+        builder: (_) => const TvPrivate(compact: true, child: EmailLoginSheet()),
       ) ??
       false;
 

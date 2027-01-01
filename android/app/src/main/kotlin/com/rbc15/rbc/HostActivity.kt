@@ -40,6 +40,7 @@ class HostActivity : FlutterActivity() {
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
         AppUpdateChannel.register(this, flutterEngine.dartExecutor.binaryMessenger)
+        TvCastChannel.register(this, flutterEngine.dartExecutor.binaryMessenger)
         // টিভির রিমোট খোলা থাকলে পর্দা নেভে না
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "rbc/screen").setMethodCallHandler { call, result ->
             if (call.method == "keepOn") {

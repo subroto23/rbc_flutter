@@ -8,6 +8,7 @@ import '../models/family_tree_model.dart';
 import '../models/person_model.dart';
 import '../providers/village_provider.dart';
 import 'package:rbc_flutter_professional/core/theme/app_colors.dart';
+import 'package:rbc_flutter_professional/features/cast/screen_cast.dart';
 
 class PersonDetailsScreen extends StatelessWidget {
   final String id;
@@ -323,7 +324,7 @@ class PersonDetailsScreen extends StatelessWidget {
               Navigator.push(
                 context,
                 MaterialPageRoute(
-                  builder: (context) => PersonDetailsScreen(id: relativeId),
+                  builder: (context) => TvPrivate(child: PersonDetailsScreen(id: relativeId)),
                 ),
               );
             }

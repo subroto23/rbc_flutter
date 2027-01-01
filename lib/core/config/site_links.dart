@@ -25,6 +25,8 @@ class SiteLinks {
   static const panjika = SiteLink('/panjika', 'পঞ্জিকা', 'তিথি, পূজা-পার্বণ, বিবাহের দিন', Icons.calendar_month_rounded);
   static const fund = SiteLink('/fund', 'তহবিল', 'পূজা ও অনুষ্ঠানের আয়-ব্যয়', Icons.account_balance_wallet_rounded, roles: fundRoles);
   static const suchi = SiteLink('/suchi', 'কর্মসূচি', 'পূজার কর্মসূচি ও কমিটি', Icons.event_note_rounded);
+  /// ফোনের পুরো পর্দা টিভিতে; শুধু অ্যাপে আছে, ওয়েবে নেই
+  static const screenCast = SiteLink('/cast/screen', 'অ্যাপ টিভিতে দেখান', 'ফোনের পর্দাই টিভিতে দেখা যাবে', Icons.cast_rounded);
   static const dashboard = SiteLink('/dashboard', 'ড্যাশবোর্ড', 'আপনার সব কাজ এক জায়গায়', Icons.grid_view_rounded);
 
   /// ওয়েবের যে ফিচারগুলো অ্যাপে আগে ছিল না। আগের ফিচারগুলো (আয়, ব্যয়, চাঁদা, প্রণামী, উৎসব) অ্যাপের
@@ -36,7 +38,8 @@ class SiteLinks {
     SiteLink('/posts/all', 'সংবাদ', 'ক্লাবের সর্বশেষ খবর', Icons.newspaper_rounded),
     SiteLink('/videos', 'ভিডিও', 'ক্লাবের ভিডিও', Icons.play_circle_rounded),
     SiteLink('/weather', 'আবহাওয়া', 'আজকের ও আগামী দিনের', Icons.wb_sunny_rounded),
-    SiteLink('/cast', 'টিভিতে দেখান', 'ফোন হবে রিমোট', Icons.cast_rounded),
+    screenCast,
+    SiteLink('/cast', 'টিভির রিমোট', 'টিভিতে বাছাই করা পাতা', Icons.settings_remote_rounded),
     dashboard,
   ];
 

@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:rbc_flutter_professional/core/config/site_links.dart';
 import 'package:rbc_flutter_professional/features/cast/cast_page.dart';
+import 'package:rbc_flutter_professional/features/cast/screen_cast.dart';
+import 'package:rbc_flutter_professional/features/cast/screen_cast_page.dart';
 import 'package:rbc_flutter_professional/features/dash/dash_page.dart';
 import 'package:rbc_flutter_professional/features/fund/fund_list.dart';
 import 'package:rbc_flutter_professional/features/fund/fund_page.dart';
@@ -31,13 +33,21 @@ Widget? nativeScreen(String pathOrUrl) {
     ['videos', final slug] when videos.any((v) => v.slug == slug) => VideoScreen(videos.firstWhere((v) => v.slug == slug), at: int.tryParse(uri.queryParameters['t'] ?? '') ?? 0),
     ['videos', ...] => const VideosScreen(),
     ['weather'] => const WeatherScreen(),
+    ['cast', 'screen'] => const ScreenCastPage(),
     ['cast'] => CastScreen(code: uri.queryParameters['code'] ?? '', from: uri.queryParameters['from'] ?? ''),
     ['dashboard', ...final rest] => dashScreen(rest, uri.queryParameters),
     _ => null,
   };
 }
 
-Widget screenFor(String pathOrUrl) => nativeScreen(pathOrUrl) ?? SitePage(path: pathOrUrl);
+/// লগইন ও ড্যাশবোর্ডের যে পাতা এখনো ওয়েবে, টিভিতে দেখানোর সময় সেগুলো ঢাকা থাকে
+final _private = RegExp(r'^/(dashboard|login|signup|reset-password)(/|\?|#|$)');
+
+Widget screenFor(String pathOrUrl) {
+  final native = nativeScreen(pathOrUrl), web = SitePage(path: pathOrUrl);
+  if (native != null) return native;
+  return _private.hasMatch(pathOrUrl.startsWith('/') ? pathOrUrl : siteUri(pathOrUrl).path) ? TvPrivate(child: web) : web;
+}
 
 Future<void> openLink(BuildContext context, String pathOrUrl) =>
     Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => screenFor(pathOrUrl)));

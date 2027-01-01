@@ -16,6 +16,9 @@
   <!-- Scheduled panjika notifications survive a phone restart -->
   <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
 
+  <!-- Android 15+: lets the app notice that its screen is being cast, to cover private pages (no prompt) -->
+  <uses-permission android:name="android.permission.DETECT_SCREEN_RECORDING" />
+
   <!-- In-app update: lets the app hand a downloaded build to Android's installer -->
   <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
 
@@ -103,6 +106,9 @@
   </application>
 
   <queries>
+    <!-- Google Home, offered when the phone's own cast page does not find the TV -->
+    <package android:name="com.google.android.apps.chromecast.app" />
+
     <intent>
       <action android:name="android.intent.action.PROCESS_TEXT" />
       <data android:mimeType="text/plain" />
