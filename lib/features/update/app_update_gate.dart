@@ -143,7 +143,7 @@ class _AppUpdateGateState extends State<AppUpdateGate> with WidgetsBindingObserv
       _Step.ready => 'অ্যাপের নতুন সংস্করণ এসেছে। চালিয়ে যেতে আপডেট করে নিন।',
       _Step.downloading => 'নতুন সংস্করণ নামছে, একটু অপেক্ষা করুন।',
       _Step.needsPermission => 'একবার অনুমতি দিতে হবে: পরের পাতায় “এই উৎস থেকে অনুমতি দিন” চালু করে ফিরে আসুন।',
-      _Step.failed => 'আপডেট করা গেল না। ইন্টারনেট দেখে আবার চেষ্টা করুন, অথবা ওয়েবসাইট থেকে নামিয়ে নিন।',
+      _Step.failed => 'আপডেট করা গেল না। ইন্টারনেট দেখে আবার চেষ্টা করুন, অথবা ব্রাউজার দিয়ে নামিয়ে নিন।',
     };
     return Material(
       color: RbcColors.primary,
@@ -195,9 +195,9 @@ class _AppUpdateGateState extends State<AppUpdateGate> with WidgetsBindingObserv
                 if (_step == _Step.failed)
                   TextButton(
                     onPressed: () => unawaited(
-                      launchUrl(Uri.parse(AppUpdateService.websiteDownloadUrl), mode: LaunchMode.externalApplication),
+                      launchUrl(Uri.parse(release.url), mode: LaunchMode.externalApplication),
                     ),
-                    child: const Text('ওয়েবসাইট থেকে নামান', style: TextStyle(color: RbcColors.surface)),
+                    child: const Text('ব্রাউজার দিয়ে নামান', style: TextStyle(color: RbcColors.surface)),
                   ),
               ],
             ),

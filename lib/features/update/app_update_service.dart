@@ -41,8 +41,8 @@ class AppUpdateService {
   AppUpdateService({Dio? dio})
       : _dio = dio ?? Dio(BaseOptions(connectTimeout: const Duration(seconds: 10), receiveTimeout: const Duration(seconds: 30)));
 
+  // সরাসরি GitHub থেকে, তাই ওয়েবসাইট বন্ধ থাকলেও আপডেট চলে। রিপোজিটরি public থাকতে হবে।
   static const String manifestUrl = 'https://github.com/subroto23/rbc_flutter/releases/latest/download/version.json';
-  static const String websiteDownloadUrl = 'https://rbcweb.site/app/download';
   static const MethodChannel _channel = MethodChannel('com.rbc15.rbc/update');
 
   final Dio _dio;

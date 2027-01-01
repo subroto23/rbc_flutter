@@ -82,12 +82,12 @@ void main() {
     expect(service.installs, 1);
   });
 
-  testWidgets('failed download offers retry and the website', (tester) async {
+  testWidgets('failed download offers retry and the browser', (tester) async {
     await _pump(tester, _Fake(update: _release, fail: true));
     await tester.tap(find.text('এখনই আপডেট করুন'));
     await tester.pumpAndSettle();
     expect(find.text('আবার চেষ্টা করুন'), findsOneWidget);
-    expect(find.text('ওয়েবসাইট থেকে নামান'), findsOneWidget);
+    expect(find.text('ব্রাউজার দিয়ে নামান'), findsOneWidget);
   });
 
   testWidgets('a build signed with another key never locks people out', (tester) async {
