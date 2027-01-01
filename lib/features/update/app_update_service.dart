@@ -42,7 +42,13 @@ class AppUpdateService {
       : _dio = dio ?? Dio(BaseOptions(connectTimeout: const Duration(seconds: 10), receiveTimeout: const Duration(seconds: 30)));
 
   // সরাসরি GitHub থেকে, তাই ওয়েবসাইট বন্ধ থাকলেও আপডেট চলে। রিপোজিটরি public থাকতে হবে।
-  static const String manifestUrl = 'https://github.com/subroto23/rbc_flutter/releases/latest/download/version.json';
+  static const String _releases = 'https://github.com/subroto23/rbc_flutter/releases';
+
+  /// পরীক্ষার বিল্ড আগে পরীক্ষার আপডেট খোঁজে, না থাকলে সবার জন্য প্রকাশিতটি। সবার অ্যাপ পরীক্ষার বিল্ড কখনো দেখে না।
+  static const List<String> manifestUrls = [
+    if (String.fromEnvironment('UPDATE_CHANNEL') == 'test') '$_releases/download/test/version.json',
+    '$_releases/latest/download/version.json',
+  ];
   static const MethodChannel _channel = MethodChannel('com.rbc15.rbc/update');
 
   final Dio _dio;
@@ -55,15 +61,23 @@ class AppUpdateService {
     try {
       final info = (await _channel.invokeMapMethod<String, dynamic>('info'))!;
       _dir = info['dir'] as String;
-      final res = await _dio.get<String>(manifestUrl, options: Options(responseType: ResponseType.plain));
-      final release = AppRelease.fromJson(
-        jsonDecode(res.data!) as Map<String, dynamic>,
-        (info['abis'] as List).cast<String>(),
-      );
+      final release = AppRelease.fromJson(await _manifest(), (info['abis'] as List).cast<String>());
       return (info['versionCode'] as int) < release.minVersionCode ? release : null;
     } catch (_) {
       return null;
     }
+  }
+
+  Future<Map<String, dynamic>> _manifest() async {
+    for (final url in manifestUrls) {
+      try {
+        final res = await _dio.get<String>(url, options: Options(responseType: ResponseType.plain));
+        return jsonDecode(res.data!) as Map<String, dynamic>;
+      } on DioException {
+        if (url == manifestUrls.last) rethrow;
+      }
+    }
+    throw StateError('no manifest');
   }
 
   /// ফাইল নামায় এবং তার পথ ফেরত দেয়। আগে পুরো নামানো থাকলে আবার নামায় না।
