@@ -24,16 +24,65 @@
 
   <application android:label="RBC" android:name="${applicationName}" android:icon="@mipmap/ic_launcher" android:networkSecurityConfig="@xml/network_security_config" android:usesCleartextTraffic="true">
 
-    <activity android:name=".MainActivity" android:exported="true" android:launchMode="singleTop" android:taskAffinity="" android:theme="@style/LaunchTheme" android:configChanges="orientation|keyboardHidden|keyboard|screenSize|smallestScreenSize|locale|layoutDirection|fontScale|screenLayout|density|uiMode" android:hardwareAccelerated="true" android:windowSoftInputMode="adjustResize">
+    <activity android:name=".HostActivity" android:exported="true" android:launchMode="singleTop" android:taskAffinity="" android:theme="@style/LaunchTheme" android:configChanges="orientation|keyboardHidden|keyboard|screenSize|smallestScreenSize|locale|layoutDirection|fontScale|screenLayout|density|uiMode" android:hardwareAccelerated="true" android:windowSoftInputMode="adjustResize">
 
       <meta-data android:name="io.flutter.embedding.android.NormalTheme" android:resource="@style/NormalTheme" />
 
+      <!-- Not a launcher icon. getLaunchIntentForPackage() prefers INFO, so notifications and shortcuts open this
+           activity itself and keep working when the alias they were made under is switched off. -->
+      <intent-filter>
+        <action android:name="android.intent.action.MAIN" />
+        <category android:name="android.intent.category.INFO" />
+      </intent-filter>
+
+    </activity>
+
+    <activity android:name=".WakeActivity" android:exported="false" android:excludeFromRecents="true" android:noHistory="true" android:taskAffinity="" android:theme="@android:style/Theme.NoDisplay" />
+
+    <!-- The launcher icon changes while the app stays unopened (LauncherMood.kt). Exactly one alias is on.
+         Phones remember which one across updates, so never rename or remove any of these names:
+         that person's home screen icon would disappear. ".MainActivity" is the component old builds had. -->
+    <activity-alias android:name=".MainActivity" android:targetActivity=".HostActivity" android:enabled="true" android:exported="true" android:icon="@mipmap/ic_launcher">
       <intent-filter>
         <action android:name="android.intent.action.MAIN" />
         <category android:name="android.intent.category.LAUNCHER" />
       </intent-filter>
+    </activity-alias>
 
-    </activity>
+    <activity-alias android:name=".IconStage1" android:targetActivity=".WakeActivity" android:enabled="false" android:exported="true" android:icon="@mipmap/ic_launcher_stage1">
+      <intent-filter>
+        <action android:name="android.intent.action.MAIN" />
+        <category android:name="android.intent.category.LAUNCHER" />
+      </intent-filter>
+    </activity-alias>
+
+    <activity-alias android:name=".IconStage2" android:targetActivity=".WakeActivity" android:enabled="false" android:exported="true" android:icon="@mipmap/ic_launcher_stage2">
+      <intent-filter>
+        <action android:name="android.intent.action.MAIN" />
+        <category android:name="android.intent.category.LAUNCHER" />
+      </intent-filter>
+    </activity-alias>
+
+    <activity-alias android:name=".IconStage3" android:targetActivity=".WakeActivity" android:enabled="false" android:exported="true" android:icon="@mipmap/ic_launcher_stage3">
+      <intent-filter>
+        <action android:name="android.intent.action.MAIN" />
+        <category android:name="android.intent.category.LAUNCHER" />
+      </intent-filter>
+    </activity-alias>
+
+    <activity-alias android:name=".IconStage4" android:targetActivity=".WakeActivity" android:enabled="false" android:exported="true" android:icon="@mipmap/ic_launcher_stage4">
+      <intent-filter>
+        <action android:name="android.intent.action.MAIN" />
+        <category android:name="android.intent.category.LAUNCHER" />
+      </intent-filter>
+    </activity-alias>
+
+    <receiver android:name=".LauncherMoodReceiver" android:exported="false">
+      <intent-filter>
+        <action android:name="android.intent.action.BOOT_COMPLETED" />
+        <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+      </intent-filter>
+    </receiver>
 
     <meta-data android:name="flutterEmbedding" android:value="2" />
 
