@@ -1,8 +1,16 @@
 import 'package:dio/dio.dart';
-import 'package:rbc_flutter_professional/core/config/app_config.dart';
+import 'package:rbc_flutter_professional/core/config/server_address.dart';
+import 'package:rbc_flutter_professional/core/services/api_cache.dart';
 
 class ApiClient {
-  ApiClient([Dio? client]) : dio = client ?? _newDio() {
+  ApiClient([Dio? client, ServerAddress? server])
+      : dio = client ?? _newDio(),
+        server = server ?? ServerAddress.instance {
+    if (client == null || server != null) {
+      this.server.address.addListener(_useAddress);
+      _useAddress();
+    }
+    dio.interceptors.add(cache);
     dio.interceptors.add(
       InterceptorsWrapper(
         onRequest: (options, handler) async {
@@ -14,6 +22,22 @@ class ApiClient {
         },
         onError: (error, handler) async {
           final options = error.requestOptions;
+          // সার্ভার খুঁজে পাওয়া যাচ্ছে না: ঠিকানা বদলে থাকলে নতুনটিতে একবার আবার
+          if (ServerAddress.unreachable(error) && !options.path.startsWith('http') && options.extra['moved'] != true) {
+            await this.server.refresh();
+            final now = this.server.address.value;
+            if (now != options.baseUrl && now == dio.options.baseUrl) {
+              options
+                ..baseUrl = now
+                ..extra['moved'] = true
+                ..extra.remove('cacheKey');
+              try {
+                return handler.resolve(await dio.fetch(options));
+              } on DioException catch (e) {
+                return handler.next(e);
+              }
+            }
+          }
           // টোকেন বাতিল হলে একবার নতুন টোকেন নিয়ে আবার
           if (error.response?.statusCode == 401 && _wantsSession(options) && options.extra['retried'] != true) {
             final token = await tokenProvider!(force: true);
@@ -37,7 +61,6 @@ class ApiClient {
 
   static Dio _newDio() => Dio(
         BaseOptions(
-          baseUrl: AppConfig.backendUrl,
           connectTimeout: const Duration(seconds: 25),
           receiveTimeout: const Duration(seconds: 25),
           headers: {'Accept': 'application/json'},
@@ -45,6 +68,13 @@ class ApiClient {
       );
 
   final Dio dio;
+  final ServerAddress server;
+  final cache = ApiCache();
+
+  void _useAddress() {
+    dio.options.baseUrl = server.address.value;
+    cache.clear();
+  }
 
   /// লগইন করা থাকলে প্রতিটি অনুরোধে চলতি টোকেন যায় (AuthController বসায়)।
   Future<String?> Function({bool force})? tokenProvider;

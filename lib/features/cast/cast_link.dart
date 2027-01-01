@@ -108,7 +108,12 @@ class CastApi {
     final j = await call('POST', code, body: {'name': name, if (path.isNotEmpty) 'path': path});
     final token = str(j['token']);
     if (token.isEmpty) throw const CastError('যুক্ত করা গেল না, আবার চেষ্টা করুন', status: 500);
-    await _write({'code': code, 'token': token, 'name': name, 'exp': DateTime.now().add(const Duration(hours: _hours)).millisecondsSinceEpoch});
+    return remember(code, token, name: name);
+  }
+
+  /// টিভি জোড়ার পর: ওয়েবসাইট ও হিসাবের স্লাইড একই সংযোগে চলে
+  static Future<CastLink> remember(String code, String token, {String? name}) async {
+    await _write({...await _saved(), 'code': code, 'token': token, if (name != null) 'name': name, 'exp': DateTime.now().add(const Duration(hours: _hours)).millisecondsSinceEpoch});
     return (code: code, token: token);
   }
 

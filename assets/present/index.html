@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
+<!-- অ্যাপের ভেতরের স্লাইড আঁকার পাতা। ইন্টারনেটে কিছু পাঠাতে বা আনতে পারে না; তথ্য অ্যাপ দেয়, বোতাম সব নেটিভ। -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' file: data:; style-src 'unsafe-inline'; font-src data:; script-src 'nonce-rbc'">
+<style>html,body{margin:0;height:100%;background:#121027;overflow:hidden;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}#p{position:fixed;inset:0}</style>
+</head>
+<body>
+<div id="p"></div>
+<script nonce="rbc" src="engine.js"></script>
+<script nonce="rbc">
+(function () {
+  "use strict";
+  var E = window.RBCPresent, box = document.getElementById("p"), data = null, full = null, player = null, font = "", at = 0;
+  function tell(o) { window.App.postMessage(JSON.stringify(o)); }
+  function guard(f) { return function () { try { return f.apply(null, arguments); } catch (e) { tell({ type: "error", text: String(e && e.message || e) }); } }; }
+  /** ছবির ঠিকানা বদলানো কপি (টিভিতে যাওয়া স্লাইডে ওয়েবসাইটের ঠিকানাই থাকে) */
+  function withImages(deck, to) {
+    var d = JSON.parse(JSON.stringify(deck));
+    d.slides.forEach(function (s) { if (s.img) s.img = to(s.img); if (s.img2) s.img2 = to(s.img2); if (s.imgs) s.imgs = s.imgs.map(to); });
+    return d;
+  }
+  function local(u) { return String(u).replace(/^\/present\/shots\/([\w-]+)\.jpg$/, "shots/$1.webp"); }
+  function images(deck) { var m = {}; withImages(deck, function (u) { m[local(u)] = 1; return u; }); return Object.keys(m); }
+
+  // এক স্লাইড → JPEG: নিজের CSS, ফন্ট ও ছবি ভেতরে নিয়ে SVG হয়ে ক্যানভাসে
+  function shoot(deck, n, css) {
+    return new Promise(function (ok, no) {
+      var host = document.createElement("div");
+      host.style.cssText = "position:fixed;left:-30000px;top:0;width:1920px;height:1080px";
+      host.innerHTML = '<div class="rbp static"><div class="cv" style="transform:none;left:0;top:0">' + E.renderSlide(deck.slides[n], deck, n).replace('class="slide ', 'class="slide go ') + "</div></div>";
+      document.body.appendChild(host);
+      fit(host);
+      var xml = new XMLSerializer().serializeToString(host.firstChild);
+      host.remove();
+      var svg = '<svg xmlns="http://www.w3.org/2000/svg" width="1920" height="1080"><foreignObject width="1920" height="1080"><div xmlns="http://www.w3.org/1999/xhtml" style="position:relative;width:1920px;height:1080px;overflow:hidden"><style>' + css + "</style>" + xml + "</div></foreignObject></svg>";
+      var im = new Image();
+      im.onload = function () {
+        // ভেতরের ফন্ট ও ছবি তৈরি হতে একটু সময় লাগে
+        setTimeout(function () {
+          try {
+            var c = document.createElement("canvas"); c.width = 1920; c.height = 1080;
+            var x = c.getContext("2d"); x.fillStyle = "#fff"; x.fillRect(0, 0, 1920, 1080); x.drawImage(im, 0, 0);
+            ok(c.toDataURL("image/jpeg", 0.86).split(",")[1]);
+          } catch (e) { no(e); }
+        }, n ? 60 : 500);
+      };
+      im.onerror = function () { no(new Error("slide " + n)); };
+      im.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg);
+    });
+  }
+  function fit(host) { E.fitAll(host); }
+
+  window.Stage = {
+    font: guard(function (url) { font = url; E.injectCss(document, url); }),
+    data: guard(function (d) { data = d; tell({ type: "meta", years: E.yearsIn(d), types: E.pujaTypes(d), decks: E.DECKS }); }),
+    build: guard(function (opts) {
+      full = E.buildDeck(data, opts);
+      var shown = withImages(full, local), same = Math.min(at, full.slides.length - 1);
+      if (player) player.setDeck(shown, opts.keep ? same : 0);
+      else player = new E.Player(box, shown, { fontUrl: font, onChange: function (i) { at = i; tell({ type: "slide", i: i }); } });
+      tell({ type: "deck", imgs: images(full), slides: full.slides.map(function (s) { return { t: s.title || "", n: s.note || s.say || "", s: s.sec || "", c: s.acc || "", k: s.k }; }) });
+    }),
+    go: guard(function (n) { player && player.go(n); }),
+    play: guard(function (on, sec) { player && player.play(on, sec); }),
+    black: guard(function (on) { player && player.black(on); }),
+    deck: guard(function () { tell({ type: "full", deck: full }); }),
+    /** imgs: {"shots/x.webp": "data:…", "Logo.webp": "data:…"} */
+    offline: guard(function (engine, imgs) {
+      var d = withImages(full, function (u) { return imgs[local(u)] || u; });
+      tell({ type: "html", html: E.offlineHtml(d, "window.RBC_LOGO=" + JSON.stringify(imgs["Logo.webp"]) + ";\n" + engine, font) });
+    }),
+    pages: guard(function (imgs) {
+      var d = withImages(full, function (u) { return imgs[local(u)] || u; });
+      var css = document.getElementById("rbp-css").textContent.replace(/&/g, "&amp;").replace(/</g, "&lt;");
+      css += "\n*{animation-duration:0s!important;animation-delay:0s!important;transition:none!important}";
+      var run = function (n) {
+        if (n >= d.slides.length) return tell({ type: "pages" });
+        return shoot(d, n, css).then(function (jpg) { tell({ type: "page", n: n, jpg: jpg.replace(/^data:.*,/, "") }); return run(n + 1); });
+      };
+      // লোগোও ভেতরে থাকতে হয়, নইলে ছবিতে আসে না
+      var r = E.renderSlide; E.renderSlide = function (s, k, i) { return r(s, k, i).split('"Logo.webp"').join('"' + imgs["Logo.webp"] + '"'); };
+      run(0).catch(function (e) { tell({ type: "error", text: String(e && e.message || e) }); }).then(function () { E.renderSlide = r; });
+    })
+  };
+  tell({ type: "ready" });
+})();
+</script>
+</body>
+</html>

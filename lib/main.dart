@@ -1,6 +1,10 @@
+import 'dart:async';
+
 import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
 import 'package:rbc_flutter_professional/app.dart';
+import 'package:rbc_flutter_professional/core/config/server_address.dart';
+import 'package:rbc_flutter_professional/core/services/api_cache.dart';
 import 'package:rbc_flutter_professional/core/services/panjika_notify.dart';
 import 'package:rbc_flutter_professional/core/services/rbc_firebase_notification_service.dart';
 import 'package:rbc_flutter_professional/core/services/rbc_notification_service.dart';
@@ -21,6 +25,8 @@ Future<void> main() async {
   }
 
   tz.initializeTimeZones();
+  await ApiCache.dropOldImages();
+  await ServerAddress.instance.load();
 
   runApp(
     MultiProvider(
@@ -31,6 +37,8 @@ Future<void> main() async {
       child: const RbcApp(),
     ),
   );
+
+  unawaited(ServerAddress.instance.refresh());
 
   // অনুমতির প্রশ্ন বা ধীর নেটওয়ার্কের জন্য অ্যাপ খোলা আটকে থাকে না
   await _startNotifications();

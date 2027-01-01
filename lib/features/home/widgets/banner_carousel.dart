@@ -1,3 +1,4 @@
+import 'package:cached_network_image/cached_network_image.dart';
 import 'dart:async';
 import 'dart:ui';
 
@@ -222,28 +223,22 @@ class _ProfessionalBannerImage extends StatelessWidget {
       children: [
         ImageFiltered(
           imageFilter: ImageFilter.blur(sigmaX: 18, sigmaY: 18),
-          child: Image.network(
-            url,
+          child: CachedNetworkImage(
+            imageUrl: url,
             fit: BoxFit.cover,
-            errorBuilder: (_, __, ___) => const _EmptyImageView(),
+            errorWidget: (_, __, ___) => const _EmptyImageView(),
           ),
         ),
 
         Padding(
           padding: const EdgeInsets.all(10),
-          child: Image.network(
-            url,
+          child: CachedNetworkImage(
+            imageUrl: url,
             height: height,
             width: double.infinity,
             fit: BoxFit.contain,
-            loadingBuilder: (context, child, progress) {
-              if (progress == null) return child;
-
-              return const Center(
-                child: LoadingView(),
-              );
-            },
-            errorBuilder: (_, __, ___) => const _EmptyImageView(),
+            placeholder: (_, __) => const Center(child: LoadingView()),
+            errorWidget: (_, __, ___) => const _EmptyImageView(),
           ),
         ),
       ],

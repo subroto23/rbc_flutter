@@ -109,3 +109,15 @@ build/app/outputs/bundle/release/app-release.aab
 - `android/app/release-cert-sha256.txt`: ওই কী-এর SHA-256। অন্য কী দিয়ে সাইন হলে প্রকাশ বন্ধ থাকে, কারণ সেই ফাইল মানুষের ফোনের পুরাতন অ্যাপের উপর বসবে না।
 
 কী ফাইল কখনো রিপোজিটরিতে বা চ্যাটে দেবেন না।
+
+## Server address
+
+Installed apps find the server by themselves when its domain changes (`lib/core/config/server_address.dart`).
+
+1. Start the server at the new address with the same environment values, `AUTH_ACCESS_KEY_TOKEN` included.
+2. Super admin → সাইট সেটিংস → সার্ভারের ঠিকানা: enter the new address. The old server checks that the new one is ours, then sends every app there.
+   The same value is `address` of the document `serverAddress` in the `appSettings` collection.
+3. Keep the old server running for at least 2 days. `.github/workflows/server-address.yml` copies the new address into `server.json` once a day.
+   Do not give up the old domain or Vercel project name before `server.json` shows the new address: whoever takes that name could receive logins.
+
+If the old server is already gone, change `address` in `server.json` on GitHub. Every app reads that file when it cannot reach its server, and when it opens.

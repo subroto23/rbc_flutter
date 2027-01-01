@@ -1,10 +1,12 @@
 import 'package:device_calendar/device_calendar.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
+import 'package:rbc_flutter_professional/core/services/calendar_service.dart';
 import 'package:rbc_flutter_professional/core/theme/app_colors.dart';
 import 'package:rbc_flutter_professional/shared/widgets/loading_view.dart';
 import 'package:rbc_flutter_professional/shared/widgets/pro_card.dart';
 import 'package:rbc_flutter_professional/shared/widgets/section_header.dart';
+import 'package:rbc_flutter_professional/shared/widgets/pull_refresh.dart';
 
 class PanchikaScreen extends StatefulWidget {
 const PanchikaScreen({super.key});
@@ -40,10 +42,7 @@ State<PanchikaScreen> createState() => _PanchikaScreenState();
           throw CalendarPermissionException();
           }
 
-          print("Permission Granted");
-
           final calendarsResult = await _calendarPlugin.retrieveCalendars();
-          print(calendarsResult.data);
           final calendars = calendarsResult.data ?? [];
 
           final now = DateTime.now();
@@ -72,13 +71,7 @@ State<PanchikaScreen> createState() => _PanchikaScreenState();
 
             if (start == null) continue;
 
-            final startDate = DateTime(
-            start.year,
-            start.month,
-            start.day,
-            start.hour,
-            start.minute,
-            );
+            final startDate = CalendarService.localTime(start, allDay: event.allDay == true)!;
 
             final eventDayStart = DateTime(
             startDate.year,
@@ -87,8 +80,6 @@ State<PanchikaScreen> createState() => _PanchikaScreenState();
             );
 
             if (eventDayStart.isBefore(todayStart)) continue;
-
-            final end = event.end;
 
             allEvents.add(
             PhoneCalendarEvent(
@@ -101,15 +92,7 @@ State<PanchikaScreen> createState() => _PanchikaScreenState();
             fallback: 'Calendar',
             ),
             start: startDate,
-            end: end == null
-            ? null
-            : DateTime(
-            end.year,
-            end.month,
-            end.day,
-            end.hour,
-            end.minute,
-            ),
+            end: CalendarService.localTime(event.end, allDay: event.allDay == true),
             isAllDay: event.allDay ?? false,
             ),
             );
@@ -140,7 +123,7 @@ State<PanchikaScreen> createState() => _PanchikaScreenState();
             ),
             title: const Text('ক্যালেন্ডার ইভেন্ট'),
             ),
-            body: RefreshIndicator(
+            body: PullRefresh(
             color: RbcColors.primary,
             onRefresh: _refresh,
             child: FutureBuilder<List<PhoneCalendarEvent>>(

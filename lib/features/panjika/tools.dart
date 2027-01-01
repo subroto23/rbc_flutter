@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:intl/intl.dart';
 import 'package:rbc_flutter_professional/core/services/panjika_notify.dart';
+import 'package:rbc_flutter_professional/features/services/notify_help_screen.dart';
 import 'package:rbc_flutter_professional/features/panjika/day.dart';
 import 'package:rbc_flutter_professional/features/panjika/kit.dart';
 
@@ -710,6 +711,10 @@ class _NotifyCardState extends State<NotifyCard> {
             Switch(value: PanjikaNotify.instance.enabled, activeTrackColor: P.brand, activeThumbColor: Colors.white, onChanged: _set),
           ], gap: 12),
           if (msg.isNotEmpty) smallNote(msg),
+          GestureDetector(
+            onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const NotifyHelpScreen())),
+            child: Padding(padding: po(t: 10), child: const K('খবর আসছে না বা দেরি হচ্ছে? এখানে চাপুন', s: 14, lh: 22, c: P.brand)),
+          ),
         ]),
       );
 }

@@ -110,6 +110,12 @@ class AuthController extends ChangeNotifier {
     }
   }
 
+  /// নাম ও ছবি বদলে নতুন টোকেন আনা হয়, তাই সব পাতায় সাথে সাথে নতুনটি দেখায়।
+  Future<void> updateProfile(String name, {String? photo}) async {
+    await _identity.updateProfile(name: name, photo: photo);
+    await _exchangeToken();
+  }
+
   Future<bool> _login(Future<bool> Function() signIn) async {
     isBusy = true;
     error = null;
@@ -155,6 +161,7 @@ class AuthController extends ChangeNotifier {
       role: '${claims['role'] ?? 'user'}',
       loginAt: user?.email == email ? user!.loginAt : null,
     );
+    if (user?.email != email) _api.cache.forget();
     user = next;
     await _storage.saveUser(next);
     notifyListeners();
@@ -181,6 +188,7 @@ class AuthController extends ChangeNotifier {
       await _identity.signOut();
     } catch (_) {}
     await _storage.clear();
+    _api.cache.forget();
     user = null;
     notifyListeners();
   }

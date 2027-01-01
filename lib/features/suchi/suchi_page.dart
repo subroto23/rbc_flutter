@@ -9,6 +9,7 @@ import 'package:rbc_flutter_professional/features/fund/shell.dart';
 import 'package:rbc_flutter_professional/features/suchi/suchi_data.dart';
 import 'package:rbc_flutter_professional/features/suchi/suchi_list.dart';
 import 'package:share_plus/share_plus.dart';
+import 'package:rbc_flutter_professional/shared/widgets/pull_refresh.dart';
 
 const _ink = Color(0xFF3B2A00);
 Color _white(double a) => Colors.white.withValues(alpha: a);
@@ -197,7 +198,7 @@ class _BodyState extends State<_Body> {
     List<J> of(String t) => [for (final r in items) if (r['type'] == t && str(r['date']) == active) r];
     final program = of('program'), duty = of('duty'), seva = of('seva'), task = of('task');
     final thanks = [for (final r in items) if (const {'gift', 'mandap', 'borrow'}.contains(r['type'])) r];
-    return RefreshIndicator(
+    return PullRefresh(
       onRefresh: _load,
       color: C.brand,
       child: CustomScrollView(slivers: [

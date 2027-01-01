@@ -6,6 +6,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:rbc_flutter_professional/core/config/app_config.dart';
+import 'package:rbc_flutter_professional/core/services/rbc_notification_service.dart';
 import 'package:rbc_flutter_professional/features/panjika/almanac.dart';
 import 'package:rbc_flutter_professional/features/panjika/engine.dart';
 import 'package:timezone/timezone.dart' as tz;
@@ -69,7 +70,9 @@ class PanjikaNotify extends ChangeNotifier {
     final a = Almanac();
     try {
       await a.load();
-      final plan = '${a.todayKey}|${a.place.name}|${a.place.lat}|${a.place.lon}|${a.rule}';
+      final mode = await RbcNotificationService.scheduleMode();
+      // সময়মতো বাজার অনুমতি বদলালেও আবার সাজাতে হয়
+      final plan = '${mode.name}|${a.todayKey}|${a.place.name}|${a.place.lat}|${a.place.lon}|${a.rule}';
       if (!force && await _storage.read(key: _planKey) == plan) return;
       await _clear();
       for (final (i, n) in panjikaNews(a, days).indexed) {
@@ -83,7 +86,7 @@ class PanjikaNotify extends ChangeNotifier {
               'panjika_daily',
               'প্রতিদিনের পঞ্জিকা',
               channelDescription: 'সকালে আজকের, রাতে আগামীকালের তিথি ও পূজা-পার্বণ',
-              icon: '@mipmap/ic_launcher',
+              icon: 'ic_stat_rbc',
               importance: Importance.high,
               priority: Priority.high,
               tag: n.morning ? 'panjika-morning' : 'panjika-evening',
@@ -92,7 +95,7 @@ class PanjikaNotify extends ChangeNotifier {
             iOS: const DarwinNotificationDetails(),
           ),
           payload: jsonEncode({'link': '${AppConfig.websiteUrl}/panjika#/${n.morning ? 'panch' : 'home'}'}),
-          androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
+          androidScheduleMode: mode,
           uiLocalNotificationDateInterpretation: UILocalNotificationDateInterpretation.absoluteTime,
         );
         // একটানা কাজে পর্দা যেন না আটকায়
