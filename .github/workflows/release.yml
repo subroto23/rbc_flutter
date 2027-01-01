@@ -95,8 +95,17 @@ jobs:
       - name: Check key, version and processor type
         run: bash tool/check_apks.sh dist "$VERSION_CODE"
 
+      # GitHub refuses a release on a commit that main has moved past when the workflow files changed
+      # since. The newer commit has its own run, which publishes instead.
+      - name: Is this still the newest commit?
+        run: |
+          if [ "$(git ls-remote origin refs/heads/main | cut -f1)" != "$GITHUB_SHA" ]; then
+            echo "::notice::main has moved on, so the newer run publishes instead of this one."
+            echo "RELEASE_MODE=skip" >> "$GITHUB_ENV"
+          fi
+
       - name: Test build for trying on a phone
-        if: env.RELEASE_MODE != 'live'
+        if: env.RELEASE_MODE == 'test'
         run: |
           tag="test-$VERSION_CODE"
           gh release delete "$tag" --yes --cleanup-tag 2>/dev/null || true
