@@ -44,8 +44,6 @@ class NotificationService {
 
       final token = await _messaging.getToken();
 
-      debugPrint('NotificationService FCM token: $token');
-
       if (token == null || token.isEmpty) {
         debugPrint('FCM token empty, registration skipped');
         return;
@@ -65,7 +63,7 @@ class NotificationService {
       );
 
       FirebaseMessaging.instance.onTokenRefresh.listen((newToken) async {
-        debugPrint('FCM token refreshed: $newToken');
+        debugPrint('FCM token refreshed');
 
         if (newToken.isEmpty) return;
         if (_lastToken == newToken && _lastEmail == user.email) return;
@@ -101,8 +99,6 @@ class NotificationService {
     };
 
     try {
-      debugPrint('Register notification payload: $body');
-
       await _api.post(
         '/api/v1/notification',
         data: body,
@@ -116,7 +112,6 @@ class NotificationService {
       debugPrint('Status code: ${error.response?.statusCode}');
       debugPrint('Response data: ${error.response?.data}');
       debugPrint('Request path: ${error.requestOptions.path}');
-      debugPrint('Request data: ${error.requestOptions.data}');
       debugPrint(
         'Firebase notification is still working. Backend endpoint /api/v1/notification needs server-side fix.',
       );

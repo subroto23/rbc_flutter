@@ -288,6 +288,8 @@ class _AddPostScreenState extends State<AddPostScreen> {
       final picked = await ImagePicker().pickImage(
         source: source,
         imageQuality: 85,
+        maxWidth: 1920,
+        maxHeight: 1920,
       );
 
       if (picked != null) {
@@ -327,7 +329,7 @@ class _AddPostScreenState extends State<AddPostScreen> {
       String? imageUrl;
 
       if (image != null) {
-        imageUrl = await api.uploadToImgBb(image!.path);
+        imageUrl = await api.uploadImage(image!.path);
       }
 
       await api.createPost({

@@ -5,7 +5,8 @@ class AppConfig {
   static const String shortAppName = 'RBC';
   static const String packageName = 'com.rbc15.rbc';
   static const String backendUrl = 'https://rbc-server.vercel.app';
-  static const String websiteUrl = 'https://rbcweb.vercel.app';
+  static const String websiteUrl = 'https://rbcweb.site';
+  static const Set<String> siteHosts = {'rbcweb.site', 'www.rbcweb.site', 'rbcweb.vercel.app'};
   static const String facebookGroup = 'https://www.facebook.com/groups/rbc2015';
   static const String mobileNumber = '0963 9154759';
   static const String email = 'info@rbcweb.site';
@@ -17,8 +18,6 @@ class AppConfig {
 
   static const String googleClientId = '919632471361-smrg1n1doaomgnfegj8nij0qnirml5si.apps.googleusercontent.com';
   static const String googleServerClientId = '919632471361-smrg1n1doaomgnfegj8nij0qnirml5si.apps.googleusercontent.com';
-
-  static const String imgbbApiKey = String.fromEnvironment('IMGBB_API_KEY');
 
   static const int sessionYears = 5;
   static Duration get sessionDuration => const Duration(days: 365 * sessionYears);

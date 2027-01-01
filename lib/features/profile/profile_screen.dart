@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
+import 'package:rbc_flutter_professional/core/services/app_action_service.dart';
+import 'package:rbc_flutter_professional/core/services/panjika_notify.dart';
 import 'package:rbc_flutter_professional/core/theme/app_colors.dart';
 import 'package:rbc_flutter_professional/features/auth/auth_controller.dart';
 import 'package:rbc_flutter_professional/shared/widgets/app_network_image.dart';
@@ -51,6 +53,8 @@ class ProfileScreen extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 16),
+          const _PanjikaNotifyCard(),
+          const SizedBox(height: 16),
           ProCard(
             child: Row(
               children: [
@@ -95,6 +99,39 @@ class ProfileScreen extends StatelessWidget {
             ),
           ),
         ],
+      ),
+    );
+  }
+}
+
+class _PanjikaNotifyCard extends StatelessWidget {
+  const _PanjikaNotifyCard();
+
+  @override
+  Widget build(BuildContext context) {
+    final notify = context.watch<PanjikaNotify>();
+    return ProCard(
+      padding: const EdgeInsets.symmetric(vertical: 4),
+      child: SwitchListTile(
+        value: notify.enabled,
+        secondary: const Icon(Icons.notifications_active_rounded, color: RbcColors.primary),
+        title: const Text('প্রতিদিনের পঞ্জিকা', style: TextStyle(color: RbcColors.primary, fontWeight: FontWeight.w900)),
+        subtitle: const Text('সকালে আজকের, রাতে আগামীকালের খবর'),
+        onChanged: (on) async {
+          var done = true;
+          try {
+            if (on) {
+              done = await notify.turnOn();
+            } else {
+              await notify.turnOff();
+            }
+          } catch (_) {
+            done = false;
+          }
+          if (!done && context.mounted) {
+            AppActionService.showMessage(context, 'বদলানো যায়নি। ইন্টারনেট ও ফোনের নোটিফিকেশনের অনুমতি দেখুন।');
+          }
+        },
       ),
     );
   }

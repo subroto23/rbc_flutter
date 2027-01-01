@@ -1,5 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
+import 'package:rbc_flutter_professional/core/config/site_links.dart';
 import 'package:rbc_flutter_professional/core/theme/app_colors.dart';
+import 'package:rbc_flutter_professional/features/auth/auth_controller.dart';
 import 'package:rbc_flutter_professional/features/calculation/dues_screen.dart';
 import 'package:rbc_flutter_professional/features/calculation/earn_list_screen.dart';
 import 'package:rbc_flutter_professional/features/calculation/month_cada_screen.dart';
@@ -12,6 +15,7 @@ import 'package:rbc_flutter_professional/features/services/location_share_screen
 import 'package:rbc_flutter_professional/features/services/panchika_screen.dart';
 import 'package:rbc_flutter_professional/features/services/sports_media_screen.dart';
 import 'package:rbc_flutter_professional/features/services/village_services_screen.dart';
+import 'package:rbc_flutter_professional/features/site/site_page.dart';
 import 'package:rbc_flutter_professional/shared/widgets/pro_card.dart';
 import 'package:rbc_flutter_professional/screens/village_people_list_screen.dart';
 
@@ -20,7 +24,10 @@ class ServicesHubScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final role = context.watch<AuthController>().user?.role;
     final items = [
+      // ওয়েবের নতুন ফিচার, ওয়েবের মোবাইল ভিউয়ের মতোই খোলে
+      for (final link in SiteLinks.visible(role)) _HubItem(link.title, link.subtitle, link.icon, SitePage(path: link.path)),
       _HubItem('ক্লাব পরিচিতি', 'ক্লাবের লক্ষ্য ও কার্যক্রম', Icons.info_rounded, const AboutRbcScreen()),
       _HubItem('গ্রাম সদস্য', 'গ্রামের বংশতালিকা ও তথ্য', Icons.family_restroom_rounded, const VillagePeopleListScreen()),
       _HubItem('আয় হিসাব', 'ক্লাবের আয় তালিকা', Icons.payments_rounded, const EarnListScreen()),

@@ -8,6 +8,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:rbc_flutter_professional/core/services/app_action_service.dart';
+import 'package:rbc_flutter_professional/features/services/link_tools_screen.dart';
 import 'package:rbc_flutter_professional/firebase_options.dart';
 import 'package:rbc_flutter_professional/features/chat/live_chat_bottom_sheet.dart';
 
@@ -124,12 +125,11 @@ class RbcFirebaseNotificationService {
   }
 
   static Future<void> _setupToken() async {
-    final token = await _messaging.getToken();
+    await _messaging.getToken();
 
-    debugPrint('✅ FCM TOKEN: $token');
 
     FirebaseMessaging.instance.onTokenRefresh.listen((newToken) {
-      debugPrint('🔁 FCM TOKEN REFRESHED: $newToken');
+      debugPrint('FCM token refreshed');
 
       // এখানে backend-এ token save করতে পারেন।
       // Example:
@@ -276,7 +276,13 @@ class RbcFirebaseNotificationService {
       return;
     }
 
-    if (deepLink.isNotEmpty) {
+    // সার্ভারের সাধারণ বার্তা 'rbc://meeting' দেয়: সেখানে মিটিংয়ের লিংক থাকে
+    if (deepLink == 'rbc://meeting') {
+      navigator.push(MaterialPageRoute<void>(builder: (_) => const LinkToolsScreen()));
+      return;
+    }
+
+    if (deepLink.startsWith('https://') || deepLink.startsWith('http://')) {
       AppActionService.openInsideApp(
         context,
         'রূপসী বাংলা ক্লাব',

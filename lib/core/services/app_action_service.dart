@@ -2,7 +2,9 @@ import 'dart:async';
 import 'package:add_2_calendar/add_2_calendar.dart';
 import 'package:flutter/material.dart';
 import 'package:geolocator/geolocator.dart';
+import 'package:rbc_flutter_professional/core/config/site_links.dart';
 import 'package:rbc_flutter_professional/core/theme/app_colors.dart';
+import 'package:rbc_flutter_professional/features/site/site_page.dart';
 import 'package:rbc_flutter_professional/shared/screens/in_app_webview_screen.dart';
 import 'package:share_plus/share_plus.dart';
 import 'package:url_launcher/url_launcher.dart';
@@ -14,6 +16,14 @@ class AppActionService {
     final uri = Uri.tryParse(url);
     if (uri == null) {
       showMessage(context, 'লিংকটি সঠিক নয়');
+      return;
+    }
+    if (isOwnSite(url)) {
+      await SitePage.open(context, url);
+      return;
+    }
+    if (uri.scheme != 'https' && uri.scheme != 'http') {
+      await openExternal(context, url);
       return;
     }
     Navigator.push(

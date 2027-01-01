@@ -19,6 +19,15 @@ class _VillagePeopleListScreenState extends State<VillagePeopleListScreen> {
   final TextEditingController _searchController = TextEditingController();
   String _searchQuery = "";
 
+  // তালিকা লগইন করা সদস্যদের জন্য, তাই পর্দা খুললে আনা হয়
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) context.read<VillageProvider>().fetchAllPeople();
+    });
+  }
+
   @override
   void dispose() {
     _searchController.dispose();

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
-import 'package:rbc_flutter_professional/core/services/notification_service.dart';
+import 'package:rbc_flutter_professional/core/services/home_shortcuts.dart';
+import 'package:rbc_flutter_professional/core/services/rbc_firebase_notification_service.dart';
 import 'package:rbc_flutter_professional/core/theme/app_colors.dart';
 import 'package:rbc_flutter_professional/features/auth/auth_controller.dart';
 import 'package:rbc_flutter_professional/features/festival/festival_list_screen.dart';
@@ -10,7 +11,6 @@ import 'package:rbc_flutter_professional/features/posts/posts_screen.dart';
 import 'package:rbc_flutter_professional/features/profile/profile_screen.dart';
 import 'package:rbc_flutter_professional/features/services/services_hub_screen.dart';
 import 'package:rbc_flutter_professional/features/shell/app_drawer.dart';
-import 'package:rbc_flutter_professional/features/home/home_screen.dart';
 
 class AppShell extends StatefulWidget {
   const AppShell({super.key});
@@ -34,8 +34,7 @@ class _AppShellState extends State<AppShell> {
   void initState() {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      final user = context.read<AuthController>().user;
-      if (user != null) NotificationService.instance.registerDevice(user);
+      HomeShortcuts.show(context.read<AuthController>().user?.role, RbcFirebaseNotificationService.navigatorKey);
     });
   }
 

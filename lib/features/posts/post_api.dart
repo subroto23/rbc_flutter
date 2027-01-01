@@ -1,5 +1,6 @@
-import 'package:dio/dio.dart';
-import 'package:rbc_flutter_professional/core/config/app_config.dart';
+import 'dart:convert';
+import 'dart:io';
+
 import 'package:rbc_flutter_professional/core/services/api_client.dart';
 
 class PostApi {
@@ -32,15 +33,11 @@ class PostApi {
     await _api.post('/api/v1/app-comment/create-reaction', data: payload, token: token);
   }
 
-  Future<String?> uploadToImgBb(String filePath) async {
-    if (AppConfig.imgbbApiKey.isEmpty) return null;
-    final formData = FormData.fromMap({
-      'image': await MultipartFile.fromFile(filePath, filename: 'upload.jpg'),
-    });
-    final response = await Dio().post(
-      'https://api.imgbb.com/1/upload?key=${AppConfig.imgbbApiKey}',
-      data: formData,
-    );
-    return response.data?['data']?['display_url'] as String?;
+  /// ছবি সার্ভারের মাধ্যমে রাখা হয়, তাই কোনো চাবি অ্যাপে থাকে না।
+  Future<String> uploadImage(String filePath) async {
+    final bytes = await File(filePath).readAsBytes();
+    final res = await _api.post('/api/v1/uploads/image', data: {'image': base64Encode(bytes)});
+    final data = res.data as Map;
+    return '${data['displayUrl'] ?? data['url']}';
   }
 }

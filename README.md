@@ -87,7 +87,15 @@ build/app/outputs/bundle/release/app-release.aab
 
 ## Config
 
-`lib/core/config/app_config.dart` ফাইলে API base URL, Google server client id এবং ImgBB key আছে। Production release-এর আগে এগুলো verify করবেন।
+`lib/core/config/app_config.dart` ফাইলে API base URL, ওয়েবসাইটের ঠিকানা ও Google server client id আছে। ছবি সার্ভারের মাধ্যমে আপলোড হয়, তাই অ্যাপে কোনো ImgBB key নেই।
+
+## ওয়েবের নতুন ফিচার
+
+- আগের ফিচারগুলো অ্যাপের নিজের পর্দায়, আগের ডিজাইনে থাকে।
+- ওয়েবের নতুন ফিচার (পঞ্জিকা, তহবিল, কর্মসূচি, সংবাদ, ভিডিও, আবহাওয়া, ড্যাশবোর্ড) ওয়েবসাইটের পাতাই, অ্যাপের ভেতরে খোলে। ওয়েবে বদলালে অ্যাপেও সাথে সাথে বদলায়, নতুন বিল্ড লাগে না।
+- নতুন পাতা যোগ করতে: `lib/core/config/site_links.dart`।
+- পাতা ও অ্যাপের কথাবার্তা: `assets/site/bridge.js`, `lib/features/site/site_bridge.dart`; ওয়েবের দিকে RBCNextjs-এর `src/lib/appBridge.js`।
+- লাইভ চ্যাটের Firestore নিয়ম: `firestore.rules` (Firebase Console-এ হাতে বসাতে হয়)।
 
 ## Releases
 

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'package:rbc_flutter_professional/core/config/site_links.dart';
 import 'package:rbc_flutter_professional/core/theme/app_colors.dart';
 import 'package:rbc_flutter_professional/features/auth/auth_controller.dart';
 import 'package:rbc_flutter_professional/features/calculation/earn_list_screen.dart';
@@ -16,6 +17,7 @@ import 'package:rbc_flutter_professional/features/services/location_share_screen
 import 'package:rbc_flutter_professional/features/services/panchika_screen.dart';
 import 'package:rbc_flutter_professional/features/services/services_hub_screen.dart';
 import 'package:rbc_flutter_professional/features/services/village_services_screen.dart';
+import 'package:rbc_flutter_professional/features/site/site_page.dart';
 import 'package:rbc_flutter_professional/shared/widgets/app_network_image.dart';
 
 class AppDrawer extends StatelessWidget {
@@ -83,6 +85,9 @@ class AppDrawer extends StatelessWidget {
                 ],
               ),
             ),
+            for (final link in [SiteLinks.panjika, SiteLinks.fund, SiteLinks.suchi, SiteLinks.dashboard])
+              if (link.visibleTo(user?.role)) _tile(context, link.icon, link.title, SitePage(path: link.path)),
+            const Divider(color: RbcColors.primary),
             _tile(context, Icons.dashboard_customize_rounded, 'সকল সেবা', const ServicesHubScreen()),
             _tile(context, Icons.info_rounded, 'ক্লাব পরিচিতি', const AboutRbcScreen()),
             _tile(context, Icons.temple_hindu_rounded, 'ক্যালেন্ডার ইভেন্ট', const PanchikaScreen()),

@@ -6,6 +6,7 @@ import 'package:rbc_flutter_professional/core/theme/app_theme.dart';
 import 'package:rbc_flutter_professional/features/auth/auth_controller.dart';
 import 'package:rbc_flutter_professional/features/auth/sign_in_screen.dart';
 import 'package:rbc_flutter_professional/features/shell/app_shell.dart';
+import 'package:rbc_flutter_professional/features/update/app_update_gate.dart';
 import 'package:rbc_flutter_professional/shared/widgets/pro_splash.dart';
 
 class RbcApp extends StatelessWidget {
@@ -24,6 +25,7 @@ class RbcApp extends StatelessWidget {
         debugShowCheckedModeBanner: false,
         title: AppConfig.appName,
         theme: AppTheme.light,
+        builder: (context, child) => AppUpdateGate(child: child!),
         home: const _AuthGate(),
       ),
     );
