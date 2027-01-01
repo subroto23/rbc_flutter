@@ -2,7 +2,7 @@ import 'dart:io';
 
 import 'package:flutter/services.dart';
 
-/// ফোনের Downloads ফোল্ডারে ফাইল রাখা ও খোলা (MainActivity.kt)।
+/// ফোনের Downloads ফোল্ডারে ফাইল রাখা ও খোলা (HostActivity.kt)।
 class DeviceFiles {
   DeviceFiles._();
 
