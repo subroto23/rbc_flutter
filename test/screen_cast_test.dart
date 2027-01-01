@@ -98,6 +98,13 @@ void main() {
       await tester.pumpWidget(MaterialApp(theme: AppTheme.light, home: const TvPrivate(child: SizedBox())));
       await phoneSays(tester, true);
       expect(tester.takeException(), isNull);
+      // ড্যাশবোর্ডের ট্যাবের মতো ছোট জায়গায়
+      await tester.pumpWidget(MaterialApp(
+        theme: AppTheme.light,
+        home: const Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [SizedBox(height: 120), Expanded(child: TvPrivate(compact: true, child: Text('ভেতর')))]),
+      ));
+      expect(find.text('ভেতর'), findsNothing);
+      expect(tester.takeException(), isNull);
       await phoneSays(tester, false);
     });
   }

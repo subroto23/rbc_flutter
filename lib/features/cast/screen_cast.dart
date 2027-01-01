@@ -77,7 +77,7 @@ class TvPrivate extends StatefulWidget {
 
   final Widget child;
 
-  /// নিচ থেকে ওঠা ছোট পাতার জন্য
+  /// নিচ থেকে ওঠা ছোট পাতা বা ট্যাবের জন্য: নিজের শিরোনাম-বার ছাড়া
   final bool compact;
 
   @override
@@ -112,7 +112,7 @@ class _TvPrivateState extends State<TvPrivate> {
     final hide = _cast.active && !_allowed;
     return Stack(fit: StackFit.passthrough, children: [
       Offstage(offstage: hide, child: ExcludeFocus(excluding: hide, child: TickerMode(enabled: !hide, child: widget.child))),
-      if (hide) widget.compact ? _cover(context) : Positioned.fill(child: Scaffold(appBar: AppBar(title: const Text('পাতাটি ঢাকা আছে')), body: Center(child: SingleChildScrollView(child: _cover(context))))),
+      if (hide) widget.compact ? SingleChildScrollView(child: _cover(context)) : Positioned.fill(child: Scaffold(appBar: AppBar(title: const Text('পাতাটি ঢাকা আছে')), body: Center(child: SingleChildScrollView(child: _cover(context))))),
     ]);
   }
 
