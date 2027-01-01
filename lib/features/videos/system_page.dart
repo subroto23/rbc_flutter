@@ -83,7 +83,7 @@ class _SystemPageState extends State<SystemPage> {
             ),
           );
         }
-        final slides = _stage.slides, note = slides.isEmpty ? '' : slides[_stage.index.clamp(0, slides.length - 1)].note;
+        final slides = _stage.slides, note = slides.isEmpty ? '' : slides[_stage.index.clamp(0, slides.length - 1)].note.replaceFirst(RegExp(r'^বলুন:\s*'), '');
         return WebScreen(title: 'নতুন তহবিল ব্যবস্থা', subtitle: AppConfig.appName, children: [
           const T('গ্রামবাসীর জন্য', s: 14, w: 600, c: Color(0xFFB7791F)),
           gapH(4),
