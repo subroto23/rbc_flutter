@@ -20,7 +20,7 @@ class PujaHistoryScreen extends StatelessWidget {
         future: CalculationApi(ApiClient.instance).pujaParbon(),
         builder: (context, snapshot) {
           if (snapshot.connectionState == ConnectionState.waiting) return const LoadingView();
-          final data = (snapshot.data ?? []).where((e) => '${e['catagory'] ?? ''}' == category).toList();
+          final data = (snapshot.data ?? []).where((e) => category.isEmpty || '${e['catagory'] ?? ''}' == category).toList();
           if (data.isEmpty) return const EmptyView();
           return ListView.builder(
             padding: const EdgeInsets.all(14),

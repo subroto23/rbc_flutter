@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:rbc_flutter_professional/core/config/app_config.dart';
 import 'package:rbc_flutter_professional/features/fund/common.dart';
 import 'package:rbc_flutter_professional/ui/video.dart';
 
@@ -17,8 +16,8 @@ class Guide extends StatelessWidget {
     final chapters = [for (final c in v['chapters']! as List) ((c as List)[0] as int, '${c[1]}')];
     return VideoCard(
       heading: heading,
-      src: AppConfig.media('${v['src']}'),
-      poster: AppConfig.media('${v['poster']}'),
+      src: '${v['src']}',
+      poster: '${v['poster']}',
       seconds: v['seconds']! as int,
       chapters: chapters,
       startAt: chapters.where((c) => c.$2 == chapter).firstOrNull?.$1 ?? 0,

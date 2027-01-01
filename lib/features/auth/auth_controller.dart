@@ -131,6 +131,13 @@ class AuthController extends ChangeNotifier {
     } catch (e) {
       debugPrint('login: $e');
       error = _friendlyError(e);
+      if (e is DioException && e.response?.statusCode == 403) {
+        try {
+          await _identity.resendVerification();
+        } catch (_) {
+          // একটু আগেই পাঠানো হয়ে থাকলে Firebase আবার পাঠায় না
+        }
+      }
       // সার্ভার না মানলে অর্ধেক লগইন রাখা হয় না
       await _identity.signOut();
       user = null;

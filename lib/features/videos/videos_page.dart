@@ -1,6 +1,6 @@
-import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:rbc_flutter_professional/core/config/app_config.dart';
+import 'package:rbc_flutter_professional/core/config/media.dart';
 import 'package:rbc_flutter_professional/features/fund/common.dart';
 import 'package:rbc_flutter_professional/features/site/open_link.dart';
 import 'package:rbc_flutter_professional/features/site/web_bits.dart';
@@ -8,7 +8,7 @@ import 'package:rbc_flutter_professional/features/videos/video_data.dart';
 import 'package:rbc_flutter_professional/ui/video.dart';
 import 'package:video_player/video_player.dart';
 
-Widget _poster(Video v) => ColoredBox(color: Colors.black, child: CachedNetworkImage(imageUrl: AppConfig.media(v.poster), fit: BoxFit.cover, errorWidget: (_, __, ___) => const SizedBox()));
+Widget _poster(Video v) => ColoredBox(color: Colors.black, child: Media.poster(v.poster));
 Widget _length(Video v, {double s = 12}) => box(T(videoClock(v.seconds), s: s, lh: s * 1.5, w: 600, c: Colors.white), bg: const Color(0xBF000000), r: 6, p: pd(8, 2));
 void _open(BuildContext context, Video v) => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => VideoScreen(v)));
 
@@ -73,7 +73,7 @@ class VideoScreen extends StatefulWidget {
 class _VideoScreenState extends State<VideoScreen> {
   final _scroll = ScrollController();
   VideoPlayerController? _player;
-  bool _failed = false;
+  bool _failed = false, _opening = false;
   int _now = -1;
 
   Video get v => widget.video;
@@ -91,26 +91,27 @@ class _VideoScreenState extends State<VideoScreen> {
   }
 
   Future<void> _play(int at) async {
+    if (_opening) return;
     final old = _player;
-    if (old != null && old.value.isInitialized && !_failed) {
+    if (old != null) {
       await old.seekTo(Duration(seconds: at));
       return old.play();
     }
-    await old?.dispose();
-    final p = VideoPlayerController.networkUrl(Uri.parse(AppConfig.media(v.src)));
     setState(() {
-      _player = p;
+      _opening = true;
       _failed = false;
     });
     try {
-      await p.initialize();
-      if (!mounted) return;
+      final p = await Media.video(v.src);
+      if (!mounted) return p.dispose();
+      setState(() => _player = p);
       if (at > 0) await p.seekTo(Duration(seconds: at));
       p.addListener(_tick);
       await p.play();
-      if (mounted) setState(() {});
     } catch (_) {
-      if (mounted) setState(() => _failed = true);
+      if (mounted) setState(() => _failed = _player == null);
+    } finally {
+      if (mounted) setState(() => _opening = false);
     }
   }
 
@@ -120,7 +121,7 @@ class _VideoScreenState extends State<VideoScreen> {
     return WebScreen(title: 'ভিডিও', subtitle: v.short, scroll: _scroll, children: [
       ClipRRect(
         borderRadius: BorderRadius.circular(16),
-        child: p != null && p.value.isInitialized && !_failed
+        child: p != null
             ? VideoStage(p)
             : AspectRatio(
                 aspectRatio: 16 / 9,
@@ -132,7 +133,7 @@ class _VideoScreenState extends State<VideoScreen> {
                     Center(
                       child: _failed
                           ? box(const T('ভিডিও আনা যায়নি। আবার চাপ দিন।', s: 14, c: Colors.white), bg: Colors.black54, r: 8, p: pd(12, 6))
-                          : p != null
+                          : _opening
                               ? const Spin(size: 36, c: Colors.white)
                               : box(const Center(child: Icon(Icons.play_arrow_rounded, color: Colors.white, size: 40)), w: 64, h: 64, r: 64, bg: Colors.black54),
                     ),

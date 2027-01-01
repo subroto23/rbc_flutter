@@ -35,6 +35,8 @@ class SiteLinks {
     panjika,
     fund,
     suchi,
+    SiteLink('/upcomming', 'উৎসবের তালিকা', 'সামনের পূজা-পার্বণ ও অনুষ্ঠান', Icons.celebration_rounded),
+    SiteLink('/pujacalculation', 'পূজার হিসাব', 'আগের পূজাগুলোর আয়-ব্যয়', Icons.temple_hindu_rounded, roles: fundRoles),
     SiteLink('/posts/all', 'সংবাদ', 'ক্লাবের সর্বশেষ খবর', Icons.newspaper_rounded),
     SiteLink('/videos', 'ভিডিও', 'ক্লাবের ভিডিও', Icons.play_circle_rounded),
     SiteLink('/weather', 'আবহাওয়া', 'আজকের ও আগামী দিনের', Icons.wb_sunny_rounded),

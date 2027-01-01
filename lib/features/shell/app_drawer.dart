@@ -7,6 +7,7 @@ import 'package:rbc_flutter_professional/features/calculation/earn_list_screen.d
 import 'package:rbc_flutter_professional/features/calculation/month_cada_screen.dart';
 import 'package:rbc_flutter_professional/features/calculation/puja_pronami_screen.dart';
 import 'package:rbc_flutter_professional/features/calculation/spend_list_screen.dart';
+import 'package:rbc_flutter_professional/features/dash/kit.dart' show MenuFor;
 import 'package:rbc_flutter_professional/features/festival/festival_list_screen.dart';
 import 'package:rbc_flutter_professional/features/posts/posts_screen.dart';
 import 'package:rbc_flutter_professional/features/posts/user_posts_screen.dart';
@@ -24,7 +25,10 @@ class AppDrawer extends StatelessWidget {
   const AppDrawer({super.key});
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => MenuFor(builder: _menu);
+
+  Widget _menu(BuildContext context, bool Function(String, List<String>) see) {
+    const members = ['admin', 'moderator', 'rbc'];
     final auth = context.watch<AuthController>();
     final user = auth.user;
     String firstLetter = 'R';
@@ -98,10 +102,10 @@ class AppDrawer extends StatelessWidget {
             _tile(context, Icons.my_library_books_rounded, 'আপনার পোস্ট', const UserPostsScreen()),
             _tile(context, Icons.dynamic_feed_rounded, 'সকলের পোস্ট', const PostsScreen()),
             _tile(context, Icons.event_rounded, 'আমাদের উৎসব', const FestivalListScreen()),
-            _tile(context, Icons.payments_rounded, 'আয় হিসাব', const EarnListScreen()),
-            _tile(context, Icons.receipt_long_rounded, 'ব্যয় হিসাব', const SpendListScreen()),
-            _tile(context, Icons.account_balance_wallet_rounded, 'মাসিক চাঁদা', const MonthCadaScreen()),
-            _tile(context, Icons.menu_book_rounded, 'পূজার প্রণামী', const PujaPronamiScreen()),
+            if (see('earns:read', members)) _tile(context, Icons.payments_rounded, 'আয় হিসাব', const EarnListScreen()),
+            if (see('spends:read', members)) _tile(context, Icons.receipt_long_rounded, 'ব্যয় হিসাব', const SpendListScreen()),
+            if (see('', members)) _tile(context, Icons.account_balance_wallet_rounded, 'মাসিক চাঁদা', const MonthCadaScreen()),
+            if (see('pronami:read', const [...members, 'villagers'])) _tile(context, Icons.menu_book_rounded, 'পূজার প্রণামী', const PujaPronamiScreen()),
             const Divider(color: RbcColors.primary),
             ListTile(
               leading: const Icon(Icons.logout_rounded, color: RbcColors.primary),

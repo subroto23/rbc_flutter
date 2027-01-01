@@ -62,7 +62,8 @@ final user = context.watch<AuthController>().user;
   body: FutureBuilder<List<List<dynamic>>>(
     future: Future.wait([
     CalculationApi(ApiClient.instance).dues(),
-    CalculationApi(ApiClient.instance).adminMonthCada(),
+    // সবার চাঁদার বকেয়া শুধু অ্যাডমিন দেখতে পারেন; অন্যরা বাকি তালিকাটি দেখেন
+    CalculationApi(ApiClient.instance).adminMonthCada().catchError((Object _) => <dynamic>[]),
     ]),
     builder: (context, snapshot) {
     if (snapshot.connectionState == ConnectionState.waiting) {
@@ -107,6 +108,7 @@ final user = context.watch<AuthController>().user;
     ],
     ),
 
+    if (cada.isNotEmpty) ...[
     const SizedBox(height: 18),
 
     const _Title('ক্লাবের মাসিক চাঁদা বকেয়ার তালিকা'),
@@ -132,6 +134,7 @@ final user = context.watch<AuthController>().user;
     '${_numValue(item['monthCount']) * 50}',
     ],
     ),
+    ],
     ],
     );
     },

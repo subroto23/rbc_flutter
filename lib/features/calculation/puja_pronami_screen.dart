@@ -5,18 +5,42 @@ import 'package:rbc_flutter_professional/features/calculation/calculation_api.da
 import 'package:rbc_flutter_professional/shared/widgets/loading_view.dart';
 import 'package:rbc_flutter_professional/shared/widgets/pro_table.dart';
 
-class PujaPronamiScreen extends StatelessWidget {
+class PujaPronamiScreen extends StatefulWidget {
   const PujaPronamiScreen({
     super.key,
     this.embed = false,
+    this.camp = '',
   });
 
   final bool embed;
 
+  /// কোন পূজার তালিকা; ফাঁকা হলে চলতিটি
+  final String camp;
+
+  @override
+  State<PujaPronamiScreen> createState() => _PujaPronamiScreenState();
+}
+
+class _PujaPronamiScreenState extends State<PujaPronamiScreen> {
+  late String camp = widget.camp;
+  late Future<(List<dynamic>, List<Map<String, dynamic>>)> future = _load();
+
+  Future<(List<dynamic>, List<Map<String, dynamic>>)> _load() async {
+    final api = CalculationApi(ApiClient.instance);
+    final lists = api.pronamiLists().catchError((Object _) => <Map<String, dynamic>>[]);
+    return (await api.pujaPronami(camp), await lists);
+  }
+
+  void _pick(String id) => setState(() {
+        camp = id;
+        future = _load();
+      });
+
   @override
   Widget build(BuildContext context) {
-    final body = FutureBuilder<List<dynamic>>(
-      future: CalculationApi(ApiClient.instance).pujaPronami(),
+    final embed = widget.embed;
+    final body = FutureBuilder<(List<dynamic>, List<Map<String, dynamic>>)>(
+      future: future,
       builder: (context, snapshot) {
         if (snapshot.connectionState == ConnectionState.waiting) {
           return const LoadingView(
@@ -26,24 +50,21 @@ class PujaPronamiScreen extends StatelessWidget {
 
         if (snapshot.hasError) {
           return EmptyView(
-            title: 'তথ্য লোড করা যায়নি',
+            title: 'তথ্য লোড করা যায়নি',
             message: ApiClient.messageFrom(snapshot.error!),
           );
         }
 
-        final data = snapshot.data ?? [];
-
-        if (data.isEmpty) {
+        final (data, lists) = snapshot.data!;
+        if (data.isEmpty && lists.length < 2) {
           return const EmptyView(
-            title: 'কোনো তথ্য পাওয়া যায়নি',
-            message: 'পূজার প্রণামীর কোনো তথ্য এখনো যুক্ত করা হয়নি।',
+            title: 'কোনো তথ্য পাওয়া যায়নি',
+            message: 'পূজার প্রণামীর কোনো তথ্য এখনো যুক্ত করা হয়নি।',
           );
         }
 
-        return FutureBuilder<String>(
-          future: CalculationApi(ApiClient.instance).pujaPronamiTitle(),
-          builder: (context, titleSnap) {
-            final title = titleSnap.data ?? 'পূজার প্রণামী';
+        final now = lists.where((c) => camp.isEmpty ? c['current'] == true : c['_id'] == camp).firstOrNull;
+        final title = '${now?['title'] ?? 'পূজার প্রণামী'}';
 
             return ListView.builder(
               padding: EdgeInsets.fromLTRB(
@@ -55,7 +76,7 @@ class PujaPronamiScreen extends StatelessWidget {
               itemCount: data.length + 2,
               itemBuilder: (context, i) {
                 if (i == 0) {
-                  return Container(
+                  final heading = Container(
                     width: double.infinity,
                     margin: const EdgeInsets.only(bottom: 12),
                     padding: const EdgeInsets.symmetric(
@@ -86,6 +107,29 @@ class PujaPronamiScreen extends StatelessWidget {
                       ),
                     ),
                   );
+                  if (lists.length < 2) return heading;
+                  return Column(children: [
+                    heading,
+                    SizedBox(
+                      height: 48,
+                      child: ListView(
+                        scrollDirection: Axis.horizontal,
+                        children: [
+                          for (final c in lists)
+                            Padding(
+                              padding: const EdgeInsets.only(right: 8),
+                              child: ChoiceChip(
+                                label: Text('${c['title'] ?? ''}'),
+                                selected: c['_id'] == now?['_id'],
+                                selectedColor: RbcColors.accent,
+                                onSelected: (_) => _pick('${c['_id']}'),
+                              ),
+                            ),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(height: 8),
+                  ]);
                 }
 
                 if (i == 1) {
@@ -113,8 +157,6 @@ class PujaPronamiScreen extends StatelessWidget {
                 );
               },
             );
-          },
-        );
       },
     );
 
