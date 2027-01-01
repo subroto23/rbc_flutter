@@ -26,6 +26,8 @@ class FakeIdentity implements Identity {
   @override
   Future<String?> idToken({bool refresh = false}) async => uid == null ? null : 'firebase-proof';
   @override
+  Future<void> updateProfile({String? name, String? photo}) async {}
+  @override
   Future<bool> signInWithGoogle() async {
     uid = 'u1';
     return true;

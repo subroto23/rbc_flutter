@@ -8,17 +8,20 @@ import 'package:rbc_flutter_professional/features/site/open_link.dart';
 
 /// সংবাদের সাজানো লেখা (.rich-content)। স্ক্রিপ্ট চলে না; লিংক অ্যাপের ভেতরে বা বাইরে খোলে।
 class RichHtml extends StatelessWidget {
-  const RichHtml(this.html, {super.key, this.s = 17.3});
+  const RichHtml(this.html, {super.key, this.s = 17.3, this.k = 1.85, this.paper});
 
   final String html;
-  final double s;
+  final double s, k;
+
+  /// সাদা কাগজের নথিতে (নোটিশ) লেখার রং: থিম যা-ই হোক একই থাকে
+  final Color? paper;
 
   static String _css(Color c) => '#${(c.toARGB32() & 0xFFFFFF).toRadixString(16).padLeft(6, '0')}';
 
   @override
   Widget build(BuildContext context) => HtmlWidget(
         html,
-        textStyle: ts(s, lh: s * 1.85),
+        textStyle: ts(s, lh: s * k, c: paper),
         enableCaching: true,
         factoryBuilder: _Factory.new,
         onTapUrl: (url) async {
@@ -33,6 +36,18 @@ class RichHtml extends StatelessWidget {
         },
         customStylesBuilder: (e) {
           final cls = e.classes;
+          if (paper != null) {
+            final own = switch (e.localName) {
+              'h1' => const {'font-size': '30px', 'font-weight': '700', 'margin': '4px 0 14px', 'line-height': '1.35'},
+              'h2' => const {'font-size': '24px', 'font-weight': '700', 'margin': '4px 0 10px', 'line-height': '1.4'},
+              'h3' => const {'font-size': '20px', 'font-weight': '700', 'margin': '4px 0 8px', 'line-height': '1.4'},
+              'p' => const {'margin': '0 0 10px'},
+              'td' || 'th' => const {'border': '1px solid #9aa3b5', 'padding': '5px 9px'},
+              'a' => const {'color': '#3742fa'},
+              _ => null,
+            };
+            if (own != null) return own;
+          }
           return switch (e.localName) {
             'h1' => const {'font-size': '24px', 'font-weight': '700', 'margin': '24px 0 12px', 'line-height': '1.35'},
             'h2' => const {'font-size': '20px', 'font-weight': '700', 'margin': '20px 0 8px', 'line-height': '1.4'},

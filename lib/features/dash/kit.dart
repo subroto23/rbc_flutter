@@ -52,7 +52,10 @@ class MeStore {
 
 /// অনুমতি জানা হওয়ার পর ভেতরের পাতা
 class WithMe extends StatefulWidget {
-  const WithMe({super.key, required this.builder, this.fresh = false});
+  const WithMe({super.key, required this.builder, this.fresh = false, this.waiting});
+
+  /// অনুমতি জানার আগে ও ভুল হলে যে খাঁচায় দেখানো হয়
+  final Widget Function(Widget child)? waiting;
 
   final Widget Function(BuildContext context, Me me) builder;
   final bool fresh;
@@ -96,7 +99,7 @@ class _WithMeState extends State<WithMe> {
         valueListenable: MeStore.now,
         builder: (context, me, _) => me != null && _mine(me)
             ? widget.builder(context, me)
-            : DashBody(children: [_error != null ? loadFailed(_error!, _retry) : const Loading()]),
+            : (widget.waiting ?? (w) => w)(DashBody(children: [_error != null ? loadFailed(_error!, _retry) : const Loading()])),
       );
 }
 
@@ -125,7 +128,7 @@ class DashBody extends StatelessWidget {
       primary: false,
       keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
       physics: const AlwaysScrollableScrollPhysics(),
-      padding: po(l: 16, r: 16, t: 24, b: 48 + MediaQuery.paddingOf(context).bottom),
+      padding: po(l: 16, r: 16, t: 16, b: 96 + MediaQuery.paddingOf(context).bottom),
       children: children,
     );
     return Padding(
@@ -135,21 +138,22 @@ class DashBody extends StatelessWidget {
   }
 }
 
-/// PageHeader: শিরোনাম, নিচে ব্যাখ্যা ও কাজের বোতাম
+/// পাতার শুরু: ব্যাখ্যা ও কাজের বোতাম। পাতার নাম উপরের বারেই থাকে, তাই [big] না দিলে আবার লেখা হয় না।
 class Head extends StatelessWidget {
-  const Head(this.title, {super.key, this.sub = '', this.actions = const []});
+  const Head(this.title, {super.key, this.sub = '', this.actions = const [], this.big = false});
 
   final String title, sub;
   final List<Widget> actions;
+  final bool big;
 
   @override
   Widget build(BuildContext context) => Padding(
-        padding: po(b: 24),
+        padding: po(b: 16),
         child: vs([
-          pageTitle(title),
-          if (sub.isNotEmpty) Padding(padding: po(t: 12), child: T(sub, s: 14, c: C.muted)),
-          if (actions.isNotEmpty) Padding(padding: po(t: 16), child: wr(actions, gap: 8)),
-        ]),
+          if (big) pageTitle(title),
+          if (sub.isNotEmpty) T(sub, s: 13.5, lh: 20, c: C.muted),
+          if (actions.isNotEmpty) wr(actions, gap: 8),
+        ], gap: 12),
       );
 }
 
@@ -302,7 +306,7 @@ class PagedViewState extends State<PagedView> {
   final _scroll = ScrollController();
   J? _data;
   Object? _error;
-  bool _busy = true, _range = false;
+  bool _busy = true, _range = false, _more = false;
   int _run = 0;
   Timer? _typing;
   late String _text = widget.paging.q;
@@ -411,20 +415,28 @@ class PagedViewState extends State<PagedView> {
     return box(
       vs([
         if (widget.search)
-          Input(value: _text, onChanged: _search, hint: widget.hint, p: po(l: 8, r: 12, t: 10, b: 10), lead: Padding(padding: po(l: 12), child: Ic('search', size: 15, c: C.muted))),
+          hs([ex(Input(value: _text, onChanged: _search, hint: widget.hint, p: po(l: 8, r: 12, t: 10, b: 10), lead: Padding(padding: po(l: 12), child: Ic('search', size: 15, c: C.muted)))),
+            if (cells.isNotEmpty || exports.isNotEmpty)
+              Tap(
+                onTap: () => setState(() => _more = !_more),
+                label: 'সাজানো ও ডাউনলোড',
+                child: box(Center(child: Ic('sliders', size: 19, c: _more || _p.active ? C.brand : C.ink)), w: 46, h: 44, r: 12, bg: _more || _p.active ? C.brandA(.12) : C.surface2, bd: C.line),
+              ),
+          ], gap: 8),
         if (extra != null) extra,
-        if (cells.isNotEmpty || exports.isNotEmpty || _p.active)
+        if (_more || !widget.search && (cells.isNotEmpty || exports.isNotEmpty) || _p.active)
           Container(
             padding: po(t: widget.search || extra != null ? 12 : 0),
             decoration: BoxDecoration(border: widget.search || extra != null ? topLine() : null),
             child: vs([
-              if (cells.length == 2) hs([for (final c in cells) ex(c)], gap: 8) else ...cells,
+              if (_more || !widget.search)
+                if (cells.length == 2) hs([for (final c in cells) ex(c)], gap: 8) else ...cells,
               if (_p.active)
                 Align(
                   alignment: Alignment.centerRight,
                   child: Tap(onTap: () => _set(_p.clear), child: Padding(padding: pd(12, 8), child: T('✕ ফিল্টার মুছুন', s: 14, w: 600, c: C.danger))),
                 ),
-              if (exports.isNotEmpty) hs([for (final e in exports) ex(e)], gap: 8),
+              if (exports.isNotEmpty && (_more || !widget.search)) hs([for (final e in exports) ex(e)], gap: 8),
             ], gap: 8),
           ),
       ], gap: 12),

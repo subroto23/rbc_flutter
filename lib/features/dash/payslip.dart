@@ -68,6 +68,25 @@ SlipRow otherSlip({required String label, required String year, required double 
 class SlipData {
   const SlipData({required this.invoice, required this.date, this.payer = '', this.payerRole = '', this.receiver = '', this.receiverRole = '', this.sig = '', this.rows = const [], this.methods = const {}, this.extra = const [], this.payNote = '', this.note = ''});
 
+  /// সংরক্ষিত রেকর্ড থেকে
+  factory SlipData.saved(String number, J d) {
+    final payer = mapOf(d['payer']), got = mapOf(d['receiver']), by = [for (final m in d['methods'] is List ? d['methods'] as List : const []) '$m'];
+    return SlipData(
+      invoice: int.tryParse(enDigits(number)) ?? 0,
+      date: str(d['date']),
+      payer: str(payer['name']),
+      payerRole: str(payer['role']),
+      receiver: str(got['name']),
+      receiverRole: str(got['role']),
+      sig: _receivers[got['name']]?.$2 ?? '',
+      rows: [for (final r in maps(d['rows'])) SlipRow(label: str(r['label']), period: str(r['period']), paid: numOf(r['paid']), due: numOf(r['due']), status: str(r['status']), note: str(r['note']))],
+      methods: {for (final e in _methods.entries) if (by.contains(e.value)) e.key},
+      extra: [for (final m in by) if (m.isNotEmpty && !_methods.containsValue(m)) m],
+      payNote: str(d['payNote']),
+      note: d['note'] == _defaultNote ? '' : str(d['note']),
+    );
+  }
+
   final int invoice;
   final String date, payer, payerRole, receiver, receiverRole, sig, payNote, note;
   final List<SlipRow> rows;

@@ -7,7 +7,7 @@ import 'package:image_picker/image_picker.dart';
 import 'package:rbc_flutter_professional/core/services/api_client.dart';
 import 'package:rbc_flutter_professional/features/dash/kit.dart';
 import 'package:rbc_flutter_professional/features/posts/post_api.dart';
-import 'package:rbc_flutter_professional/features/site/open_link.dart';
+import 'package:rbc_flutter_professional/features/present/present_page.dart';
 
 /*
  * সাইট সেটিংস: ব্যানার, গুগল মিট, প্রেজেন্টেশন।
@@ -355,7 +355,7 @@ class _PresentSettingsTabState extends State<PresentSettingsTab> {
 
   @override
   Widget build(BuildContext context) => DashBody(onRefresh: _load, children: [
-        Head('প্রেজেন্টেশন সেটিংস', sub: 'টিভি বা প্রজেক্টরে হিসাব দেখানোর পাতা। আপনি সব কিছু দেখাতে পারেন; অন্যরা শুধু নিচে চালু করা অংশগুলো দেখাতে পারবেন।', actions: [Btn('প্রেজেন্টেশন খুলুন', icon: 'video', iconSize: 16, onTap: () => openLink(context, '/present'))]),
+        Head('প্রেজেন্টেশন সেটিংস', sub: 'টিভি বা প্রজেক্টরে হিসাব দেখানোর পাতা। আপনি সব কিছু দেখাতে পারেন; অন্যরা শুধু নিচে চালু করা অংশগুলো দেখাতে পারবেন।', actions: [Btn('প্রেজেন্টেশন খুলুন', icon: 'video', iconSize: 16, onTap: () => Navigator.push<void>(context, MaterialPageRoute(builder: (_) => const PresentPage())))]),
         box(
           TR([b('কাউকে প্রেজেন্টেশনের সুযোগ দিতে: '), sp('সদস্য ও যোগাযোগ → ব্যবহারকারী → তাঁর “অনুমতি” → '), b('প্রেজেন্টেশন: দেখা'), sp(' দিন।')], s: 14, lh: 22),
           bg: C.brandA(.05),

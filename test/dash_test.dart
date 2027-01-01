@@ -15,6 +15,7 @@ import 'package:rbc_flutter_professional/features/dash/kit.dart';
 import 'package:rbc_flutter_professional/features/dash/pad.dart';
 import 'package:rbc_flutter_professional/features/dash/payslip.dart';
 
+import 'package:rbc_flutter_professional/features/dash/tools.dart';
 import 'auth_test.dart' show FakeIdentity, MemoryStorage;
 
 /// সার্ভারের বদলে: নিজের তথ্য ঠিকমতো, বাকি সব খালি
@@ -102,5 +103,46 @@ void main() {
     expect(find.text('সাইট সেটিংস'), findsNothing);
     await t.pumpWidget(const SizedBox());
     await t.pump(const Duration(seconds: 5));
+  });
+
+  testWidgets('যোগ করার ফর্ম থেকে Back চাপলে তালিকায় ফেরে, অনুমতি না থাকলে বোতাম নেই', (t) async {
+    t.view.devicePixelRatio = 1;
+    t.view.physicalSize = const Size(390, 844);
+    addTearDown(t.view.reset);
+    Future<void> show(String role) async {
+      MeStore.now.value = null;
+      ApiClient.instance.dio.httpClientAdapter = _Server({'_id': role, 'email': '$role@x.y', 'name': 'ক', 'role': role});
+      final auth = AuthController(identity: FakeIdentity(), storage: MemoryStorage(), api: ApiClient(), register: (_) async {})..user = _user('$role@x.y', role);
+      await t.pumpWidget(ChangeNotifierProvider.value(key: ValueKey(role), value: auth, child: MaterialApp(home: dashScreen(['finance'], const {}))));
+      await t.pumpAndSettle();
+    }
+
+    await show('admin');
+    await t.tap(find.text('যোগ করুন'));
+    await t.pumpAndSettle();
+    await t.tap(find.text('ব্যয় যোগ'));
+    await t.pumpAndSettle();
+    expect(find.text('ব্যয় সংরক্ষণ করুন'), findsOneWidget);
+    await t.binding.handlePopRoute();
+    await t.pumpAndSettle();
+    expect(find.text('আয়ের তালিকা'), findsOneWidget);
+
+    await show('rbc');
+    expect(find.text('আয়ের তালিকা'), findsOneWidget);
+    expect(find.text('যোগ করুন'), findsNothing);
+    await t.pumpWidget(const SizedBox());
+    await t.pump(const Duration(seconds: 5));
+  });
+
+  test('নোটিশের শিরোনাম বিষয় থেকে, না থাকলে শুরুর লেখা থেকে', () {
+    expect(noticeTitle('<h1>নোটিশ</h1><p><b>বিষয়ঃ</b> মাসিক সভা। সবাই আসবেন</p>', 'নোটিশ'), 'মাসিক সভা');
+    expect(noticeTitle('<h1>নোটিশ</h1><p>আগামীকাল সভা</p>', 'নোটিশ'), 'আগামীকাল সভা');
+    expect(htmlText('<p>ক &amp; খ</p><script></script>'), 'ক & খ');
+  });
+
+  test('অগ্রিম চাঁদা বকেয়া হিসেবে দেখায় না', () {
+    final now = DateTime(2016, 3);
+    expect(dueMonthsOf({'payment': [List.filled(3, 50), List.filled(9, 50)], 'monthCount': 3}, now: now), 3);
+    expect(dueMonthsOf({'payment': [List.filled(5, 50), List.filled(12, 50)], 'monthCount': 2}, now: now), 0);
   });
 }
