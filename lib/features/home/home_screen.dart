@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 import 'package:rbc_flutter_professional/core/services/api_client.dart';
 import 'package:rbc_flutter_professional/core/theme/app_colors.dart';
 import 'package:rbc_flutter_professional/features/auth/auth_controller.dart';
+import 'package:rbc_flutter_professional/features/home/day/day_header.dart';
 import 'package:rbc_flutter_professional/features/home/home_api.dart';
 import 'package:rbc_flutter_professional/features/home/widgets/banner_carousel.dart';
 import 'package:rbc_flutter_professional/features/home/widgets/category_grid.dart';
@@ -15,7 +16,6 @@ import 'package:rbc_flutter_professional/features/profile/profile_screen.dart';
 import 'package:rbc_flutter_professional/features/services/services_hub_screen.dart';
 import 'package:rbc_flutter_professional/shared/widgets/app_network_image.dart';
 import 'package:rbc_flutter_professional/shared/widgets/loading_view.dart';
-import 'package:rbc_flutter_professional/shared/widgets/pro_card.dart';
 import 'package:rbc_flutter_professional/shared/widgets/section_header.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
 
@@ -150,8 +150,7 @@ class _HomeScreenState extends State<HomeScreen> {
         child: ListView(
           padding: const EdgeInsets.fromLTRB(16, 16, 16, 96),
           children: [
-            ProCard(
-              highlight: true,
+            DayHeader(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
