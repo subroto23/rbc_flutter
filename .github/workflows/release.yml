@@ -16,7 +16,7 @@ concurrency:
   cancel-in-progress: false
 
 env:
-  # test: a signed build on a pre-release page, for trying on a phone. The website and the app ignore it.
+  # test: a signed build on a pre-release page, for trying on a phone. Only installed test builds are offered it.
   # live: published to everyone, and older apps must update.
   RELEASE_MODE: test
   GH_TOKEN: ${{ github.token }}
@@ -86,7 +86,7 @@ jobs:
         run: |
           mkdir -p dist
           build() {
-            flutter build apk --release --target-platform "$1" -P rbcAbi="$2" -P disable-abi-filtering=true
+            flutter build apk --release --target-platform "$1" --dart-define=UPDATE_CHANNEL="$RELEASE_MODE" -P rbcAbi="$2" -P disable-abi-filtering=true
             mv build/app/outputs/flutter-apk/app-release.apk "dist/rbc-app-$2.apk"
           }
           build android-arm64 arm64-v8a
@@ -95,12 +95,25 @@ jobs:
       - name: Check key, version and processor type
         run: bash tool/check_apks.sh dist "$VERSION_CODE"
 
+      # GitHub refuses a release on a commit that main has moved past when the workflow files changed
+      # since. The newer commit has its own run, which publishes instead.
+      - name: Is this still the newest commit?
+        run: |
+          if [ "$(git ls-remote origin refs/heads/main | cut -f1)" != "$GITHUB_SHA" ]; then
+            echo "::notice::main has moved on, so the newer run publishes instead of this one."
+            echo "RELEASE_MODE=skip" >> "$GITHUB_ENV"
+          fi
+
       - name: Test build for trying on a phone
-        if: env.RELEASE_MODE != 'live'
+        if: env.RELEASE_MODE == 'test'
         run: |
           tag="test-$VERSION_CODE"
           gh release delete "$tag" --yes --cleanup-tag 2>/dev/null || true
-          gh release create "$tag" dist/*.apk --prerelease --latest=false --target "$GITHUB_SHA" --title "পরীক্ষামূলক $VERSION_NAME ($VERSION_CODE)" --notes "শুধু পরীক্ষার জন্য। ওয়েবসাইট ও অ্যাপ এটি ব্যবহার করে না।"
+          gh release create "$tag" dist/*.apk --prerelease --latest=false --target "$GITHUB_SHA" --title "পরীক্ষামূলক $VERSION_NAME ($VERSION_CODE)" --notes "শুধু পরীক্ষার জন্য। ওয়েবসাইট ও সবার অ্যাপ এটি ব্যবহার করে না।"
+          # Installed test builds look for updates here; builds people have never do.
+          python3 tool/version_json.py dist "$VERSION_NAME" "$VERSION_CODE" "https://github.com/$GH_REPO/releases/download/$tag" > dist/version.json
+          gh release delete test --yes --cleanup-tag 2>/dev/null || true
+          gh release create test dist/version.json --prerelease --latest=false --target "$GITHUB_SHA" --title "পরীক্ষার আপডেট" --notes "পরীক্ষার অ্যাপ এখান থেকে আপডেট খোঁজে।"
 
       - name: Publish, then check that it downloads
         if: env.RELEASE_MODE == 'live'
@@ -120,8 +133,8 @@ jobs:
       - name: Delete older builds
         if: env.RELEASE_MODE == 'live'
         run: |
-          gh release list --limit 100 --json tagName --jq '.[].tagName' | { grep -E '^(build|test)-[0-9]+$' || true; } | while read -r tag; do
-            case "$tag" in test-*) old=true ;; *) [ "${tag#build-}" -lt "$VERSION_CODE" ] && old=true || old=false ;; esac
+          gh release list --limit 100 --json tagName --jq '.[].tagName' | { grep -E '^(build-[0-9]+|test(-[0-9]+)?)$' || true; } | while read -r tag; do
+            case "$tag" in test*) old=true ;; *) [ "${tag#build-}" -lt "$VERSION_CODE" ] && old=true || old=false ;; esac
             if [ "$old" = true ]; then gh release delete "$tag" --yes --cleanup-tag; fi
           done
 

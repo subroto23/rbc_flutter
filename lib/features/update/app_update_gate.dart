@@ -24,6 +24,7 @@ enum _Step { ready, downloading, needsPermission, failed }
 
 class _AppUpdateGateState extends State<AppUpdateGate> with WidgetsBindingObserver {
   static const _recheckAfter = Duration(minutes: 15);
+  static const _retryAfter = Duration(seconds: 20);
 
   late final AppUpdateService _service = widget.service ?? AppUpdateService();
   AppRelease? _release;
@@ -31,6 +32,7 @@ class _AppUpdateGateState extends State<AppUpdateGate> with WidgetsBindingObserv
   double _progress = 0;
   String? _apk;
   DateTime? _checkedAt;
+  Timer? _retry;
   bool _blockedByKey = false;
 
   @override
@@ -42,6 +44,7 @@ class _AppUpdateGateState extends State<AppUpdateGate> with WidgetsBindingObserv
 
   @override
   void dispose() {
+    _retry?.cancel();
     WidgetsBinding.instance.removeObserver(this);
     super.dispose();
   }
@@ -57,8 +60,16 @@ class _AppUpdateGateState extends State<AppUpdateGate> with WidgetsBindingObserv
   }
 
   Future<void> _check() async {
-    _checkedAt = DateTime.now();
-    final release = await _service.requiredUpdate();
+    _retry?.cancel();
+    final AppRelease? release;
+    try {
+      release = await _service.requiredUpdate();
+      _checkedAt = DateTime.now();
+    } catch (_) {
+      // ইন্টারনেট নেই বা ধীর: অ্যাপ আটকানো হয় না, তবে একটু পর পর আবার দেখা হয়
+      if (mounted) _retry = Timer(_retryAfter, _check);
+      return;
+    }
     if (mounted && release != null && !_blockedByKey) setState(() => _release = release);
   }
 
@@ -143,7 +154,7 @@ class _AppUpdateGateState extends State<AppUpdateGate> with WidgetsBindingObserv
       _Step.ready => 'অ্যাপের নতুন সংস্করণ এসেছে। চালিয়ে যেতে আপডেট করে নিন।',
       _Step.downloading => 'নতুন সংস্করণ নামছে, একটু অপেক্ষা করুন।',
       _Step.needsPermission => 'একবার অনুমতি দিতে হবে: পরের পাতায় “এই উৎস থেকে অনুমতি দিন” চালু করে ফিরে আসুন।',
-      _Step.failed => 'আপডেট করা গেল না। ইন্টারনেট দেখে আবার চেষ্টা করুন, অথবা ওয়েবসাইট থেকে নামিয়ে নিন।',
+      _Step.failed => 'আপডেট করা গেল না। ইন্টারনেট দেখে আবার চেষ্টা করুন, অথবা ব্রাউজার দিয়ে নামিয়ে নিন।',
     };
     return Material(
       color: RbcColors.primary,
@@ -195,9 +206,9 @@ class _AppUpdateGateState extends State<AppUpdateGate> with WidgetsBindingObserv
                 if (_step == _Step.failed)
                   TextButton(
                     onPressed: () => unawaited(
-                      launchUrl(Uri.parse(AppUpdateService.websiteDownloadUrl), mode: LaunchMode.externalApplication),
+                      launchUrl(Uri.parse(release.url), mode: LaunchMode.externalApplication),
                     ),
-                    child: const Text('ওয়েবসাইট থেকে নামান', style: TextStyle(color: RbcColors.surface)),
+                    child: const Text('ব্রাউজার দিয়ে নামান', style: TextStyle(color: RbcColors.surface)),
                   ),
               ],
             ),
