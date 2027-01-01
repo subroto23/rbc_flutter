@@ -280,6 +280,13 @@ class _DuesOverviewState extends State<DuesOverview> {
 }
 
 /// সদস্যের নিজের মাসিক চাঁদা, নতুন বছর আগে
+/// নিজের কত মাসের চাঁদা বাকি। সার্ভার অগ্রিম মাসও ধনাত্মক পাঠায়, তাই জমা মাস গুনে অগ্রিম হলে ০ ধরা হয়।
+int dueMonthsOf(J d, {DateTime? now}) {
+  final t = now ?? DateTime.parse(todayIso()), all = 12 * (t.year - 2015) + t.month;
+  final paid = [for (final y in d['payment'] is List ? d['payment'] as List : const []) if (y is List) y.length].fold(0, (a, b) => a + b);
+  return paid >= all ? 0 : numOf(d['monthCount']).toInt();
+}
+
 class MyMonthly extends StatefulWidget {
   const MyMonthly({super.key});
 
@@ -419,7 +426,6 @@ class _DuesLedgerState extends State<DuesLedger> {
                   ),
                 ],
               ),
-              if (widget.me.can('dues:create')) Btn('নতুন বকেয়া', icon: 'plus', iconSize: 16, p: pd(20, 10.1), onTap: () => widget.go('new')),
             ]),
             grid([statTile('মোট প্রদান', ready ? taka(given) : '…'), statTile('মোট জমা', ready ? taka(paid) : '…', c: C.success), statTile('মোট বাকি', ready ? taka(given - paid) : '…', c: C.danger)], cols: 3),
             gapH(20),
@@ -577,7 +583,7 @@ class _DueBodyState extends State<_DueBody> {
     final due = mapOf(d['due']), history = maps(d['history']), left = remainingOf(due);
     final write = widget.me.can('dues:update');
     return DashBody(onRefresh: _load, children: [
-      Head(str(due['name']), sub: str(due['source'])),
+      Head(str(due['name']), sub: str(due['source']), big: true),
       grid([statTile('মোট প্রদান', taka(due['fixedTk'])), statTile('মোট জমা', taka(due['paidTk']), c: C.success), statTile('বর্তমান বাকি', taka(left), c: left > 0 ? C.danger : C.success)], cols: 3),
       gapH(24),
       if (write) ...[_form(left), gapH(24)],

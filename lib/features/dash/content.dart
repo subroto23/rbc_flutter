@@ -80,7 +80,7 @@ class _PostsTabState extends State<PostsTab> {
         empty: 'কোনো পোস্ট পাওয়া যায়নি',
         emptyText: 'আপনি এখনো কোনো পোস্ট করেননি',
         sorts: const [('created', 'যোগ করার সময়', 'পুরনো আগে', 'নতুন আগে'), ('title', 'শিরোনাম', 'অ থেকে হ', 'হ থেকে অ')],
-        head: (_, __) => [Head('পোস্টসমূহ', sub: 'আপনার যুক্ত করা সংবাদ ও পোস্ট', actions: [Btn.soft('নতুন পোস্ট', icon: 'plus', iconSize: 16, onTap: () => widget.go('new-post'))])],
+        head: (_, __) => [Head('পোস্টসমূহ', sub: 'আপনার যুক্ত করা সংবাদ ও পোস্ট')],
         rows: (items, _, reload) => rowsCard([
           for (final p in items)
             () {
@@ -303,7 +303,7 @@ class _EventsTabState extends State<EventsTab> {
         empty: 'কোনো উৎসব পাওয়া যায়নি',
         emptyText: 'আপনি এখনো কোনো উৎসব যুক্ত করেননি',
         sorts: const [('created', 'যোগ করার সময়', 'পুরনো আগে', 'নতুন আগে'), ('date', 'উৎসবের তারিখ', 'আগের আগে', 'পরের আগে'), ('title', 'নাম', 'অ থেকে হ', 'হ থেকে অ')],
-        head: (_, __) => [Head('উৎসব সমূহ', sub: 'আপনার যুক্ত করা উৎসব ও অনুষ্ঠান', actions: [Btn.soft('নতুন উৎসব', icon: 'plus', iconSize: 16, onTap: () => widget.go('new-event'))])],
+        head: (_, __) => [Head('উৎসব সমূহ', sub: 'আপনার যুক্ত করা উৎসব ও অনুষ্ঠান')],
         rows: (items, _, reload) => rowsCard([
           for (final e in items)
             () {
@@ -411,7 +411,7 @@ class _TitlesTabState extends State<TitlesTab> {
 
   @override
   Widget build(BuildContext context) => DashBody(onRefresh: _load, children: [
-        Head('টাইটেলসমূহ', sub: 'প্রথম টাইটেলটি প্রণামী পেজের শিরোনাম, বাকিগুলো নিচের স্ক্রলিং নিউজে দেখায়।', actions: [if (widget.me.can('titles:create')) Btn.soft('নতুন টাইটেল', icon: 'plus', iconSize: 16, onTap: () => widget.go('new-title'))]),
+        Head('টাইটেলসমূহ', sub: 'প্রথম টাইটেলটি প্রণামী পেজের শিরোনাম, বাকিগুলো নিচের স্ক্রলিং নিউজে দেখায়।'),
         if (_items == null)
           _error != null ? loadFailed(_error!, () => _load()) : const Loading()
         else if (_items!.isEmpty)

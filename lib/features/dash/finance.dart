@@ -197,8 +197,8 @@ class _FinanceListState extends State<FinanceList> {
         final s = FinSum.of(mapOf(data['summary']));
         return [
           Head(kind.title, sub: '${_paging.active ? 'ফিল্টার অনুযায়ী ' : ''}মোট ${taka(s.total)} · ${bn(data['total'])} টি এন্ট্রি'),
-          grid([for (final t in kind.tiles) statTile(t.label, ready ? taka(t.value(s)) : '…')], gap: 12),
-          gapH(20),
+          hScroll([for (final t in kind.tiles) SizedBox(width: 132, child: statTile(t.label, ready ? taka(t.value(s)) : '…'))], gap: 10),
+          gapH(14),
         ];
       },
       rows: (items, _, __) => rowsCard([

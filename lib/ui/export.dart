@@ -239,6 +239,40 @@ Future<Uint8List> shotPdf(GlobalKey node, PageSize page) async {
   return out.takeBytes();
 }
 
+/// তৈরি JPEG ছবিগুলো → প্রতি পাতায় একটি করে ছবির PDF (মাপ পিক্সেলে)
+Uint8List jpegPdf(List<Uint8List> pages, int width, int height) {
+  final out = BytesBuilder(copy: false), offsets = <int>[];
+  void put(String s) => out.add(Uint8List.fromList(s.codeUnits));
+  void obj(String head, [Uint8List? stream]) {
+    offsets.add(out.length);
+    put('${offsets.length} 0 obj\n$head');
+    if (stream != null) {
+      put('\nstream\n');
+      out.add(stream);
+      put('\nendstream');
+    }
+    put('\nendobj\n');
+  }
+
+  final w = (width / 2).round(), h = (height / 2).round();
+  put('%PDF-1.4\n%\u00E2\u00E3\u00CF\u00D3\n');
+  obj('<< /Type /Catalog /Pages 2 0 R >>');
+  obj('<< /Type /Pages /Kids [${[for (var i = 0; i < pages.length; i++) '${3 + i * 3} 0 R'].join(' ')}] /Count ${pages.length} >>');
+  for (final (i, jpg) in pages.indexed) {
+    final n = 3 + i * 3, draw = Uint8List.fromList('q $w 0 0 $h 0 0 cm /Im0 Do Q'.codeUnits);
+    obj('<< /Type /Page /Parent 2 0 R /MediaBox [0 0 $w $h] /Resources << /XObject << /Im0 ${n + 2} 0 R >> >> /Contents ${n + 1} 0 R >>');
+    obj('<< /Length ${draw.length} >>', draw);
+    obj('<< /Type /XObject /Subtype /Image /Width $width /Height $height /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${jpg.length} >>', jpg);
+  }
+  final xref = out.length, count = offsets.length + 1;
+  put('xref\n0 $count\n0000000000 65535 f \n');
+  for (final o in offsets) {
+    put('${'$o'.padLeft(10, '0')} 00000 n \n');
+  }
+  put('trailer\n<< /Size $count /Root 1 0 R >>\nstartxref\n$xref\n%%EOF');
+  return out.takeBytes();
+}
+
 /// এক বোতামের কাজ: png, pdf (নামানো), share-png, share-pdf, print
 Future<void> exportShot(String what, GlobalKey node, {required String fileBase, required String title, String? text, PageSize page = PageSize.a4}) async {
   final png = what.endsWith('png'), ext = png ? 'png' : 'pdf', mime = png ? 'image/png' : 'application/pdf';
