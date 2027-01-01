@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
-import 'package:rbc_flutter_professional/core/config/app_config.dart';
 import 'package:rbc_flutter_professional/core/services/rbc_firebase_notification_service.dart';
 import 'package:rbc_flutter_professional/core/theme/app_theme.dart';
 import 'package:rbc_flutter_professional/features/auth/auth_controller.dart';
@@ -23,7 +22,7 @@ class RbcApp extends StatelessWidget {
       child: MaterialApp(
         navigatorKey: RbcFirebaseNotificationService.navigatorKey,
         debugShowCheckedModeBanner: false,
-        title: AppConfig.appName,
+        title: 'RBC',
         theme: AppTheme.light,
         builder: (context, child) => AppUpdateGate(child: child!),
         home: const _AuthGate(),

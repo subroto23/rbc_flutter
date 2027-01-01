@@ -1,11 +1,17 @@
 import 'package:flutter/material.dart';
 import 'package:rbc_flutter_professional/core/config/site_links.dart';
+import 'package:rbc_flutter_professional/features/cast/cast_page.dart';
 import 'package:rbc_flutter_professional/features/fund/fund_list.dart';
 import 'package:rbc_flutter_professional/features/fund/fund_page.dart';
+import 'package:rbc_flutter_professional/features/news/news_list.dart';
+import 'package:rbc_flutter_professional/features/news/news_page.dart';
 import 'package:rbc_flutter_professional/features/panjika/panjika_page.dart';
 import 'package:rbc_flutter_professional/features/site/site_page.dart';
 import 'package:rbc_flutter_professional/features/suchi/suchi_list.dart';
 import 'package:rbc_flutter_professional/features/suchi/suchi_page.dart';
+import 'package:rbc_flutter_professional/features/videos/video_data.dart';
+import 'package:rbc_flutter_professional/features/videos/videos_page.dart';
+import 'package:rbc_flutter_professional/features/weather/weather_page.dart';
 
 /// নিজের সাইটের ঠিকানার নেটিভ পর্দা। এখনো নেটিভ না হলে null।
 Widget? nativeScreen(String pathOrUrl) {
@@ -18,6 +24,13 @@ Widget? nativeScreen(String pathOrUrl) {
     ['suchi', final id] => SuchiPage(id: id, part: uri.fragment),
     ['panjika', ...] => PanjikaPage(tab: uri.fragment.replaceFirst('/', '')),
     ['ajker-bangla-tarikh'] => const PanjikaPage(tab: 'panch'),
+    ['posts', 'all', 'page', final n] => NewsListScreen(page: int.tryParse(n) ?? 1),
+    ['posts', 'all'] => NewsListScreen(q: uri.queryParameters['q'] ?? ''),
+    ['post', 'view', final id] => NewsScreen(id: id),
+    ['videos', final slug] when videos.any((v) => v.slug == slug) => VideoScreen(videos.firstWhere((v) => v.slug == slug), at: int.tryParse(uri.queryParameters['t'] ?? '') ?? 0),
+    ['videos', ...] => const VideosScreen(),
+    ['weather'] => const WeatherScreen(),
+    ['cast'] => CastScreen(code: uri.queryParameters['code'] ?? '', from: uri.queryParameters['from'] ?? ''),
     _ => null,
   };
 }
