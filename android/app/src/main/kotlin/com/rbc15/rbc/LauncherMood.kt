@@ -1,5 +1,6 @@
 package com.rbc15.rbc
 
+import android.app.Activity
 import android.app.ActivityManager
 import android.app.AlarmManager
 import android.app.PendingIntent
@@ -12,10 +13,10 @@ import android.content.pm.ShortcutInfo
 import android.content.pm.ShortcutManager
 import android.graphics.drawable.Icon
 import android.os.Build
+import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
 import android.os.PowerManager
-import android.os.SystemClock
 import android.util.Log
 import androidx.annotation.RequiresApi
 import java.io.File
@@ -24,7 +25,8 @@ import java.io.File
  * অ্যাপ কিছুদিন না খুললে লঞ্চারের আইকন ধাপে ধাপে বদলায়; খুললে আবার আগের মতো।
  *
  * Everything stays on the phone: the only thing kept is the time the app was last on screen.
- * Android closes a task whose launcher entry is switched off, so the icon never changes while the app is showing.
+ * Android closes a task that was opened through a launcher entry when that entry is switched off. So the entries of
+ * the later stages go through [WakeActivity], and the icon changes only once the app is no longer showing.
  */
 object LauncherMood {
     private class Stage(val alias: String, val afterDays: Int)
@@ -39,22 +41,15 @@ object LauncherMood {
 
     private const val DAY = 24 * 60 * 60 * 1000L
     private const val LAST_OPEN = "last_open"
-    private const val SETTLE = 5_000L
-    private const val UNDO = 9_000L
+    private const val SETTLE = 1_000L
     private const val RETRY = 15 * 60 * 1000L
 
     private val handler = Handler(Looper.getMainLooper())
     private var showing = false
-    private var replaced = -1
-    private var replacedAt = 0L
 
     fun opened(context: Context) {
         showing = true
         handler.removeCallbacksAndMessages(null)
-        // Back right after a change: Android acts on it only about ten seconds later and would then close this
-        // screen, so take the change back. It is made again when the app is left.
-        if (replaced >= 0 && SystemClock.elapsedRealtime() - replacedAt < UNDO) wear(context.applicationContext, replaced)
-        replaced = -1
         touch(context)
     }
 
@@ -75,8 +70,6 @@ object LauncherMood {
             val stage = due(app)
             if (stage != current(app)) {
                 if (busy(app)) return alarm(app, System.currentTimeMillis() + RETRY)
-                replaced = current(app)
-                replacedAt = SystemClock.elapsedRealtime()
                 wear(app, stage)
             }
         } catch (e: Exception) {
@@ -191,4 +184,13 @@ object LauncherMood {
 /** Alarm, phone restart and app update all end up here. */
 class LauncherMoodReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) = LauncherMood.refresh(context)
+}
+
+/** What the icons of stages 1 to 4 open: it passes on to the real screen, in a task that outlives the icon. */
+class WakeActivity : Activity() {
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        startActivity(Intent(this, HostActivity::class.java).setAction(Intent.ACTION_MAIN).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+        finish()
+    }
 }

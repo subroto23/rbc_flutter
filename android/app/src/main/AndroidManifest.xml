@@ -34,6 +34,8 @@
 
     </activity>
 
+    <activity android:name=".WakeActivity" android:exported="false" android:excludeFromRecents="true" android:noHistory="true" android:taskAffinity="" android:theme="@android:style/Theme.NoDisplay" />
+
     <!-- The launcher icon changes while the app stays unopened (LauncherMood.kt). Exactly one alias is on.
          Phones remember which one across updates, so never rename or remove any of these names:
          that person's home screen icon would disappear. ".MainActivity" is the component old builds had. -->
@@ -44,28 +46,28 @@
       </intent-filter>
     </activity-alias>
 
-    <activity-alias android:name=".IconStage1" android:targetActivity=".HostActivity" android:enabled="false" android:exported="true" android:icon="@mipmap/ic_launcher_stage1">
+    <activity-alias android:name=".IconStage1" android:targetActivity=".WakeActivity" android:enabled="false" android:exported="true" android:icon="@mipmap/ic_launcher_stage1">
       <intent-filter>
         <action android:name="android.intent.action.MAIN" />
         <category android:name="android.intent.category.LAUNCHER" />
       </intent-filter>
     </activity-alias>
 
-    <activity-alias android:name=".IconStage2" android:targetActivity=".HostActivity" android:enabled="false" android:exported="true" android:icon="@mipmap/ic_launcher_stage2">
+    <activity-alias android:name=".IconStage2" android:targetActivity=".WakeActivity" android:enabled="false" android:exported="true" android:icon="@mipmap/ic_launcher_stage2">
       <intent-filter>
         <action android:name="android.intent.action.MAIN" />
         <category android:name="android.intent.category.LAUNCHER" />
       </intent-filter>
     </activity-alias>
 
-    <activity-alias android:name=".IconStage3" android:targetActivity=".HostActivity" android:enabled="false" android:exported="true" android:icon="@mipmap/ic_launcher_stage3">
+    <activity-alias android:name=".IconStage3" android:targetActivity=".WakeActivity" android:enabled="false" android:exported="true" android:icon="@mipmap/ic_launcher_stage3">
       <intent-filter>
         <action android:name="android.intent.action.MAIN" />
         <category android:name="android.intent.category.LAUNCHER" />
       </intent-filter>
     </activity-alias>
 
-    <activity-alias android:name=".IconStage4" android:targetActivity=".HostActivity" android:enabled="false" android:exported="true" android:icon="@mipmap/ic_launcher_stage4">
+    <activity-alias android:name=".IconStage4" android:targetActivity=".WakeActivity" android:enabled="false" android:exported="true" android:icon="@mipmap/ic_launcher_stage4">
       <intent-filter>
         <action android:name="android.intent.action.MAIN" />
         <category android:name="android.intent.category.LAUNCHER" />
