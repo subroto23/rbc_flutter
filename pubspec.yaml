@@ -3,7 +3,7 @@ description: Professional Flutter rebuild of the RBC community app.
 publish_to: "none"
 # এই লাইনের সংস্করণ বাড়িয়ে main-এ পুশ করলে নতুন বিল্ড নিজে থেকে তৈরি হয়ে ওয়েবসাইটে যায়।
 # +এর পরের সংখ্যাটি প্রতিবার অন্তত ১ বাড়াতে হবে।
-version: 2.5.0+3007
+version: 2.6.0+3008
 
 environment:
   sdk: ">=3.4.0 <4.0.0"
@@ -55,6 +55,7 @@ flutter:
     - assets/images/background/
     - assets/images/debiIcon/
     - assets/images/members/
+    - assets/images/tools/
     - assets/sound/
     - assets/site/
   fonts:

@@ -42,7 +42,7 @@ class RenderShot extends RenderRepaintBoundary {
 
 /// PDF-এর পাতা: [height] ০ হলে ছবির সমান একটাই লম্বা পাতা (থার্মাল রশিদ, পঞ্জিকা), নইলে কয়েক পাতায় ভাগ।
 class PageSize {
-  const PageSize(this.width, [this.height = 0, this.margin = 0]);
+  const PageSize(this.width, [this.height = 0, this.margin = 0, this.slice = 0]);
 
   static const a4 = PageSize(210, 297, 8);
   static const receipt = PageSize(80);
@@ -50,7 +50,10 @@ class PageSize {
   /// A4 চওড়া, লম্বায় যত লাগে
   static const receiptA4 = PageSize(210);
 
-  final double width, height, margin;
+  /// নথিতে আগে থেকেই পাতা ভাগ করা (প্রতি পাতা ১১২৩px): ঠিক সেই জায়গায় কাটা হয়
+  static const pad = PageSize(210, 297, 0, 1123);
+
+  final double width, height, margin, slice;
 }
 
 class _Strip {
@@ -144,15 +147,16 @@ RenderShot _render(GlobalKey node) {
   return r;
 }
 
-Future<Uint8List> shotPng(GlobalKey node) async {
+Future<Uint8List> shotPng(GlobalKey node, {double from = 0, double? to}) async {
   final r = _render(node);
+  final end = math.min(to ?? r.size.height, r.size.height);
   // খুব লম্বা রিপোর্টে ছবির মাপ কমানো হয়, নইলে ফোনের মেমোরিতে ধরে না
-  final ratio = r.size.height > 9000 ? 1.0 : 2.0;
+  final ratio = end - from > 9000 ? 1.0 : 2.0;
   final width = (r.size.width * ratio).ceil();
   final parts = <Uint8List>[];
   var rows = 0;
-  for (var top = 0.0; top < r.size.height; top += 1000) {
-    final data = await r.pixels(top, math.min(1000, r.size.height - top), ratio);
+  for (var top = from; top < end; top += 1000) {
+    final data = await r.pixels(top, math.min(1000, end - top), ratio);
     final n = data.length ~/ (width * 4);
     parts.add(await compute(_filter, _Strip(data, width, n)));
     rows += n;
@@ -168,7 +172,8 @@ Future<Uint8List> shotPdf(GlobalKey node, PageSize page) async {
   final ratio = page.height == 0 && r.size.height > 12000 ? 1.5 : 2.0;
   final width = (r.size.width * ratio).ceil(), scale = drawW / width; // pt প্রতি পিক্সেল
   final tall = page.height == 0, limit = 14000 / scale / ratio;
-  final slice = tall ? strip : (page.height * mm - 2 * margin) / scale / ratio;
+  final exact = page.slice > 0;
+  final slice = tall ? strip : exact ? page.slice : (page.height * mm - 2 * margin) / scale / ratio;
   final pages = <List<({Uint8List data, int rows})>>[];
   var start = 0.0; // এই পাতা যেখান থেকে শুরু
   for (var top = 0.0; top < r.size.height - 1;) {
@@ -176,7 +181,7 @@ Future<Uint8List> shotPdf(GlobalKey node, PageSize page) async {
     final last = top + height >= r.size.height - 1, full = tall && top + height + strip - start > limit;
     final px = await r.pixels(top, height, ratio);
     final all = px.length ~/ (width * 4);
-    final rows = last || tall && !full ? all : _cutAt(px, width, all);
+    final rows = last || exact || tall && !full ? all : _cutAt(px, width, all);
     final part = (data: await compute(_pack, _Strip(px, width, rows)), rows: rows);
     !tall || top == start ? pages.add([part]) : pages.last.add(part);
     top += rows / ratio;
@@ -236,35 +241,44 @@ Future<Uint8List> shotPdf(GlobalKey node, PageSize page) async {
 
 /// এক বোতামের কাজ: png, pdf (নামানো), share-png, share-pdf, print
 Future<void> exportShot(String what, GlobalKey node, {required String fileBase, required String title, String? text, PageSize page = PageSize.a4}) async {
-  final png = what.endsWith('png');
-  final bytes = png ? await shotPng(node) : await shotPdf(node, page);
-  final ext = png ? 'png' : 'pdf', mime = png ? 'image/png' : 'application/pdf';
+  final png = what.endsWith('png'), ext = png ? 'png' : 'pdf', mime = png ? 'image/png' : 'application/pdf';
+  final base = fileBase.replaceAll(RegExp(r'[\\/:*?"<>|\s]+'), '-').characters.take(90);
   // অনেক অ্যাপ বাংলা নামের ফাইল নেয় না; শেয়ারের জন্য ইংরেজি নাম
   final dir = Directory('${(await getTemporaryDirectory()).path}/export');
   if (dir.existsSync()) await dir.delete(recursive: true);
   await dir.create(recursive: true);
-  final file = await File('${dir.path}/rbc-${DateTime.now().millisecondsSinceEpoch.toRadixString(36)}.$ext').writeAsBytes(bytes);
-  final base = fileBase.replaceAll(RegExp(r'[\\/:*?"<>|\s]+'), '-');
-  final name = '${base.characters.take(90)}.$ext';
+  final files = <(File, String)>[];
+  // আগে থেকে পাতা ভাগ করা নথির ছবি পাতাপ্রতি আলাদা
+  final count = png && page.slice > 0 ? (_render(node).size.height / page.slice).ceil() : 1;
+  for (var i = 0; i < count; i++) {
+    final bytes = !png ? await shotPdf(node, page) : count == 1 ? await shotPng(node) : await shotPng(node, from: i * page.slice, to: (i + 1) * page.slice);
+    final n = count == 1 ? '' : '-${i + 1}';
+    files.add((await File('${dir.path}/rbc-${DateTime.now().millisecondsSinceEpoch.toRadixString(36)}$n.$ext').writeAsBytes(bytes), '$base$n.$ext'));
+  }
 
-  Future<void> share() => Share.shareXFiles([XFile(file.path, mimeType: mime)], subject: title, text: text);
+  Future<void> share() => Share.shareXFiles([for (final (f, _) in files) XFile(f.path, mimeType: mime)], subject: title, text: text);
   if (what == 'print') {
-    await DeviceFiles.printPdf(file, name, page.width, page.height);
+    await DeviceFiles.printPdf(files.first.$1, files.first.$2, page.width, page.height);
   } else if (what.startsWith('share')) {
     await share();
-  } else if (await DeviceFiles.saveToDownloads(file, name, mime) != null) {
-    notifySuccess(png ? 'ছবি Downloads-এ নামানো হয়েছে' : 'PDF Downloads-এ নামানো হয়েছে');
   } else {
-    await share();
+    for (final (file, name) in files) {
+      if (await DeviceFiles.saveToDownloads(file, name, mime) == null) return share();
+    }
+    notifySuccess(png ? 'ছবি Downloads-এ নামানো হয়েছে' : 'PDF Downloads-এ নামানো হয়েছে');
   }
 }
 
 class ExportBar extends StatefulWidget {
-  const ExportBar({super.key, required this.node, required this.fileBase, required this.title, this.enabled = true});
+  const ExportBar({super.key, required this.node, required this.fileBase, required this.title, this.enabled = true, this.page = PageSize.a4, this.onDone});
 
   final GlobalKey node;
   final String fileBase, title;
   final bool enabled;
+  final PageSize page;
+
+  /// নথি বের হওয়ার পর (যেমন সার্ভারে কপি রাখা); what: png, pdf, print …
+  final void Function(String what)? onDone;
 
   @override
   State<ExportBar> createState() => _ExportBarState();
@@ -276,7 +290,8 @@ class _ExportBarState extends State<ExportBar> {
   Future<void> _act(String what) async {
     setState(() => _busy = what);
     try {
-      await exportShot(what, widget.node, fileBase: widget.fileBase, title: widget.title);
+      await exportShot(what, widget.node, fileBase: widget.fileBase, title: widget.title, page: widget.page);
+      widget.onDone?.call(what);
     } catch (e) {
       notifyError(e, 'ফাইল তৈরি করা যায়নি, আবার চেষ্টা করুন');
     } finally {

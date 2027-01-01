@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:rbc_flutter_professional/core/config/site_links.dart';
 import 'package:rbc_flutter_professional/features/cast/cast_page.dart';
+import 'package:rbc_flutter_professional/features/dash/dash_page.dart';
 import 'package:rbc_flutter_professional/features/fund/fund_list.dart';
 import 'package:rbc_flutter_professional/features/fund/fund_page.dart';
 import 'package:rbc_flutter_professional/features/news/news_list.dart';
@@ -31,6 +32,7 @@ Widget? nativeScreen(String pathOrUrl) {
     ['videos', ...] => const VideosScreen(),
     ['weather'] => const WeatherScreen(),
     ['cast'] => CastScreen(code: uri.queryParameters['code'] ?? '', from: uri.queryParameters['from'] ?? ''),
+    ['dashboard', ...final rest] => dashScreen(rest, uri.queryParameters),
     _ => null,
   };
 }
