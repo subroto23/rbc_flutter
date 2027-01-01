@@ -54,18 +54,20 @@ class AppUpdateService {
   final Dio _dio;
   String? _dir;
 
-  /// বাধ্যতামূলক আপডেট থাকলে সেটি, না থাকলে বা জানা না গেলে null।
-  /// ইন্টারনেট না থাকলে অ্যাপ আটকানো হয় না।
+  /// বাধ্যতামূলক আপডেট থাকলে সেটি, না থাকলে null। জানা না গেলে (যেমন ইন্টারনেট নেই) ত্রুটি দেয়।
   Future<AppRelease?> requiredUpdate() async {
     if (!Platform.isAndroid) return null;
+    final info = (await _channel.invokeMapMethod<String, dynamic>('info'))!;
+    _dir = info['dir'] as String;
+    final Map<String, dynamic> manifest;
     try {
-      final info = (await _channel.invokeMapMethod<String, dynamic>('info'))!;
-      _dir = info['dir'] as String;
-      final release = AppRelease.fromJson(await _manifest(), (info['abis'] as List).cast<String>());
-      return (info['versionCode'] as int) < release.minVersionCode ? release : null;
-    } catch (_) {
-      return null;
+      manifest = await _manifest();
+    } on DioException catch (e) {
+      if (e.response?.statusCode == 404) return null; // এখনো কিছু প্রকাশ হয়নি
+      rethrow;
     }
+    final release = AppRelease.fromJson(manifest, (info['abis'] as List).cast<String>());
+    return (info['versionCode'] as int) < release.minVersionCode ? release : null;
   }
 
   Future<Map<String, dynamic>> _manifest() async {

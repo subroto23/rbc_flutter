@@ -20,9 +20,10 @@ class _Fake extends AppUpdateService {
   final bool fail;
   bool allowed;
   int installs = 0;
+  int offlineChecks = 0;
 
   @override
-  Future<AppRelease?> requiredUpdate() async => update;
+  Future<AppRelease?> requiredUpdate() async => offlineChecks-- > 0 ? throw Exception('offline') : update;
   @override
   Future<String> download(AppRelease release, void Function(double) onProgress) async =>
       fail ? throw Exception('offline') : '/nowhere/a.apk';
@@ -80,6 +81,14 @@ void main() {
     }
     await tester.pumpAndSettle();
     expect(service.installs, 1);
+  });
+
+  testWidgets('no internet at start: app opens, and the update appears once online', (tester) async {
+    await _pump(tester, _Fake(update: _release)..offlineChecks = 1);
+    expect(find.text('home').hitTestable(), findsOneWidget);
+    await tester.pump(const Duration(seconds: 21));
+    await tester.pumpAndSettle();
+    expect(find.text('আপডেট করুন'), findsOneWidget);
   });
 
   testWidgets('failed download offers retry and the browser', (tester) async {
