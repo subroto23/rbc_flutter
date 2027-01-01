@@ -7,10 +7,16 @@ import 'package:provider/provider.dart';
 import 'package:rbc_flutter_professional/core/services/api_client.dart';
 import 'package:rbc_flutter_professional/core/services/device_files.dart';
 import 'package:rbc_flutter_professional/features/auth/auth_controller.dart';
+import 'package:rbc_flutter_professional/features/dash/activity.dart';
+import 'package:rbc_flutter_professional/features/dash/content.dart';
 import 'package:rbc_flutter_professional/features/dash/dues.dart';
 import 'package:rbc_flutter_professional/features/dash/finance.dart';
 import 'package:rbc_flutter_professional/features/dash/kit.dart';
+import 'package:rbc_flutter_professional/features/dash/members.dart';
+import 'package:rbc_flutter_professional/features/dash/messages.dart';
 import 'package:rbc_flutter_professional/features/dash/pronami_desk.dart';
+import 'package:rbc_flutter_professional/features/dash/settings.dart';
+import 'package:rbc_flutter_professional/features/dash/villagers.dart';
 import 'package:rbc_flutter_professional/features/site/open_link.dart';
 import 'package:share_plus/share_plus.dart';
 
@@ -33,6 +39,22 @@ final _tabs = <String, TabBuilder>{
   '/dashboard/dues-center?new': (_, __, ___) => const NewDue(),
   '/dashboard/dues-center?monthly': (me, _, __) => MonthlyPay(me: me),
   '/dashboard/pronami?list': (me, _, q) => PronamiDesk(me: me, camp: q['camp'] ?? ''),
+  '/dashboard/content?posts': (_, go, __) => PostsTab(go: go),
+  '/dashboard/content?new-post': (me, _, __) => PostEditor(me: me),
+  '/dashboard/content?events': (_, go, __) => EventsTab(go: go),
+  '/dashboard/content?new-event': (_, __, ___) => const NewEvent(),
+  '/dashboard/content?titles': (me, go, _) => TitlesTab(me: me, go: go),
+  '/dashboard/content?new-title': (_, __, ___) => const NewTitle(),
+  '/dashboard/members?users': (_, __, ___) => const UsersTab(),
+  '/dashboard/members?roles': (_, __, ___) => const RolesTab(),
+  '/dashboard/members?villagers': (me, _, __) => VillagersTab(me: me),
+  '/dashboard/members?messages': (_, __, ___) => const MessagesTab(),
+  '/dashboard/activity?all': (_, __, ___) => const ActivityTab(),
+  '/dashboard/activity?finance': (_, __, ___) => const ActivityTab(finance: true),
+  '/dashboard/activity?trash': (_, __, ___) => const TrashTab(),
+  '/dashboard/settings?banners': (_, __, ___) => const BannersTab(),
+  '/dashboard/settings?meet': (_, __, ___) => const MeetTab(),
+  '/dashboard/settings?present': (_, __, ___) => const PresentSettingsTab(),
 };
 
 bool nativeHub(Hub h) => h.tabs.isNotEmpty && h.tabs.every((t) => _tabs.containsKey('${h.href}?${t.key}'));
@@ -41,6 +63,7 @@ bool nativeHub(Hub h) => h.tabs.isNotEmpty && h.tabs.every((t) => _tabs.contains
 Widget? dashScreen(List<String> rest, Map<String, String> query) {
   if (rest.isEmpty) return const DashHome();
   if (rest.length == 2 && rest.first == 'dues-update') return DueScreen(id: rest.last);
+  if (rest.length == 1 && RegExp(r'^[0-9a-f]{24}$').hasMatch(rest.first)) return _Guarded(child: PostEditScreen(id: rest.first));
   final hit = findHub(rest.first);
   if (hit == null || !nativeHub(hit.$1)) return null;
   return HubScreen(hub: hit.$1, tab: query['tab'] ?? hit.$2, query: query);
@@ -58,6 +81,18 @@ class _Gate extends StatelessWidget {
     if (user == null) return const DashBody(children: [Nothing('ড্যাশবোর্ড দেখতে লগইন করুন', text: 'অ্যাপের প্রোফাইল থেকে লগইন করা যায়।')]);
     return child();
   }
+}
+
+/// সরাসরি ঠিকানায় খোলা পাতাও লগইন ছাড়া দেখায় না
+class _Guarded extends StatelessWidget {
+  const _Guarded({required this.child});
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => context.watch<AuthController>().user == null
+      ? WebFrame(child: Column(children: [TopBar(title: 'ড্যাশবোর্ড', onBack: () => Navigator.maybePop(context)), ex(_Gate(child: () => const SizedBox.shrink()))]))
+      : child;
 }
 
 class DashHome extends StatefulWidget {

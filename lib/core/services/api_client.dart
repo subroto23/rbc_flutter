@@ -1,8 +1,10 @@
 import 'package:dio/dio.dart';
 import 'package:rbc_flutter_professional/core/config/app_config.dart';
+import 'package:rbc_flutter_professional/core/services/api_cache.dart';
 
 class ApiClient {
   ApiClient([Dio? client]) : dio = client ?? _newDio() {
+    dio.interceptors.add(cache);
     dio.interceptors.add(
       InterceptorsWrapper(
         onRequest: (options, handler) async {
@@ -45,6 +47,7 @@ class ApiClient {
       );
 
   final Dio dio;
+  final cache = ApiCache();
 
   /// লগইন করা থাকলে প্রতিটি অনুরোধে চলতি টোকেন যায় (AuthController বসায়)।
   Future<String?> Function({bool force})? tokenProvider;

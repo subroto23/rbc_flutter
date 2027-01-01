@@ -3,6 +3,7 @@ import 'package:rbc_flutter_professional/core/services/api_client.dart';
 import 'package:rbc_flutter_professional/features/posts/post_api.dart';
 import 'package:rbc_flutter_professional/features/posts/post_card.dart';
 import 'package:rbc_flutter_professional/shared/widgets/loading_view.dart';
+import 'package:rbc_flutter_professional/shared/widgets/pull_refresh.dart';
 
 class PostsScreen extends StatefulWidget {
   const PostsScreen({super.key});
@@ -32,7 +33,7 @@ class _PostsScreenState extends State<PostsScreen> {
           if (snapshot.connectionState == ConnectionState.waiting) return const LoadingView();
           final posts = snapshot.data ?? [];
           if (posts.isEmpty) return const EmptyView();
-          return RefreshIndicator(
+          return PullRefresh(
             onRefresh: () async => reload(),
             child: ListView.builder(
               padding: const EdgeInsets.all(14),

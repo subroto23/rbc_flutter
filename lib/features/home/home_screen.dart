@@ -22,6 +22,7 @@ import 'package:firebase_messaging/firebase_messaging.dart';
 // --- চ্যাট ফিচারের ইমপোর্টগুলো ---
 import 'package:rbc_flutter_professional/features/home/widgets/lava_chat_button.dart';
 import 'package:rbc_flutter_professional/features/chat/live_chat_bottom_sheet.dart';
+import 'package:rbc_flutter_professional/shared/widgets/pull_refresh.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -144,7 +145,7 @@ class _HomeScreenState extends State<HomeScreen> {
         onTap: _openLiveChat,
       ),
 
-      body: RefreshIndicator(
+      body: PullRefresh(
         color: RbcColors.primary,
         onRefresh: _refreshPosts,
         child: ListView(

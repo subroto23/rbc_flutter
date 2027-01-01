@@ -6,6 +6,7 @@ import 'package:rbc_flutter_professional/features/fund/common.dart';
 import 'package:rbc_flutter_professional/features/fund/fund_page.dart';
 import 'package:rbc_flutter_professional/features/fund/people_picker.dart';
 import 'package:rbc_flutter_professional/features/fund/shell.dart';
+import 'package:rbc_flutter_professional/shared/widgets/pull_refresh.dart';
 
 /// প্রথম পাতা: সব তহবিল এক নজরে।
 class FundListPage extends StatelessWidget {
@@ -75,7 +76,7 @@ class _FundListState extends State<_FundList> {
               onMenu: () => setState(() => _menu = true),
               right: [if (admin) IconBtn(onTap: () => setState(() => _creating = true), icon: 'plus', iconSize: 21, size: 40, label: 'নতুন তহবিল')],
             ),
-            ex(RefreshIndicator(
+            ex(PullRefresh(
               onRefresh: _load,
               color: C.brand,
               child: ListView(

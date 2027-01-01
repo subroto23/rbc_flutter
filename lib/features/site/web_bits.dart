@@ -4,6 +4,7 @@ import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:rbc_flutter_professional/features/fund/common.dart';
 import 'package:rbc_flutter_professional/features/fund/shell.dart';
+import 'package:rbc_flutter_professional/shared/widgets/pull_refresh.dart';
 
 /*
  * ওয়েবের সাধারণ পাতার (সংবাদ, ভিডিও, আবহাওয়া, ড্যাশবোর্ড) ছোট ছোট অংশ।
@@ -39,7 +40,7 @@ class WebScreen extends StatelessWidget {
             padding: po(b: keys),
             child: Column(children: [
               TopBar(title: title, subtitle: subtitle, onBack: () => Navigator.maybePop(context), right: right),
-              ex(onRefresh == null ? list : RefreshIndicator(onRefresh: onRefresh!, color: C.brand, child: list)),
+              ex(onRefresh == null ? list : PullRefresh(onRefresh: onRefresh!, color: C.brand, child: list)),
               if (foot != null) foot!,
             ]),
           );

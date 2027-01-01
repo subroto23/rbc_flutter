@@ -10,6 +10,7 @@ import 'package:rbc_flutter_professional/shared/widgets/loading_view.dart';
 import 'package:rbc_flutter_professional/shared/widgets/pro_card.dart';
 import 'package:rbc_flutter_professional/shared/widgets/section_header.dart';
 import 'package:timezone/timezone.dart' as tz;
+import 'package:rbc_flutter_professional/shared/widgets/pull_refresh.dart';
 
 class EventHubScreen extends StatefulWidget {
   const EventHubScreen({super.key});
@@ -302,7 +303,7 @@ class _EventHubScreenState extends State<EventHubScreen> {
         ),
         title: const Text('আমাদের অনুষ্ঠান'),
       ),
-      body: RefreshIndicator(
+      body: PullRefresh(
         color: RbcColors.primary,
         onRefresh: _refresh,
         child: FutureBuilder<List<_CalendarEventItem>>(

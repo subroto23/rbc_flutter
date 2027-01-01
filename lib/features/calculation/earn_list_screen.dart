@@ -6,6 +6,7 @@ import 'package:rbc_flutter_professional/features/auth/auth_controller.dart';
 import 'package:rbc_flutter_professional/features/calculation/calculation_api.dart';
 import 'package:rbc_flutter_professional/shared/widgets/loading_view.dart';
 import 'package:rbc_flutter_professional/shared/widgets/pro_table.dart';
+import 'package:rbc_flutter_professional/shared/widgets/pull_refresh.dart';
 
 class EarnListScreen extends StatefulWidget {
   const EarnListScreen({super.key});
@@ -65,7 +66,7 @@ class _EarnListScreenState extends State<EarnListScreen> {
         ),
         title: const Text('আয়ের হিসাব'),
       ),
-      body: RefreshIndicator(
+      body: PullRefresh(
         color: RbcColors.primary,
         onRefresh: _refresh,
         child: FutureBuilder<List<dynamic>>(

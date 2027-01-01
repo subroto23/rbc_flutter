@@ -7,6 +7,7 @@ import 'package:rbc_flutter_professional/features/calculation/calculation_api.da
 import 'package:rbc_flutter_professional/features/calculation/puja_pronami_screen.dart';
 import 'package:rbc_flutter_professional/shared/widgets/loading_view.dart';
 import 'package:rbc_flutter_professional/shared/widgets/pro_card.dart';
+import 'package:rbc_flutter_professional/shared/widgets/pull_refresh.dart';
 
 class MonthCadaScreen extends StatefulWidget {
   const MonthCadaScreen({super.key});
@@ -132,7 +133,7 @@ class _MonthCadaScreenState extends State<MonthCadaScreen> {
         ),
         title: const Text('মাসিক চাঁদা'),
       ),
-      body: RefreshIndicator(
+      body: PullRefresh(
         color: RbcColors.primary,
         onRefresh: _refresh,
         child: FutureBuilder<List<dynamic>>(

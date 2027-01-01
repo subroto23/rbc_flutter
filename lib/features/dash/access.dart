@@ -104,6 +104,7 @@ const hubs = <Hub>[
   Hub('/dashboard/activity', 'কার্যক্রমের ইতিহাস', 'history', hint: 'কে কখন কী করেছে, আর্থিক সব পরিবর্তন', roles: _admin, tabs: [
     DashTab('all', 'সব কার্যক্রম', 'history', _admin),
     DashTab('finance', 'আর্থিক পরিবর্তন', 'coins', _admin),
+    DashTab('trash', 'মুছে ফেলা তথ্য', 'trash', _admin),
   ]),
   Hub('/dashboard/settings', 'সাইট সেটিংস', 'image', hint: 'ব্যানার ও গুগল মিট', roles: _admin, tabs: [
     DashTab('banners', 'ব্যানার', 'image', _admin, perm: 'banners:create'),

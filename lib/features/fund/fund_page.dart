@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'package:rbc_flutter_professional/core/services/api_client.dart';
 import 'package:rbc_flutter_professional/features/auth/auth_controller.dart';
 import 'package:rbc_flutter_professional/features/fund/admin_tools.dart';
 import 'package:rbc_flutter_professional/features/fund/cash_tab.dart';
@@ -18,6 +19,7 @@ import 'package:rbc_flutter_professional/features/fund/pledges_tab.dart';
 import 'package:rbc_flutter_professional/features/fund/report_tab.dart';
 import 'package:rbc_flutter_professional/features/fund/shell.dart';
 import 'package:rbc_flutter_professional/features/fund/team_panel.dart';
+import 'package:rbc_flutter_professional/shared/widgets/pull_refresh.dart';
 
 const _tabs = [
   ('home', 'ড্যাশবোর্ড', 'grid'),
@@ -54,7 +56,7 @@ class _FundBody extends StatefulWidget {
 
 class _FundBodyState extends State<_FundBody> with WidgetsBindingObserver {
   /// শেষবার দেখা হিসাব: পাতা খুললেই সঙ্গে সঙ্গে দেখা যায়, নতুন তথ্য পেছনে এসে বসে।
-  static final _cache = <String, J>{};
+  static Map<String, J> get _cache => ApiClient.instance.cache.pages;
 
   late final _auth = context.read<AuthController>();
   late String _tab = _tabs.any((t) => t.$1 == widget.tab) ? widget.tab : 'home';
@@ -77,7 +79,7 @@ class _FundBodyState extends State<_FundBody> with WidgetsBindingObserver {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
     _load();
-    _poll = Timer.periodic(const Duration(seconds: 20), (_) {
+    _poll = Timer.periodic(const Duration(minutes: 1), (_) {
       if (WidgetsBinding.instance.lifecycleState != AppLifecycleState.paused && (ModalRoute.of(context)?.isCurrent ?? true)) _load();
     });
     WidgetsBinding.instance.addPostFrameCallback((_) => _showTab());
@@ -209,7 +211,7 @@ class _FundBodyState extends State<_FundBody> with WidgetsBindingObserver {
               ),
               ex(Padding(
                 padding: po(b: media.viewInsets.bottom),
-                child: RefreshIndicator(
+                child: PullRefresh(
                   onRefresh: _refresh,
                   color: C.brand,
                   child: Center(

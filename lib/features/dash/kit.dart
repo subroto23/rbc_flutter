@@ -8,6 +8,7 @@ import 'package:rbc_flutter_professional/core/services/api_client.dart';
 import 'package:rbc_flutter_professional/features/dash/access.dart';
 import 'package:rbc_flutter_professional/features/fund/common.dart';
 import 'package:rbc_flutter_professional/features/site/web_bits.dart';
+import 'package:rbc_flutter_professional/shared/widgets/pull_refresh.dart';
 
 export 'package:rbc_flutter_professional/features/dash/access.dart';
 export 'package:rbc_flutter_professional/features/fund/common.dart';
@@ -129,7 +130,7 @@ class DashBody extends StatelessWidget {
     );
     return Padding(
       padding: po(b: MediaQuery.viewInsetsOf(context).bottom),
-      child: onRefresh == null ? list : RefreshIndicator(onRefresh: onRefresh!, color: C.brand, child: list),
+      child: onRefresh == null ? list : PullRefresh(onRefresh: onRefresh!, color: C.brand, child: list),
     );
   }
 }

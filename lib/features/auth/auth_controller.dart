@@ -155,6 +155,7 @@ class AuthController extends ChangeNotifier {
       role: '${claims['role'] ?? 'user'}',
       loginAt: user?.email == email ? user!.loginAt : null,
     );
+    if (user?.email != email) _api.cache.forget();
     user = next;
     await _storage.saveUser(next);
     notifyListeners();
@@ -181,6 +182,7 @@ class AuthController extends ChangeNotifier {
       await _identity.signOut();
     } catch (_) {}
     await _storage.clear();
+    _api.cache.forget();
     user = null;
     notifyListeners();
   }
