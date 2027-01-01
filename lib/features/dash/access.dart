@@ -110,6 +110,7 @@ const hubs = <Hub>[
     DashTab('banners', 'ব্যানার', 'image', _admin, perm: 'banners:create'),
     DashTab('meet', 'গুগল মিট', 'video', _admin, perm: 'meet:update'),
     DashTab('present', 'প্রেজেন্টেশন', 'video', _admin),
+    DashTab('server', 'সার্ভারের ঠিকানা', 'link', _admin),
   ], also: [('add-banner', 'banners'), ('google-meet', 'meet')]),
 ];
 
