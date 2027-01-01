@@ -8,6 +8,7 @@ import 'package:rbc_flutter_professional/features/calculation/earn_list_screen.d
 import 'package:rbc_flutter_professional/features/calculation/month_cada_screen.dart';
 import 'package:rbc_flutter_professional/features/calculation/puja_pronami_screen.dart';
 import 'package:rbc_flutter_professional/features/calculation/spend_list_screen.dart';
+import 'package:rbc_flutter_professional/features/cast/screen_cast.dart';
 import 'package:rbc_flutter_professional/features/services/about_rbc_screen.dart';
 import 'package:rbc_flutter_professional/features/services/event_hub_screen.dart';
 import 'package:rbc_flutter_professional/features/services/link_tools_screen.dart';
@@ -29,7 +30,7 @@ class ServicesHubScreen extends StatelessWidget {
       // ওয়েবের নতুন ফিচার, ওয়েবের মোবাইল ভিউয়ের মতোই খোলে
       for (final link in SiteLinks.visible(role)) _HubItem(link.title, link.subtitle, link.icon, screenFor(link.path)),
       _HubItem('ক্লাব পরিচিতি', 'ক্লাবের লক্ষ্য ও কার্যক্রম', Icons.info_rounded, const AboutRbcScreen()),
-      _HubItem('গ্রাম সদস্য', 'গ্রামের বংশতালিকা ও তথ্য', Icons.family_restroom_rounded, const VillagePeopleListScreen()),
+      _HubItem('গ্রাম সদস্য', 'গ্রামের বংশতালিকা ও তথ্য', Icons.family_restroom_rounded, const TvPrivate(child: VillagePeopleListScreen())),
       _HubItem('আয় হিসাব', 'ক্লাবের আয় তালিকা', Icons.payments_rounded, const EarnListScreen()),
       _HubItem('ব্যয় হিসাব', 'ব্যয়ের তালিকা', Icons.receipt_long_rounded, const SpendListScreen()),
       _HubItem('মাসিক চাঁদা', 'সদস্য চাঁদা', Icons.account_balance_wallet_rounded, const MonthCadaScreen()),

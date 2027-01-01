@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:rbc_flutter_professional/core/theme/app_colors.dart';
+import 'package:rbc_flutter_professional/features/cast/screen_cast.dart';
 import 'package:rbc_flutter_professional/features/auth/auth_controller.dart';
 import '../models/person_model.dart';
 import '../providers/village_provider.dart';
@@ -146,7 +147,7 @@ class _VillagePeopleListScreenState extends State<VillagePeopleListScreen> {
       floatingActionButton: FloatingActionButton.extended(
         onPressed: () => Navigator.push(
           context,
-          MaterialPageRoute(builder: (_) => const AddPersonScreen()),
+          MaterialPageRoute(builder: (_) => const TvPrivate(child: AddPersonScreen())),
         ),
         backgroundColor: RbcColors.primary,
         icon: const Icon(Icons.add, color: Colors.white),
@@ -217,7 +218,7 @@ class _VillagePeopleListScreenState extends State<VillagePeopleListScreen> {
                 ),
                 onPressed: () => Navigator.push(
                   context,
-                  MaterialPageRoute(builder: (_) => EditPersonScreen(person: person)),
+                  MaterialPageRoute(builder: (_) => TvPrivate(child: EditPersonScreen(person: person))),
                 ),
               ),
               // ডিলিট বাটন (নতুন যোগ করা হয়েছে)
@@ -235,7 +236,7 @@ class _VillagePeopleListScreenState extends State<VillagePeopleListScreen> {
         ),
         onTap: () => Navigator.push(
           context,
-          MaterialPageRoute(builder: (_) => PersonDetailsScreen(id: person.id)),
+          MaterialPageRoute(builder: (_) => TvPrivate(child: PersonDetailsScreen(id: person.id))),
         ),
       ),
     );

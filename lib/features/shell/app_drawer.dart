@@ -85,7 +85,7 @@ class AppDrawer extends StatelessWidget {
                 ],
               ),
             ),
-            for (final link in [SiteLinks.panjika, SiteLinks.fund, SiteLinks.suchi, SiteLinks.dashboard])
+            for (final link in [SiteLinks.panjika, SiteLinks.fund, SiteLinks.suchi, SiteLinks.dashboard, SiteLinks.screenCast])
               if (link.visibleTo(user?.role)) _tile(context, link.icon, link.title, screenFor(link.path)),
             const Divider(color: RbcColors.primary),
             _tile(context, Icons.dashboard_customize_rounded, 'সকল সেবা', const ServicesHubScreen()),

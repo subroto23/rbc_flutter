@@ -167,7 +167,7 @@ class _PairState extends State<_Pair> {
       Row(children: [
         Container(width: 48, height: 48, alignment: Alignment.center, decoration: BoxDecoration(color: _w(.15), borderRadius: BorderRadius.circular(16)), child: const Text('📺', style: TextStyle(fontSize: 24))),
         const SizedBox(width: 12),
-        Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [_t('টিভিতে দেখান', size: 24, w: FontWeight.w700), _t('একবার যুক্ত করলেই ফোনটি টিভির রিমোট · লগইন লাগে না', size: 14, a: .7)])),
+        Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [_t('টিভির রিমোট', size: 24, w: FontWeight.w700), _t('একবার যুক্ত করলেই ফোনটি টিভির রিমোট · লগইন লাগে না', size: 14, a: .7)])),
       ]),
       gap(24),
       if (!again) ...[
@@ -225,6 +225,10 @@ class _PairState extends State<_Pair> {
         child: Text(_busy ? 'যুক্ত হচ্ছে…' : 'টিভির সাথে যুক্ত করুন'),
       ),
       gap(20),
+      TextButton(
+        onPressed: () => openLink(context, '/cast/screen'),
+        child: _t('এখানে শুধু বাছাই করা পাতা টিভিতে যায়। পুরো অ্যাপ টিভিতে দেখাতে এখানে চাপুন।', size: 14, c: _cream, align: TextAlign.center),
+      ),
       TextButton(
         onPressed: () => openLink(context, _code.text.length == 6 ? '/present?pair=${_code.text}' : '/present'),
         child: _t('হিসাবের স্লাইড দেখাতে চান? অনুমতিপ্রাপ্ত সদস্যরা প্রেজেন্টেশন পাতা থেকে একই কোডে যুক্ত হন।', size: 14, a: .6, align: TextAlign.center),
