@@ -1,9 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'package:rbc_flutter_professional/core/config/site_links.dart';
 import 'package:rbc_flutter_professional/core/services/home_shortcuts.dart';
 import 'package:rbc_flutter_professional/core/services/rbc_firebase_notification_service.dart';
 import 'package:rbc_flutter_professional/core/theme/app_colors.dart';
 import 'package:rbc_flutter_professional/features/auth/auth_controller.dart';
+import 'package:rbc_flutter_professional/features/cast/screen_cast.dart';
+import 'package:rbc_flutter_professional/features/cast/screen_cast_page.dart';
 import 'package:rbc_flutter_professional/features/festival/festival_list_screen.dart';
 import 'package:rbc_flutter_professional/features/home/home_screen.dart';
 import 'package:rbc_flutter_professional/features/posts/add_post_screen.dart';
@@ -46,6 +49,14 @@ class _AppShellState extends State<AppShell> {
       appBar: AppBar(
         title: Text(titles[_index]),
         actions: [
+          ListenableBuilder(
+            listenable: ScreenCast.instance,
+            builder: (context, _) => IconButton(
+              tooltip: SiteLinks.screenCast.title,
+              onPressed: () => _open(const ScreenCastPage()),
+              icon: Icon(ScreenCast.instance.active ? Icons.cast_connected_rounded : Icons.cast_rounded),
+            ),
+          ),
           IconButton(
             tooltip: 'নতুন পোস্ট',
             onPressed: () => _open(const AddPostScreen()),

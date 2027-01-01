@@ -7,6 +7,7 @@ import 'package:provider/provider.dart';
 import 'package:rbc_flutter_professional/core/services/api_client.dart';
 import 'package:rbc_flutter_professional/core/services/device_files.dart';
 import 'package:rbc_flutter_professional/features/auth/auth_controller.dart';
+import 'package:rbc_flutter_professional/features/cast/screen_cast.dart';
 import 'package:rbc_flutter_professional/features/dash/activity.dart';
 import 'package:rbc_flutter_professional/features/dash/content.dart';
 import 'package:rbc_flutter_professional/features/dash/dues.dart';
@@ -72,7 +73,7 @@ bool nativeHub(Hub h) => h.tabs.isNotEmpty && h.tabs.every((t) => _tabs.contains
 /// "/dashboard/..." ঠিকানার নেটিভ পাতা; এখনো না থাকলে null
 Widget? dashScreen(List<String> rest, Map<String, String> query) {
   if (rest.isEmpty) return const DashHome();
-  if (rest.length == 1 && rest.first == 'profile') return const ProfilePage();
+  if (rest.length == 1 && rest.first == 'profile') return const TvPrivate(child: ProfilePage());
   if (rest.length == 2 && rest.first == 'dues-update') return DueScreen(id: rest.last);
   if (rest.length == 1 && RegExp(r'^[0-9a-f]{24}$').hasMatch(rest.first)) return _Guarded(child: PostEditScreen(id: rest.first));
   final hit = findHub(rest.first);
@@ -309,6 +310,12 @@ class ProfilePage extends StatelessWidget {
       );
 }
 
+/// NID, ফোন, ই-মেইল বা পাসওয়ার্ড থাকা বিভাগ ও ট্যাব: অ্যাপ টিভিতে দেখানোর সময় ঢাকা থাকে
+const _private = {'/dashboard/members', '/dashboard/activity', '/dashboard/settings?meet', '/dashboard/tools?history'};
+
+Widget _tvSafe(String path, Widget tab) =>
+    _private.contains(path) || _private.contains(path.split('?').first) ? TvPrivate(compact: true, child: tab) : tab;
+
 /// বিভাগের পাতা: নিচের বারে তালিকাগুলো, "যোগ করুন" বোতামে ফর্মগুলো
 class HubScreen extends StatefulWidget {
   const HubScreen({super.key, required this.hub, this.tab = '', this.query = const {}});
@@ -399,7 +406,7 @@ class _HubScreenState extends State<HubScreen> {
         ex(on == null
             ? const DashBody(children: [Nothing('এই অংশ দেখার অনুমতি নেই', text: 'আপনার রোলের জন্য এখানে কোনো বিভাগ নেই।')])
             : Stack(children: [
-                Positioned.fill(child: KeyedSubtree(key: ValueKey(on.key), child: _tabs['${h.href}?${on.key}']!(me!, _go, widget.query))),
+                Positioned.fill(child: KeyedSubtree(key: ValueKey(on.key), child: _tvSafe('${h.href}?${on.key}', _tabs['${h.href}?${on.key}']!(me!, _go, widget.query)))),
                 if (listed && lists.isNotEmpty && forms.isNotEmpty) _plus(forms, on),
                 if (_adding) _choose(forms, on),
               ])),
