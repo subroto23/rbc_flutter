@@ -3,6 +3,7 @@ import 'package:rbc_flutter_professional/features/fund/common.dart';
 import 'package:rbc_flutter_professional/features/fund/shell.dart';
 import 'package:rbc_flutter_professional/features/suchi/suchi_data.dart';
 import 'package:rbc_flutter_professional/features/suchi/suchi_page.dart';
+import 'package:rbc_flutter_professional/shared/widgets/pull_refresh.dart';
 
 /// খোলা কর্মসূচির তালিকা; একটি হলে সরাসরি সেটিই।
 class SuchiListPage extends StatefulWidget {
@@ -49,7 +50,7 @@ class _SuchiListPageState extends State<SuchiListPage> {
     final rows = sortedPlans(list ?? const [], todayIso());
     return Column(children: [
       TopBar(title: 'অনুষ্ঠানের কর্মসূচি', subtitle: 'রূপসী বাংলা ক্লাব', onBack: () => Navigator.maybePop(context)),
-      ex(RefreshIndicator(
+      ex(PullRefresh(
         onRefresh: _load,
         color: C.brand,
         child: ListView(

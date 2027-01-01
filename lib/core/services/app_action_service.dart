@@ -1,5 +1,4 @@
 import 'dart:async';
-import 'package:add_2_calendar/add_2_calendar.dart';
 import 'package:flutter/material.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:rbc_flutter_professional/core/config/site_links.dart';
@@ -22,7 +21,9 @@ class AppActionService {
       await openLink(context, url);
       return;
     }
-    if (uri.scheme != 'https' && uri.scheme != 'http') {
+    // Google অ্যাপের ভেতরের WebView-তে লগইন করতে দেয় না, তাই এগুলো Google-এর নিজের অ্যাপে বা ব্রাউজারে খোলে
+    final needsGoogle = const {'calendar.google.com', 'meet.google.com', 'accounts.google.com'}.contains(uri.host);
+    if (needsGoogle || (uri.scheme != 'https' && uri.scheme != 'http')) {
       await openExternal(context, url);
       return;
     }
@@ -44,30 +45,6 @@ class AppActionService {
       return;
     }
     await launchUrl(uri, mode: LaunchMode.externalApplication);
-  }
-
-  static Future<void> addToCalendar({
-    required BuildContext context,
-    required String title,
-    required DateTime start,
-    String? description,
-    String? location,
-  }) async {
-    try {
-      final event = Event(
-        title: title,
-        description: description ?? 'রূপসী বাংলা ক্লাব ইভেন্ট',
-        location: location ?? 'কাদিরদী, বোয়ালমারী, ফরিদপুর',
-        startDate: start,
-        endDate: start.add(const Duration(hours: 2)),
-      );
-      final ok = await Add2Calendar.addEvent2Cal(event);
-      if (context.mounted) {
-        showMessage(context, ok ? 'ক্যালেন্ডারে যুক্ত করা হয়েছে' : 'ক্যালেন্ডারে যুক্ত করা যায়নি');
-      }
-    } catch (_) {
-      if (context.mounted) showMessage(context, 'ক্যালেন্ডার খুলতে সমস্যা হচ্ছে');
-    }
   }
 
   static Future<void> shareCurrentLocation(BuildContext context) async {

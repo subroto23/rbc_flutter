@@ -1,6 +1,7 @@
 import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
 import 'package:rbc_flutter_professional/app.dart';
+import 'package:rbc_flutter_professional/core/services/api_cache.dart';
 import 'package:rbc_flutter_professional/core/services/panjika_notify.dart';
 import 'package:rbc_flutter_professional/core/services/rbc_firebase_notification_service.dart';
 import 'package:rbc_flutter_professional/core/services/rbc_notification_service.dart';
@@ -21,6 +22,7 @@ Future<void> main() async {
   }
 
   tz.initializeTimeZones();
+  await ApiCache.dropOldImages();
 
   runApp(
     MultiProvider(

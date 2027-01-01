@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="bn"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'nonce-rbc-editor'; style-src 'unsafe-inline'; img-src https: http: data:; font-src file: data: 'self'; frame-src https://www.youtube.com https://www.youtube-nocookie.com">
+<style>
+@font-face{font-family:Kalpurush;src:url(../fonts/Kalpurush.ttf)}
+:root{--ink:#1c1b2e;--bg:#fff;--line:#e3e1f0;--muted:#8a88a0;--brand:#3a2fc9}
+html,body{margin:0;background:var(--bg);color:var(--ink);-webkit-text-size-adjust:100%}
+#e{box-sizing:border-box;min-height:100vh;padding:18px 16px 40vh;outline:none;font:17px/1.75 Inter,Kalpurush,sans-serif;overflow-wrap:anywhere}
+#e.empty::before{content:attr(data-hint);color:var(--muted);position:absolute;pointer-events:none}
+#e img{max-width:100%;height:auto}#e table{border-collapse:collapse;max-width:100%}#e td,#e th{border:1px solid var(--line);padding:6px 8px;min-width:3rem}
+#e blockquote{margin:12px 0;padding:4px 14px;border-left:4px solid var(--brand)}#e a{color:var(--brand)}#e iframe{max-width:100%}#e h2,#e h3{line-height:1.35}
+</style></head>
+<body><div id="e" class="empty" contenteditable="true" role="textbox" aria-multiline="true"></div>
+<script nonce="rbc-editor">
+(function () {
+  "use strict";
+  var e = document.getElementById("e"), timer = null, range = null;
+  function post(m) { if (window.App) App.postMessage(JSON.stringify(m)); }
+  // অন্যের লেখা খোলার সময় তার ভেতরের কোনো কোড চলে না
+  var DROP = "script,style,object,embed,link,meta,base,form,input,button,textarea,select,svg,math,noscript,template";
+  function clean(html, paste) {
+    var d = new DOMParser().parseFromString(String(html || ""), "text/html");
+    Array.prototype.forEach.call(d.querySelectorAll(DROP), function (n) { n.remove(); });
+    Array.prototype.forEach.call(d.body.querySelectorAll("*"), function (n) {
+      Array.prototype.slice.call(n.attributes).forEach(function (a) {
+        var k = a.name.toLowerCase(), v = a.value.replace(/[\u0000-\u0020]+/g, "").toLowerCase();
+        if (k.indexOf("on") === 0 || k === "srcdoc" || ((k === "href" || k === "src" || k === "action" || k.indexOf(":href") > 0) && /^(javascript|vbscript|data:text)/.test(v))) n.removeAttribute(a.name);
+        else if (paste && (k === "class" || k === "id" || k === "style")) n.removeAttribute(a.name);
+      });
+      if (n.tagName === "IFRAME" && !/^https:\/\/www\.youtube(-nocookie)?\.com\/embed\//.test(n.getAttribute("src") || "")) n.remove();
+    });
+    return d.body.innerHTML;
+  }
+  function normal(h) { return /^\s*(<(p|div)>\s*(<br\s*\/?>)?\s*<\/(p|div)>|<br\s*\/?>)?\s*$/i.test(h) ? "" : h; }
+  function html() { return normal(e.innerHTML); }
+  function mark() { e.classList.toggle("empty", !e.textContent.trim() && !e.querySelector("img,table,hr,iframe,li")); }
+  function state() {
+    var s = {};
+    ["bold", "italic", "underline", "strikeThrough", "insertUnorderedList", "insertOrderedList", "justifyCenter", "justifyRight"].forEach(function (c) { try { s[c] = document.queryCommandState(c); } catch (x) {} });
+    try { s.block = String(document.queryCommandValue("formatBlock") || "").toLowerCase(); } catch (x) {}
+    var n = range && range.startContainer; n = n && (n.nodeType === 1 ? n : n.parentElement);
+    s.table = !!(n && n.closest("td,th"));
+    return s;
+  }
+  function emit() { mark(); clearTimeout(timer); timer = setTimeout(function () { post({ type: "html", html: html(), state: state() }); }, 150); }
+  function back() { e.focus(); if (range) { var s = getSelection(); s.removeAllRanges(); s.addRange(range); } }
+  document.addEventListener("selectionchange", function () {
+    var s = getSelection();
+    if (s.rangeCount && e.contains(s.anchorNode)) { range = s.getRangeAt(0).cloneRange(); post({ type: "state", state: state() }); }
+  });
+  e.addEventListener("input", emit);
+  e.addEventListener("click", function (v) { if (v.target.closest("a")) v.preventDefault(); });
+  e.addEventListener("paste", function (v) {
+    var c = v.clipboardData, h = c && c.getData("text/html");
+    if (!c) return;
+    v.preventDefault();
+    if (h) document.execCommand("insertHTML", false, clean(h, true)); else document.execCommand("insertText", false, c.getData("text/plain"));
+    emit();
+  });
+  window.Editor = {
+    open: function (o) {
+      var r = document.documentElement.style;
+      Object.keys(o.colors || {}).forEach(function (k) { r.setProperty("--" + k, o.colors[k]); });
+      e.setAttribute("data-hint", o.hint || ""); e.innerHTML = clean(o.html); mark();
+      try { document.execCommand("styleWithCSS", false, true); document.execCommand("defaultParagraphSeparator", false, "p"); } catch (x) {}
+      post({ type: "ready" });
+    },
+    run: function (cmd, arg) { back(); document.execCommand(cmd, false, arg === undefined ? null : arg); emit(); post({ type: "state", state: state() }); },
+    insert: function (h) { back(); document.execCommand("insertHTML", false, clean(h)); emit(); },
+    link: function (url) { back(); if (getSelection().isCollapsed) document.execCommand("insertHTML", false, clean('<a href="' + url.replace(/"/g, "%22") + '">' + url.replace(/&/g, "&amp;").replace(/</g, "&lt;") + "</a>")); else document.execCommand("createLink", false, url); emit(); },
+    grow: function (what) {
+      var n = range && range.startContainer; n = n && (n.nodeType === 1 ? n : n.parentElement);
+      var cell = n && n.closest("td,th"), row = cell && cell.parentElement, table = cell && cell.closest("table");
+      if (!cell || !e.contains(table)) return;
+      if (what === "row") {
+        var r = row.cloneNode(true); Array.prototype.forEach.call(r.children, function (c) { c.innerHTML = "<br>"; }); row.after(r);
+      } else if (what === "col") {
+        var at = Array.prototype.indexOf.call(row.children, cell);
+        Array.prototype.forEach.call(table.rows, function (r) { var c = r.children[Math.min(at, r.children.length - 1)], x = c.cloneNode(false); x.innerHTML = "<br>"; c.after(x); });
+      } else if (what === "cut") { if (table.rows.length > 1) row.remove(); else table.remove(); }
+      emit();
+    },
+    ask: function () { clearTimeout(timer); post({ type: "done", html: html() }); }
+  };
+})();
+</script></body></html>

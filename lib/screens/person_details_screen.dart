@@ -1,3 +1,4 @@
+import 'package:cached_network_image/cached_network_image.dart';
 
 
 import 'package:flutter/material.dart';
@@ -222,7 +223,7 @@ class PersonDetailsScreen extends StatelessWidget {
                   radius: 56,
                   backgroundColor: Colors.white,
                   backgroundImage: (person.profileImage != null && person.profileImage!.isNotEmpty)
-                      ? NetworkImage(person.profileImage!)
+                      ? CachedNetworkImageProvider(person.profileImage!)
                       : null,
                   child: (person.profileImage == null || person.profileImage!.isEmpty)
                       ? Icon(

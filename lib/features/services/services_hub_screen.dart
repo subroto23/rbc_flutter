@@ -13,6 +13,7 @@ import 'package:rbc_flutter_professional/features/services/about_rbc_screen.dart
 import 'package:rbc_flutter_professional/features/services/event_hub_screen.dart';
 import 'package:rbc_flutter_professional/features/services/link_tools_screen.dart';
 import 'package:rbc_flutter_professional/features/services/location_share_screen.dart';
+import 'package:rbc_flutter_professional/features/services/notify_help_screen.dart';
 import 'package:rbc_flutter_professional/features/services/panchika_screen.dart';
 import 'package:rbc_flutter_professional/features/services/sports_media_screen.dart';
 import 'package:rbc_flutter_professional/features/services/village_services_screen.dart';
@@ -39,6 +40,7 @@ class ServicesHubScreen extends StatelessWidget {
       _HubItem('গ্রাম সেবা', 'স্বাস্থ্য, শিক্ষা, উন্নয়ন', Icons.volunteer_activism_rounded, const VillageServicesScreen()),
       _HubItem('আমাদের উৎসব', 'Calendar-এ যুক্ত করুন', Icons.event_available_rounded, const EventHubScreen()),
       _HubItem('ক্যালেন্ডার', 'উৎসব অনুষ্ঠান', Icons.temple_hindu_rounded, const PanchikaScreen()),
+      _HubItem('নোটিফিকেশন ঠিক করুন', 'খবর না এলে বা দেরি হলে', Icons.notifications_active_rounded, const NotifyHelpScreen()),
       _HubItem('লিংক ও টুলস', 'Meet, YouTube, Website', Icons.link_rounded, const LinkToolsScreen()),
     
     ];

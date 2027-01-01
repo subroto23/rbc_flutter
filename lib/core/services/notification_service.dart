@@ -1,123 +1,55 @@
-import 'package:dio/dio.dart';
+import 'dart:async';
+
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/foundation.dart';
 import 'package:rbc_flutter_professional/core/services/api_client.dart';
 import 'package:rbc_flutter_professional/features/auth/user_model.dart';
 
+/// লগইন করা সদস্যের ফোনটি ক্লাবের নোটিফিকেশনের জন্য সার্ভারে নিবন্ধন করে।
 class NotificationService {
-  NotificationService._();
+  NotificationService({Future<String?> Function()? getToken, Stream<String>? newTokens, ApiClient? api, this.retryAfter = const [Duration(seconds: 5), Duration(seconds: 30), Duration(minutes: 2)]})
+      : _getToken = getToken ?? (() => FirebaseMessaging.instance.getToken()),
+        _newTokens = newTokens,
+        _api = api ?? ApiClient.instance;
 
-  static final NotificationService instance = NotificationService._();
+  static final NotificationService instance = NotificationService();
 
-  final FirebaseMessaging _messaging = FirebaseMessaging.instance;
-  final ApiClient _api = ApiClient.instance;
+  final Future<String?> Function() _getToken;
+  final Stream<String>? _newTokens;
+  final ApiClient _api;
+  final List<Duration> retryAfter;
 
-  String? _lastToken;
-  String? _lastEmail;
-  bool _busy = false;
-  bool _backendFailed = false;
+  AppUser? _user;
+  String? _saved;
+  StreamSubscription<String>? _refresh;
 
+  /// অনুমতি না থাকলেও নিবন্ধন হয়: পরে ফোনের সেটিংসে চালু করলে সাথে সাথে খবর আসে।
+  /// নেটওয়ার্ক বা সার্ভার তখন না পেলে কিছুক্ষণ পর পর আবার চেষ্টা হয়।
   Future<void> registerDevice(AppUser user) async {
-    if (_busy) return;
-
-    _busy = true;
-
-    try {
-      final settings = await _messaging.requestPermission(
-        alert: true,
-        badge: true,
-        sound: true,
-      );
-
-      debugPrint('Notification permission: ${settings.authorizationStatus}');
-
-      if (settings.authorizationStatus == AuthorizationStatus.denied) {
-        debugPrint('Notification permission denied');
-        return;
+    _user = user;
+    _refresh ??= (_newTokens ?? FirebaseMessaging.instance.onTokenRefresh).listen((token) => unawaited(_save(user: _user!, token: token)));
+    for (final wait in [...retryAfter, null]) {
+      if (_user?.email != user.email) return; // এর মধ্যে অন্য কেউ লগইন করেছেন
+      try {
+        final token = await _getToken();
+        if (token != null && token.isNotEmpty && await _save(user: user, token: token)) return;
+      } catch (error) {
+        debugPrint('push token: $error');
       }
-
-      await _messaging.setForegroundNotificationPresentationOptions(
-        alert: true,
-        badge: true,
-        sound: true,
-      );
-
-      final token = await _messaging.getToken();
-
-      if (token == null || token.isEmpty) {
-        debugPrint('FCM token empty, registration skipped');
-        return;
-      }
-
-      if (_lastToken == token && _lastEmail == user.email) {
-        debugPrint('FCM token already handled, skipped');
-        return;
-      }
-
-      _lastToken = token;
-      _lastEmail = user.email;
-
-      await _tryRegisterToBackend(
-        user: user,
-        token: token,
-      );
-
-      FirebaseMessaging.instance.onTokenRefresh.listen((newToken) async {
-        debugPrint('FCM token refreshed');
-
-        if (newToken.isEmpty) return;
-        if (_lastToken == newToken && _lastEmail == user.email) return;
-
-        _lastToken = newToken;
-        _lastEmail = user.email;
-
-        await _tryRegisterToBackend(
-          user: user,
-          token: newToken,
-        );
-      });
-    } catch (error) {
-      debugPrint('Notification registration skipped: $error');
-    } finally {
-      _busy = false;
+      if (wait != null) await Future<void>.delayed(wait);
     }
   }
 
-  Future<void> _tryRegisterToBackend({
-    required AppUser user,
-    required String token,
-  }) async {
-    if (_backendFailed) {
-      debugPrint('Backend notification registration already failed once, skipped');
-      return;
-    }
-
-    final body = {
-      'token': token,
-      'email': user.email,
-      'name': user.name,
-    };
-
+  Future<bool> _save({required AppUser user, required String token}) async {
+    final key = '${user.email}|$token';
+    if (_saved == key) return true;
     try {
-      await _api.post(
-        '/api/v1/notification',
-        data: body,
-      );
-
-      debugPrint('Notification token registered successfully');
-    } on DioException catch (error) {
-      _backendFailed = true;
-
-      debugPrint('Notification backend registration failed');
-      debugPrint('Status code: ${error.response?.statusCode}');
-      debugPrint('Response data: ${error.response?.data}');
-      debugPrint('Request path: ${error.requestOptions.path}');
-      debugPrint(
-        'Firebase notification is still working. Backend endpoint /api/v1/notification needs server-side fix.',
-      );
+      await _api.post('/api/v1/notification', data: {'token': token, 'email': user.email, 'name': user.name});
+      _saved = key;
+      return true;
     } catch (error) {
-      _backendFailed = true;
-      debugPrint('Notification backend registration skipped: $error');
+      debugPrint('push registration: $error');
+      return false;
     }
   }
 }

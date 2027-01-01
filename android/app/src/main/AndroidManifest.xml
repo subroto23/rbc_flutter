@@ -38,6 +38,7 @@
     <meta-data android:name="flutterEmbedding" android:value="2" />
 
     <meta-data android:name="com.google.firebase.messaging.default_notification_channel_id" android:value="rbc_high_importance_channel" />
+    <meta-data android:name="com.google.firebase.messaging.default_notification_icon" android:resource="@drawable/ic_stat_rbc" />
 
     <receiver android:name="com.dexterous.flutterlocalnotifications.ScheduledNotificationReceiver" android:exported="false" />
     <receiver android:name="com.dexterous.flutterlocalnotifications.ScheduledNotificationBootReceiver" android:exported="false">

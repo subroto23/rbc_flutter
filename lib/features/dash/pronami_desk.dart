@@ -4,6 +4,7 @@ import 'package:rbc_flutter_professional/features/dash/pad.dart';
 import 'package:rbc_flutter_professional/features/fund/pronami_board.dart';
 import 'package:rbc_flutter_professional/features/site/open_link.dart';
 import 'package:share_plus/share_plus.dart';
+import 'package:rbc_flutter_professional/shared/widgets/pull_refresh.dart';
 
 /*
  * পূজার প্রণামী: কোন পূজার তালিকা (চিপে বদল), সারাংশ, নাম, জমা-বিয়োগ-ইতিহাস (PronamiBoard), তালিকা তৈরি ও বন্ধ।
@@ -177,7 +178,7 @@ class _PronamiDeskState extends State<PronamiDesk> {
     return Stack(children: [
       Padding(
         padding: po(b: MediaQuery.viewInsetsOf(context).bottom),
-        child: RefreshIndicator(
+        child: PullRefresh(
           onRefresh: _load,
           color: C.brand,
           child: CustomScrollView(primary: false, physics: const AlwaysScrollableScrollPhysics(), slivers: [
