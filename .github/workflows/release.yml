@@ -18,7 +18,7 @@ concurrency:
 env:
   # test: a signed build on a pre-release page, for trying on a phone. The website and the app ignore it.
   # live: published to everyone, and older apps must update.
-  CHANNEL: test
+  RELEASE_MODE: test
   GH_TOKEN: ${{ github.token }}
   GH_REPO: ${{ github.repository }}
 
@@ -73,7 +73,7 @@ jobs:
             echo "keyPassword=$KEY_PASSWORD"
           } > android/key.properties
 
-      - uses: actions/setup-java@v4
+      - uses: actions/setup-java@v5
         with: { distribution: temurin, java-version: 17, cache: gradle }
       - uses: subosito/flutter-action@v2
         with: { channel: stable, flutter-version: 3.41.9, cache: true }
@@ -96,14 +96,14 @@ jobs:
         run: bash tool/check_apks.sh dist "$VERSION_CODE"
 
       - name: Test build for trying on a phone
-        if: env.CHANNEL != 'live'
+        if: env.RELEASE_MODE != 'live'
         run: |
           tag="test-$VERSION_CODE"
           gh release delete "$tag" --yes --cleanup-tag 2>/dev/null || true
           gh release create "$tag" dist/*.apk --prerelease --latest=false --target "$GITHUB_SHA" --title "পরীক্ষামূলক $VERSION_NAME ($VERSION_CODE)" --notes "শুধু পরীক্ষার জন্য। ওয়েবসাইট ও অ্যাপ এটি ব্যবহার করে না।"
 
       - name: Publish, then check that it downloads
-        if: env.CHANNEL == 'live'
+        if: env.RELEASE_MODE == 'live'
         run: |
           tag="build-$VERSION_CODE"
           python3 tool/version_json.py dist "$VERSION_NAME" "$VERSION_CODE" "https://github.com/$GH_REPO/releases/download/$tag" > dist/version.json
@@ -118,7 +118,7 @@ jobs:
           done
 
       - name: Delete older builds
-        if: env.CHANNEL == 'live'
+        if: env.RELEASE_MODE == 'live'
         run: |
           gh release list --limit 100 --json tagName --jq '.[].tagName' | { grep -E '^(build|test)-[0-9]+$' || true; } | while read -r tag; do
             case "$tag" in test-*) old=true ;; *) [ "${tag#build-}" -lt "$VERSION_CODE" ] && old=true || old=false ;; esac
