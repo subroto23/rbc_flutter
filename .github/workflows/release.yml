@@ -16,6 +16,9 @@ concurrency:
   cancel-in-progress: false
 
 env:
+  # test: a signed build on a pre-release page, for trying on a phone. The website and the app ignore it.
+  # live: published to everyone, and older apps must update.
+  CHANNEL: test
   GH_TOKEN: ${{ github.token }}
   GH_REPO: ${{ github.repository }}
 
@@ -29,6 +32,8 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - id: v
+        env:
+          HAS_KEY: ${{ secrets.ANDROID_KEYSTORE_BASE64 != '' }}
         run: |
           version=$(sed -nE 's/^version: *([0-9.]+\+[0-9]+) *$/\1/p' pubspec.yaml)
           [ -n "$version" ] || { echo "::error::pubspec.yaml needs a line like 'version: 2.1.0+3001'"; exit 1; }
@@ -36,7 +41,7 @@ jobs:
           latest=$(gh release list --exclude-drafts --limit 100 --json tagName --jq '[.[].tagName|select(test("^build-[0-9]+$"))|ltrimstr("build-")|tonumber]|max // 0')
           publish=false
           if [ "$code" -le "$latest" ]; then echo "::notice::Build $code is not newer than published build $latest, so nothing to publish."
-          elif [ ! -s android/app/release-cert-sha256.txt ]; then echo "::notice::Publishing is off until android/app/release-cert-sha256.txt is added (README: Releases)."
+          elif [ "$HAS_KEY" != true ]; then echo "::notice::Nothing is built until the secret ANDROID_KEYSTORE_BASE64 is added (README: Releases)."
           else publish=true; fi
           { echo "name=$name"; echo "code=$code"; echo "publish=$publish"; } >> "$GITHUB_OUTPUT"
 
@@ -90,7 +95,15 @@ jobs:
       - name: Check key, version and processor type
         run: bash tool/check_apks.sh dist "$VERSION_CODE"
 
+      - name: Test build for trying on a phone
+        if: env.CHANNEL != 'live'
+        run: |
+          tag="test-$VERSION_CODE"
+          gh release delete "$tag" --yes --cleanup-tag 2>/dev/null || true
+          gh release create "$tag" dist/*.apk --prerelease --latest=false --target "$GITHUB_SHA" --title "পরীক্ষামূলক $VERSION_NAME ($VERSION_CODE)" --notes "শুধু পরীক্ষার জন্য। ওয়েবসাইট ও অ্যাপ এটি ব্যবহার করে না।"
+
       - name: Publish, then check that it downloads
+        if: env.CHANNEL == 'live'
         run: |
           tag="build-$VERSION_CODE"
           python3 tool/version_json.py dist "$VERSION_NAME" "$VERSION_CODE" "https://github.com/$GH_REPO/releases/download/$tag" > dist/version.json
@@ -105,9 +118,11 @@ jobs:
           done
 
       - name: Delete older builds
+        if: env.CHANNEL == 'live'
         run: |
-          gh release list --limit 100 --json tagName --jq '.[].tagName' | grep -E '^build-[0-9]+$' | while read -r tag; do
-            if [ "${tag#build-}" -lt "$VERSION_CODE" ]; then gh release delete "$tag" --yes --cleanup-tag; fi
+          gh release list --limit 100 --json tagName --jq '.[].tagName' | { grep -E '^(build|test)-[0-9]+$' || true; } | while read -r tag; do
+            case "$tag" in test-*) old=true ;; *) [ "${tag#build-}" -lt "$VERSION_CODE" ] && old=true || old=false ;; esac
+            if [ "$old" = true ]; then gh release delete "$tag" --yes --cleanup-tag; fi
           done
 
       - name: Remove the signing key
