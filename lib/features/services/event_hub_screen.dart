@@ -2,7 +2,7 @@ import 'package:device_calendar/device_calendar.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:rbc_flutter_professional/core/services/api_client.dart';
-import 'package:rbc_flutter_professional/core/services/app_action_service.dart';
+import 'package:rbc_flutter_professional/core/services/calendar_service.dart';
 import 'package:rbc_flutter_professional/core/services/rbc_notification_service.dart';
 import 'package:rbc_flutter_professional/core/theme/app_colors.dart';
 import 'package:rbc_flutter_professional/features/festival/festival_api.dart';
@@ -20,6 +20,7 @@ class EventHubScreen extends StatefulWidget {
 
 class _EventHubScreenState extends State<EventHubScreen> {
   final DeviceCalendarPlugin calendarPlugin = DeviceCalendarPlugin();
+  final calendar = CalendarService();
 
   late Future<List<_CalendarEventItem>> eventsFuture;
 
@@ -80,7 +81,9 @@ class _EventHubScreenState extends State<EventHubScreen> {
           return _CalendarEventItem(
             title: '${item['title'] ?? item['title'] ?? 'RBC ইভেন্ট'}',
             description: '${item['subtitle'] ?? item['subtitle'] ?? ''}',
-            date: date,
+            // সার্ভারে শুধু তারিখ থাকে: সারাদিনের উৎসব, রাত ১২টার নয়
+            date: DateTime(date.year, date.month, date.day),
+            allDay: true,
             source: 'RBC',
             addedToCalendar: false,
           );
@@ -122,7 +125,7 @@ class _EventHubScreenState extends State<EventHubScreen> {
   // Actual READ operation from the user's native calendar
   Future<List<_CalendarEventItem>> _loadDeviceCalendarEvents() async {
     try {
-      final hasPermission = await _ensureCalendarPermission();
+      final hasPermission = await calendar.allowed();
       if (!hasPermission) return [];
 
       final result = await calendarPlugin.retrieveCalendars();
@@ -148,7 +151,8 @@ class _EventHubScreenState extends State<EventHubScreen> {
               fetchedEvents.add(_CalendarEventItem(
                 title: e.title ?? 'Unknown Event',
                 description: e.description ?? '',
-                date: e.start!.toLocal(), // Convert TZDateTime back to normal DateTime
+                date: CalendarService.localTime(e.start, allDay: e.allDay == true)!,
+                allDay: e.allDay == true,
                 source: 'Device Calendar',
                 addedToCalendar: true,
               ));
@@ -198,105 +202,42 @@ class _EventHubScreenState extends State<EventHubScreen> {
     }
   }
 
-  Future<bool> _ensureCalendarPermission() async {
-    var permissionsGranted = await calendarPlugin.hasPermissions();
-    if (permissionsGranted.isSuccess && permissionsGranted.data!) {
-      return true;
-    }
-    permissionsGranted = await calendarPlugin.requestPermissions();
-    return permissionsGranted.isSuccess && permissionsGranted.data == true;
-  }
-
-  Future<String?> _writableCalendarId() async {
-    final allowed = await _ensureCalendarPermission();
-    if (!allowed) {
-      _message('Calendar permission allow করুন');
-      return null;
+  /// যোগ হলে বা ক্যালেন্ডার খুললে true
+  Future<bool> _saveToDeviceCalendar(_CalendarEventItem item) async {
+    final result = await calendar.add(CalendarEntry(
+      title: item.title,
+      description: item.description,
+      date: item.date,
+      allDay: item.allDay,
+    ));
+    if (result == CalendarAdd.failed) {
+      _message('ক্যালেন্ডার খোলা যায়নি। ফোনে Google Calendar অ্যাপ ইনস্টল করে আবার চেষ্টা করুন');
+      return false;
     }
 
-    final result = await calendarPlugin.retrieveCalendars();
-    
-    if (result.isSuccess == false) {
-      _message('Calendar fetch error: ${result.errors.first.errorMessage}');
-      return null;
-    }
-
-    final calendars = result.data ?? [];
-    
-    // First try to find the default calendar
-    for (final calendar in calendars) {
-      if (calendar.isDefault == true && calendar.isReadOnly != true) {
-        return calendar.id;
-      }
-    }
-
-    // Fallback to any writable calendar
-    for (final calendar in calendars) {
-      if (calendar.isReadOnly != true && calendar.id != null) {
-        return calendar.id;
-      }
-    }
-
-    return null;
-  }
-
-  Future<void> _saveToDeviceCalendar(_CalendarEventItem item) async {
+    var reminded = false;
     try {
-      final calendarId = await _writableCalendarId();
-
-      if (calendarId == null || calendarId.isEmpty) {
-        _message('Writable calendar পাওয়া যায়নি');
-        return;
-      }
-
-      // Timezone dependency here! Will fail if tz.initializeTimeZones() isn't called in main.dart
-      final start = tz.TZDateTime.from(item.date, tz.local);
-      final end = tz.TZDateTime.from(
-        item.date.add(const Duration(hours: 1)),
-        tz.local,
-      );
-
-      final event = Event(
-        calendarId,
+      reminded = await RbcNotificationService.scheduleEventReminder(
         title: item.title,
-        description: item.description.isEmpty
-            ? 'রূপসী বাংলা ক্লাব ইভেন্ট'
-            : item.description,
-        start: start,
-        end: end,
-        reminders: [
-          Reminder(minutes: 24 * 60), // 1 day before
-          Reminder(minutes: 60),      // 1 hour before
-        ],
+        eventDate: item.date,
+        allDay: item.allDay,
+        note: item.description,
       );
-
-      final result = await calendarPlugin.createOrUpdateEvent(event);
-
-      if (result?.isSuccess == true && result?.data != null) {
-        await RbcNotificationService.scheduleEventReminder(
-          title: item.title,
-          eventDate: item.date,
-          note: item.description,
-        );
-
-        _message('Calendar-এ সফলভাবে যুক্ত হয়েছে!');
-
-        setState(() {
-          if (!localAddedEvents.contains(item)) {
-            localAddedEvents.add(item.copyWith(addedToCalendar: true));
-          }
-          eventsFuture = _loadEvents(); // Reload to show updated state
-        });
-      } else {
-        // Expose the EXACT native error message from iOS/Android
-        final errors = result?.errors.map((e) => e.errorMessage).join(', ') ?? 'Unknown error';
-        _message('Error saving event: $errors');
-      }
     } catch (e) {
-      // Catch exceptions like uninitialized timezones
-      _message('System Error: $e');
-      debugPrint('Calendar Write Exception: $e');
+      debugPrint('event reminder: $e');
     }
+    if (!mounted) return true;
+
+    if (result == CalendarAdd.saved) {
+      _message('ক্যালেন্ডারে যুক্ত হয়েছে${reminded ? '। অ্যাপও মনে করিয়ে দেবে' : ''}');
+      setState(() {
+        localAddedEvents.add(item.copyWith(addedToCalendar: true));
+        eventsFuture = _loadEvents();
+      });
+    } else {
+      _message('ক্যালেন্ডার খুলেছে, সেখানে Save চাপুন');
+    }
+    return true;
   }
 
   Future<void> _addOwnEvent() async {
@@ -328,7 +269,8 @@ class _EventHubScreenState extends State<EventHubScreen> {
       addedToCalendar: false,
     );
 
-    await _saveToDeviceCalendar(newItem);
+    // যোগ না হলে লেখাগুলো ফর্মেই থাকে
+    if (!await _saveToDeviceCalendar(newItem) || !mounted) return;
 
     titleController.clear();
     noteController.clear();
@@ -337,14 +279,6 @@ class _EventHubScreenState extends State<EventHubScreen> {
       selectedDate = null;
       selectedTime = null;
     });
-  }
-
-  void _openGoogleCalendar() {
-    AppActionService.openInsideApp(
-      context,
-      'Google Calendar',
-      'https://calendar.google.com/calendar/u/0/r',
-    );
   }
 
   void _message(String text) {
@@ -385,7 +319,7 @@ class _EventHubScreenState extends State<EventHubScreen> {
             return ListView(
               padding: const EdgeInsets.fromLTRB(16, 16, 16, 28),
               children: [
-                _HeroCard(onOpenCalendar: _openGoogleCalendar),
+                const _HeroCard(),
                 const SizedBox(height: 18),
                 _AddEventForm(
                   titleController: titleController,
@@ -431,6 +365,7 @@ class _CalendarEventItem {
     required this.date,
     required this.source,
     required this.addedToCalendar,
+    this.allDay = false,
   });
 
   final String title;
@@ -438,6 +373,7 @@ class _CalendarEventItem {
   final DateTime date;
   final String source;
   final bool addedToCalendar;
+  final bool allDay;
 
   bool get isToday {
     final now = DateTime.now();
@@ -455,16 +391,13 @@ class _CalendarEventItem {
       date: date,
       source: source,
       addedToCalendar: addedToCalendar ?? this.addedToCalendar,
+      allDay: allDay,
     );
   }
 }
 
 class _HeroCard extends StatelessWidget {
-  const _HeroCard({
-    required this.onOpenCalendar,
-  });
-
-  final VoidCallback onOpenCalendar;
+  const _HeroCard();
 
   @override
   Widget build(BuildContext context) {
@@ -604,7 +537,7 @@ class _EventCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final dateText = DateFormat('dd MMMM yyyy').format(item.date);
-    final timeText = DateFormat('hh:mm a').format(item.date);
+    final timeText = item.allDay ? 'সারাদিন' : DateFormat('hh:mm a').format(item.date);
 
     return Padding(
       padding: const EdgeInsets.only(bottom: 12),

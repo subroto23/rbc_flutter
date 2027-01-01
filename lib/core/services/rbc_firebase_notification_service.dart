@@ -4,7 +4,6 @@ import 'dart:io';
 import 'package:dio/dio.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
-import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:rbc_flutter_professional/core/services/app_action_service.dart';
@@ -48,15 +47,22 @@ class RbcFirebaseNotificationService {
   static Future<void> init() async {
     FirebaseMessaging.onBackgroundMessage(firebaseMessagingBackgroundHandler);
 
-    await _requestPermission();
-    await _initLocalNotifications();
-    await _createAndroidChannel();
-    await _setupToken();
-
+    // শোনা আগে শুরু: অনুমতি বা নেটওয়ার্কের কোনো ধাপ আটকালেও খবর দেখানো আর চাপ দিলে খোলা বন্ধ হয় না
     _listenForegroundMessages();
     _listenNotificationTapFromBackground();
 
-    await _handleNotificationTapFromTerminated();
+    for (final step in [
+      _initLocalNotifications,
+      _createAndroidChannel,
+      _handleNotificationTapFromTerminated,
+      _requestPermission,
+    ]) {
+      try {
+        await step();
+      } catch (e) {
+        debugPrint('❌ FCM INIT: $e');
+      }
+    }
   }
 
   static Future<void> _requestPermission() async {
@@ -81,7 +87,7 @@ class RbcFirebaseNotificationService {
 
   static Future<void> _initLocalNotifications() async {
     const androidSettings = AndroidInitializationSettings(
-      '@mipmap/ic_launcher',
+      'ic_stat_rbc',
     );
 
     const iosSettings = DarwinInitializationSettings(
@@ -121,20 +127,6 @@ class RbcFirebaseNotificationService {
             AndroidFlutterLocalNotificationsPlugin>();
 
     await androidPlugin?.createNotificationChannel(_channel);
-    await androidPlugin?.requestNotificationsPermission();
-  }
-
-  static Future<void> _setupToken() async {
-    await _messaging.getToken();
-
-
-    FirebaseMessaging.instance.onTokenRefresh.listen((newToken) {
-      debugPrint('FCM token refreshed');
-
-      // এখানে backend-এ token save করতে পারেন।
-      // Example:
-      // ApiClient.instance.post('/api/fcm-token', data: {'token': newToken});
-    });
   }
 
   static void _listenForegroundMessages() {
