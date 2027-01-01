@@ -1,0 +1,92 @@
+import 'dart:convert';
+import 'dart:io';
+
+import 'package:dio/dio.dart';
+import 'package:flutter/services.dart';
+
+/// প্রকাশিত সর্বশেষ বিল্ডের তথ্য (GitHub Release-এর version.json)।
+class AppRelease {
+  const AppRelease({
+    required this.versionName,
+    required this.versionCode,
+    required this.minVersionCode,
+    required this.url,
+    required this.size,
+  });
+
+  /// [abis] ফোনের প্রসেসরের তালিকা, সবচেয়ে উপযুক্তটি আগে (Android নিজে দেয়)।
+  factory AppRelease.fromJson(Map<String, dynamic> json, List<String> abis) {
+    final files = json['files'] as Map<String, dynamic>;
+    final abi = abis.firstWhere(files.containsKey);
+    final file = files[abi] as Map<String, dynamic>;
+    return AppRelease(
+      versionName: json['versionName'] as String,
+      versionCode: json['versionCode'] as int,
+      minVersionCode: json['minVersionCode'] as int,
+      url: file['url'] as String,
+      size: file['size'] as int,
+    );
+  }
+
+  final String versionName;
+  final int versionCode;
+  final int minVersionCode;
+  final String url;
+  final int size;
+}
+
+enum ApkCheck { ok, broken, otherKey }
+
+class AppUpdateService {
+  AppUpdateService({Dio? dio})
+      : _dio = dio ?? Dio(BaseOptions(connectTimeout: const Duration(seconds: 10), receiveTimeout: const Duration(seconds: 30)));
+
+  static const String manifestUrl = 'https://github.com/subroto23/rbc_flutter/releases/latest/download/version.json';
+  static const String websiteDownloadUrl = 'https://rbcweb.site/app/download';
+  static const MethodChannel _channel = MethodChannel('com.rbc15.rbc/update');
+
+  final Dio _dio;
+  String? _dir;
+
+  /// বাধ্যতামূলক আপডেট থাকলে সেটি, না থাকলে বা জানা না গেলে null।
+  /// ইন্টারনেট না থাকলে অ্যাপ আটকানো হয় না।
+  Future<AppRelease?> requiredUpdate() async {
+    if (!Platform.isAndroid) return null;
+    try {
+      final info = (await _channel.invokeMapMethod<String, dynamic>('info'))!;
+      _dir = info['dir'] as String;
+      final res = await _dio.get<String>(manifestUrl, options: Options(responseType: ResponseType.plain));
+      final release = AppRelease.fromJson(
+        jsonDecode(res.data!) as Map<String, dynamic>,
+        (info['abis'] as List).cast<String>(),
+      );
+      return (info['versionCode'] as int) < release.minVersionCode ? release : null;
+    } catch (_) {
+      return null;
+    }
+  }
+
+  /// ফাইল নামায় এবং তার পথ ফেরত দেয়। আগে পুরো নামানো থাকলে আবার নামায় না।
+  Future<String> download(AppRelease release, void Function(double progress) onProgress) async {
+    final file = File('$_dir/rbc-${release.versionCode}.apk');
+    if (await file.exists() && await file.length() == release.size) return file.path;
+    await for (final old in Directory(_dir!).list()) {
+      await old.delete(recursive: true);
+    }
+    final part = File('${file.path}.part');
+    await _dio.download(release.url, part.path, onReceiveProgress: (got, _) => onProgress((got / release.size).clamp(0, 1)));
+    if (await part.length() != release.size) throw const FileSystemException('incomplete download');
+    await part.rename(file.path);
+    return file.path;
+  }
+
+  Future<ApkCheck> check(String path) async => switch (await _channel.invokeMethod<String>('check', {'path': path})) {
+        'ok' => ApkCheck.ok,
+        'other_key' => ApkCheck.otherKey,
+        _ => ApkCheck.broken,
+      };
+
+  Future<bool> canInstall() async => await _channel.invokeMethod<bool>('canInstall') ?? false;
+  Future<void> openInstallSettings() => _channel.invokeMethod('openInstallSettings');
+  Future<void> install(String path) => _channel.invokeMethod('install', {'path': path});
+}

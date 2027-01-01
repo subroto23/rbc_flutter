@@ -88,3 +88,14 @@ build/app/outputs/bundle/release/app-release.aab
 ## Config
 
 `lib/core/config/app_config.dart` ফাইলে API base URL, Google server client id এবং ImgBB key আছে। Production release-এর আগে এগুলো verify করবেন।
+
+## Releases
+
+`pubspec.yaml`-এর `version: 2.1.0+3001` লাইনে সংস্করণ ও + এর পরের সংখ্যা বাড়িয়ে `main`-এ পুশ করলে `.github/workflows/release.yml` নিজে থেকে দুইটি APK (৬৪-বিট ও ৩২-বিট) বানিয়ে GitHub Release-এ প্রকাশ করে এবং আগের বিল্ড মুছে দেয়। ওয়েবসাইটের `/app/download` লিংক ও অ্যাপের আপডেট পাতা সবসময় সর্বশেষ Release থেকে ফাইল নেয়।
+
+একবারের প্রস্তুতি:
+
+- Repository secret `ANDROID_KEYSTORE_BASE64`: সাইনিং কী ফাইল, base64 করা। এটি debug কী না হলে `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS` ও `ANDROID_KEY_PASSWORD`-ও লাগবে।
+- `android/app/release-cert-sha256.txt`: ওই কী-এর SHA-256। অন্য কী দিয়ে সাইন হলে প্রকাশ বন্ধ থাকে, কারণ সেই ফাইল মানুষের ফোনের পুরাতন অ্যাপের উপর বসবে না।
+
+কী ফাইল কখনো রিপোজিটরিতে বা চ্যাটে দেবেন না।

@@ -1,9 +1,16 @@
+import java.util.Properties
+
 plugins {
 id("com.android.application")
 id("kotlin-android")
 // The Flutter Gradle Plugin must be applied after the Android and Kotlin Gradle plugins.
 id("dev.flutter.flutter-gradle-plugin")
 }
+
+// Signing key for published builds. The build workflow writes this file from repository secrets.
+// Without it (a build on a developer's computer) the local debug key is used, as before.
+val keyFile = rootProject.file("key.properties")
+val keyProps = Properties().apply { if (keyFile.exists()) keyFile.inputStream().use { load(it) } }
 
 android {
 namespace = "com.rbc15.rbc"
@@ -31,6 +38,23 @@ versionCode = flutter.versionCode
 versionName = flutter.versionName
 }
 
+// One build per processor type, both with the same version code:
+// flutter build apk --target-platform android-arm64 -P rbcAbi=arm64-v8a -P disable-abi-filtering=true
+(project.findProperty("rbcAbi") as String?)?.let { abi ->
+defaultConfig.ndk.abiFilters.add(abi)
+}
+
+signingConfigs {
+if (keyFile.exists()) {
+create("release") {
+storeFile = file(keyProps.getProperty("storeFile"))
+storePassword = keyProps.getProperty("storePassword")
+keyAlias = keyProps.getProperty("keyAlias")
+keyPassword = keyProps.getProperty("keyPassword")
+}
+}
+}
+
 buildTypes {
 getByName("release") {
 isMinifyEnabled = true
@@ -38,7 +62,7 @@ proguardFiles(
 getDefaultProguardFile("proguard-android-optimize.txt"),
 "proguard-rules.pro"
 )
-signingConfig = signingConfigs.getByName("debug")
+signingConfig = signingConfigs.getByName(if (keyFile.exists()) "release" else "debug")
 }
 }
 }

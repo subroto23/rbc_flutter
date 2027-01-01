@@ -1,0 +1,115 @@
+# Builds the Android app and publishes it when the version line in pubspec.yaml goes up.
+# The website's /app/download and the app's own update screen both read the latest release here,
+# so publishing a release updates both. Older releases are deleted once the new one can be downloaded.
+name: Build and publish app
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+env:
+  GH_TOKEN: ${{ github.token }}
+  GH_REPO: ${{ github.repository }}
+
+jobs:
+  version:
+    runs-on: ubuntu-latest
+    outputs:
+      name: ${{ steps.v.outputs.name }}
+      code: ${{ steps.v.outputs.code }}
+      publish: ${{ steps.v.outputs.publish }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: v
+        run: |
+          version=$(sed -nE 's/^version: *([0-9.]+\+[0-9]+) *$/\1/p' pubspec.yaml)
+          [ -n "$version" ] || { echo "::error::pubspec.yaml needs a line like 'version: 2.1.0+3001'"; exit 1; }
+          name=${version%+*}; code=${version#*+}
+          latest=$(gh release list --exclude-drafts --limit 100 --json tagName --jq '[.[].tagName|select(test("^build-[0-9]+$"))|ltrimstr("build-")|tonumber]|max // 0')
+          publish=false
+          if [ "$code" -le "$latest" ]; then echo "::notice::Build $code is not newer than published build $latest, so nothing to publish."
+          elif [ ! -s android/app/release-cert-sha256.txt ]; then echo "::notice::Publishing is off until android/app/release-cert-sha256.txt is added (README: Releases)."
+          else publish=true; fi
+          { echo "name=$name"; echo "code=$code"; echo "publish=$publish"; } >> "$GITHUB_OUTPUT"
+
+  release:
+    needs: version
+    if: needs.version.outputs.publish == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    env:
+      VERSION_NAME: ${{ needs.version.outputs.name }}
+      VERSION_CODE: ${{ needs.version.outputs.code }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Signing key
+        env:
+          KEYSTORE: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          STORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD || 'android' }}
+          KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS || 'androiddebugkey' }}
+          KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD || secrets.ANDROID_KEYSTORE_PASSWORD || 'android' }}
+        run: |
+          [ -n "$KEYSTORE" ] || { echo "::error::Add the repository secret ANDROID_KEYSTORE_BASE64 first (README: Releases)."; exit 1; }
+          echo "$KEYSTORE" | base64 -di > "$RUNNER_TEMP/release.keystore"
+          umask 077
+          {
+            echo "storeFile=$RUNNER_TEMP/release.keystore"
+            echo "storePassword=$STORE_PASSWORD"
+            echo "keyAlias=$KEY_ALIAS"
+            echo "keyPassword=$KEY_PASSWORD"
+          } > android/key.properties
+
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 17, cache: gradle }
+      - uses: subosito/flutter-action@v2
+        with: { channel: stable, flutter-version: 3.41.9, cache: true }
+
+      - run: flutter pub get --enforce-lockfile
+      - run: flutter analyze --no-fatal-infos --no-fatal-warnings
+      - run: flutter test
+
+      - name: Build both files
+        run: |
+          mkdir -p dist
+          build() {
+            flutter build apk --release --target-platform "$1" -P rbcAbi="$2" -P disable-abi-filtering=true
+            mv build/app/outputs/flutter-apk/app-release.apk "dist/rbc-app-$2.apk"
+          }
+          build android-arm64 arm64-v8a
+          build android-arm armeabi-v7a
+
+      - name: Check key, version and processor type
+        run: bash tool/check_apks.sh dist "$VERSION_CODE"
+
+      - name: Publish, then check that it downloads
+        run: |
+          tag="build-$VERSION_CODE"
+          python3 tool/version_json.py dist "$VERSION_NAME" "$VERSION_CODE" "https://github.com/$GH_REPO/releases/download/$tag" > dist/version.json
+          cat dist/version.json
+          # A draft left by an earlier failed run would block this one.
+          gh release delete "$tag" --yes --cleanup-tag 2>/dev/null || true
+          gh release create "$tag" dist/* --draft --target "$GITHUB_SHA" --title "$VERSION_NAME ($VERSION_CODE)" --notes "রূপসী বাংলা ক্লাব অ্যাপ $VERSION_NAME"
+          gh release edit "$tag" --draft=false --latest
+          for f in dist/*; do
+            curl -fsSL --retry 6 --retry-all-errors --retry-delay 5 -o /tmp/check "https://github.com/$GH_REPO/releases/latest/download/$(basename "$f")"
+            cmp /tmp/check "$f"
+          done
+
+      - name: Delete older builds
+        run: |
+          gh release list --limit 100 --json tagName --jq '.[].tagName' | grep -E '^build-[0-9]+$' | while read -r tag; do
+            if [ "${tag#build-}" -lt "$VERSION_CODE" ]; then gh release delete "$tag" --yes --cleanup-tag; fi
+          done
+
+      - name: Remove the signing key
+        if: always()
+        run: rm -f android/key.properties "$RUNNER_TEMP/release.keystore"
