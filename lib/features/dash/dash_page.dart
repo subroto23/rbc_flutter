@@ -15,6 +15,7 @@ import 'package:rbc_flutter_professional/features/dash/kit.dart';
 import 'package:rbc_flutter_professional/features/dash/members.dart';
 import 'package:rbc_flutter_professional/features/dash/messages.dart';
 import 'package:rbc_flutter_professional/features/dash/pronami_desk.dart';
+import 'package:rbc_flutter_professional/features/dash/server_address.dart';
 import 'package:rbc_flutter_professional/features/dash/settings.dart';
 import 'package:rbc_flutter_professional/features/dash/villagers.dart';
 import 'package:rbc_flutter_professional/features/site/open_link.dart';
@@ -55,6 +56,7 @@ final _tabs = <String, TabBuilder>{
   '/dashboard/settings?banners': (_, __, ___) => const BannersTab(),
   '/dashboard/settings?meet': (_, __, ___) => const MeetTab(),
   '/dashboard/settings?present': (_, __, ___) => const PresentSettingsTab(),
+  '/dashboard/settings?server': (_, __, ___) => const ServerAddressTab(),
 };
 
 bool nativeHub(Hub h) => h.tabs.isNotEmpty && h.tabs.every((t) => _tabs.containsKey('${h.href}?${t.key}'));
