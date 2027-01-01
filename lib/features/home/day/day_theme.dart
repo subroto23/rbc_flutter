@@ -1,13 +1,21 @@
+import 'dart:math' as math;
+
 import 'package:rbc_flutter_professional/features/panjika/engine.dart';
 
 /// হোমের দৃশ্য: উৎসব থাকলে তার, না থাকলে ওই সময়ের আকাশ।
-enum Scene { sky, eid, boishakh, newYear, flag, shaheed, christmas, durga, diwali, saraswati, dol, lakshmi, rath, puja }
+enum Scene {
+  sky,
+  // বাংলাদেশের দিবস ও সবার উৎসব
+  boishakh, newYear, flag, shaheed, candles, may, spring, harvest, eid, christmas, //
+  // পূজা ও হিন্দু উৎসব
+  durga, diwali, kali, saraswati, dol, lakshmi, rath, shiva, krishna, ganesh, kites, manasa, ganga, purnima, vishnu, ram, hanuman, mangal, puja,
+}
 
 /// ক্লাবের গ্রাম (কাদিরদী, বোয়ালমারী, ফরিদপুর): সূর্য ওঠা-ডোবার সময় এখানকার।
 final clubPanjika = Panjika(lat: 23.3933, lon: 89.6861);
 
 class DayTheme {
-  const DayTheme({required this.scene, required this.greeting, required this.date, required this.occasion, required this.sunrise, required this.sunset, required this.sunAt, required this.moonAge});
+  const DayTheme({required this.scene, required this.greeting, required this.date, required this.occasion, required this.sunrise, required this.sunset, required this.sun, required this.morning, required this.moonAge, this.moonUp});
 
   final Scene scene;
 
@@ -16,8 +24,14 @@ class DayTheme {
 
   bool get festive => scene != Scene.sky;
 
-  /// দিনে ০ (উদয়) থেকে ১ (অস্ত); রাতে ১ থেকে ২ (পরের উদয়)
-  final double sunAt;
+  /// গ্রামের আকাশে সূর্য এখন ঠিক যেখানে: পূর্ব (-১) থেকে পশ্চিম (১), আর দিগন্ত থেকে কত ডিগ্রি উপরে (রাতে ঋণাত্মক)
+  final ({double side, double alt}) sun;
+
+  /// সূর্য উঠছে (দুপুরের আগে) না নামছে
+  final bool morning;
+
+  /// আকাশে চাঁদ থাকলে উদয় (০) থেকে অস্তের (১) কোথায়; না থাকলে null
+  final double? moonUp;
 
   /// চাঁদের বয়স, ০ থেকে ৩০ তিথি
   final double moonAge;
@@ -33,31 +47,53 @@ class DayTheme {
     return null;
   }
 
+  /// সূর্যের অবস্থান (প্রায় ০.১ ডিগ্রি পর্যন্ত ঠিক)
+  static ({double side, double alt, bool morning}) sunAt(double jd) {
+    const rad = math.pi / 180;
+    final n = jd - 2451545, g = (357.529 + .98560028 * n) * rad, l = (280.459 + .98564736 * n + 1.915 * math.sin(g) + .02 * math.sin(2 * g)) * rad, e = 23.439 * rad;
+    final ra = math.atan2(math.cos(e) * math.sin(l), math.cos(l)), dec = math.asin(math.sin(e) * math.sin(l));
+    final hour = (280.46062 + 360.98564737 * n + 89.6861) * rad - ra, lat = 23.3933 * rad;
+    return (
+      side: math.cos(dec) * math.sin(hour),
+      alt: math.asin(math.sin(lat) * math.sin(dec) + math.cos(lat) * math.cos(dec) * math.cos(hour)) / rad,
+      morning: math.sin(hour) < 0,
+    );
+  }
+
+  static double? _moonAt(DateTime bd, double jd) {
+    double? last;
+    for (final k in [-1, 0]) {
+      final d = bd.add(Duration(days: k)), up = clubPanjika.moon(d.year, d.month, d.day);
+      if (up != null && up <= jd) last = up;
+    }
+    if (last == null) return null;
+    for (final k in [-1, 0, 1]) {
+      final d = bd.add(Duration(days: k)), down = clubPanjika.moon(d.year, d.month, d.day, set: true);
+      if (down != null && down > last) return jd < down ? (jd - last) / (down - last) : null;
+    }
+    return null;
+  }
+
   static DayTheme of(DateTime now) {
     final bd = now.toUtc().add(const Duration(hours: 6));
     final (today, by) = _find(bd)!;
     final yesterday = _find(bd.subtract(const Duration(days: 1)))!.$1;
-    final jd = now.toUtc().millisecondsSinceEpoch / 86400000 + 2440587.5;
-    final double at;
-    if (jd < today.sr) {
-      at = 2 - (today.sr - jd) / (today.sr - yesterday.ss);
-    } else if (jd <= today.ss) {
-      at = (jd - today.sr) / (today.ss - today.sr);
-    } else {
-      at = 1 + (jd - today.ss) / (today.srN - today.ss);
-    }
-    final (scene, greeting, occasion) = _occasion(today, yesterday) ?? (Scene.sky, _hello(bd.hour), '');
+    final jd = now.toUtc().millisecondsSinceEpoch / 86400000 + 2440587.5, sun = sunAt(jd);
+    final (scene, wish, occasion) = _occasion(today, yesterday) ?? (Scene.sky, '', '');
+    final greeting = wish.isEmpty ? _hello(bd.hour) : wish;
     final official = today.m == 4 && today.d == 14;
     String clock(double t) => clubPanjika.tm(t).split(' ').last;
     return DayTheme(
       scene: scene,
       greeting: greeting,
       // 'শুভ শিবরাত্রি'র নিচে আবার 'শিবরাত্রি' নয়
-      occasion: occasion.isEmpty || greeting.contains(occasion) ? '' : occasion.split(' (').first.replaceFirst(' — ', ': '),
+      occasion: occasion.isEmpty || greeting.contains(occasion.split(' / ').first) ? '' : occasion.split(' (').first.split(' / ').first.replaceFirst(' — ', ': '),
       date: official ? 'পয়লা বৈশাখ, ১৪ এপ্রিল ${bnNum(bd.year)}' : '${weekDays[today.wd]}, ${bnNum(today.bd)} ${bMonths[today.bm]} ${bnNum(by)}',
       sunrise: clock(today.sr),
       sunset: clock(today.ss),
-      sunAt: at,
+      sun: (side: sun.side, alt: sun.alt),
+      morning: sun.morning,
+      moonUp: _moonAt(bd, jd),
       moonAge: Panjika.tithiF(jd),
     );
   }
@@ -75,22 +111,78 @@ class DayTheme {
     if (x.m == 4 && x.d == 14) return (Scene.boishakh, 'শুভ নববর্ষ', '');
     // তিথি দুই দিন চললে মাঝের দিনটিও দুর্গাপূজার
     if (before.has('দুর্গাপূজা') && !x.has('দশমী') && !x.has('দুর্গাপূজা')) return (Scene.durga, 'শারদীয় শুভেচ্ছা', 'দুর্গাপূজা');
-    return pick(x, 'পয়লা বৈশাখ', Scene.boishakh, 'শুভ নববর্ষ') ??
-        pick(x, 'শহীদ দিবস', Scene.shaheed, 'শহীদদের প্রতি বিনম্র শ্রদ্ধা') ??
-        pick(x, 'স্বাধীনতা', Scene.flag, 'মহান স্বাধীনতা দিবস') ??
-        pick(x, 'বিজয় দিবস', Scene.flag, 'মহান বিজয় দিবস') ??
-        pick(x, 'মহালয়া', Scene.durga, 'শুভ মহালয়া') ??
-        pick(x, 'বিজয়া দশমী', Scene.durga, 'শুভ বিজয়া') ??
-        pick(x, 'দুর্গাপূজা', Scene.durga, 'শারদীয় শুভেচ্ছা') ??
-        pick(x, 'দীপাবলি', Scene.diwali, 'শুভ দীপাবলি') ??
-        pick(x, 'সরস্বতী', Scene.saraswati, 'শুভ সরস্বতী পূজা') ??
-        pick(x, 'দোলযাত্রা', Scene.dol, 'শুভ দোলযাত্রা') ??
-        pick(x, 'কোজাগরী', Scene.lakshmi, 'শুভ লক্ষ্মীপূজা') ??
-        pick(x, 'রথযাত্রা', Scene.rath, 'শুভ রথযাত্রা') ??
-        pick(x, 'উল্টোরথ', Scene.rath, 'শুভ উল্টোরথ') ??
-        pick(x, 'ইংরেজি নববর্ষ', Scene.newYear, 'শুভ ইংরেজি নববর্ষ') ??
-        pick(x, 'বড়দিন', Scene.christmas, 'শুভ বড়দিন') ??
-        _puja(x);
+    if (x.m == 2 && x.d == 14 && !x.has('সরস্বতী')) return (Scene.spring, 'শুভ পহেলা ফাল্গুন', 'বসন্ত বরণ');
+    for (final (part, scene, greeting) in _days) {
+      final hit = pick(x, part, scene, greeting);
+      if (hit != null) return hit;
+    }
+    return _puja(x) ?? _small(x);
+  }
+
+  /// যে দিনে একাধিক উপলক্ষ, সেদিন তালিকার আগেরটির দৃশ্য। শুভেচ্ছা ফাঁকা হলে 'শুভ <উপলক্ষ>'।
+  static const _days = [
+    ('পয়লা বৈশাখ', Scene.boishakh, 'শুভ নববর্ষ'),
+    ('শহীদ দিবস', Scene.shaheed, 'শহীদদের প্রতি বিনম্র শ্রদ্ধা'),
+    ('স্বাধীনতা', Scene.flag, 'মহান স্বাধীনতা দিবস'),
+    ('বিজয় দিবস', Scene.flag, 'মহান বিজয় দিবস'),
+    ('গণহত্যা', Scene.candles, 'শহীদদের প্রতি বিনম্র শ্রদ্ধা'),
+    ('বুদ্ধিজীবী', Scene.candles, 'শহীদদের প্রতি বিনম্র শ্রদ্ধা'),
+    ('মহালয়া', Scene.durga, 'শুভ মহালয়া'),
+    ('বাসন্তী বিজয়া', Scene.durga, 'শুভ বাসন্তী বিজয়া'),
+    ('বিজয়া দশমী', Scene.durga, 'শুভ বিজয়া'),
+    ('দুর্গাপূজা', Scene.durga, 'শারদীয় শুভেচ্ছা'),
+    ('বাসন্তী', Scene.durga, 'শুভ বাসন্তী পূজা'),
+    ('জগদ্ধাত্রী', Scene.durga, 'শুভ জগদ্ধাত্রী পূজা'),
+    ('দীপাবলি', Scene.diwali, 'শুভ দীপাবলি'),
+    ('কালীপূজা', Scene.kali, 'শুভ কালীপূজা'),
+    ('সরস্বতী', Scene.saraswati, 'শুভ সরস্বতী পূজা'),
+    ('দোলযাত্রা', Scene.dol, 'শুভ দোলযাত্রা'),
+    ('কোজাগরী', Scene.lakshmi, 'শুভ লক্ষ্মীপূজা'),
+    ('রথযাত্রা', Scene.rath, 'শুভ রথযাত্রা'),
+    ('উল্টোরথ', Scene.rath, 'শুভ উল্টোরথ'),
+    ('মহাশিবরাত্রি', Scene.shiva, 'শুভ মহাশিবরাত্রি'),
+    ('জন্মাষ্টমী', Scene.krishna, 'শুভ জন্মাষ্টমী'),
+    ('নন্দোৎসব', Scene.krishna, 'শুভ নন্দোৎসব'),
+    ('রাধাষ্টমী', Scene.krishna, 'শুভ রাধাষ্টমী'),
+    ('ঝুলন', Scene.krishna, 'শুভ ঝুলন ও রাখীবন্ধন'),
+    ('রাস পূর্ণিমা', Scene.krishna, 'শুভ রাস পূর্ণিমা'),
+    ('গণেশ', Scene.ganesh, 'শুভ গণেশ চতুর্থী'),
+    ('বিশ্বকর্মা', Scene.kites, 'শুভ বিশ্বকর্মা পূজা'),
+    ('মনসা', Scene.manasa, 'শুভ মনসা পূজা'),
+    ('ছট পূজা', Scene.ganga, 'শুভ ছট পূজা'),
+    ('গঙ্গা', Scene.ganga, 'শুভ গঙ্গাপূজা'),
+    ('স্নানযাত্রা', Scene.ganga, 'শুভ স্নানযাত্রা'),
+    ('রামনবমী', Scene.ram, 'শুভ রামনবমী'),
+    ('সীতা নবমী', Scene.ram, 'শুভ সীতা নবমী'),
+    ('হনুমান', Scene.hanuman, 'শুভ হনুমান জয়ন্তী'),
+    ('অক্ষয় তৃতীয়া', Scene.vishnu, 'শুভ অক্ষয় তৃতীয়া'),
+    ('নৃসিংহ', Scene.vishnu, 'শুভ নৃসিংহ চতুর্দশী'),
+    ('বামন', Scene.vishnu, 'শুভ বামন দ্বাদশী'),
+    ('অনন্ত', Scene.vishnu, 'শুভ অনন্ত চতুর্দশী'),
+    ('পৌষ সংক্রান্তি', Scene.harvest, 'শুভ পৌষ পার্বণ'),
+    ('নবান্ন', Scene.harvest, 'শুভ নবান্ন'),
+    ('ভাইফোঁটা', Scene.mangal, 'শুভ ভাইফোঁটা'),
+    ('জামাইষষ্ঠী', Scene.mangal, 'শুভ জামাইষষ্ঠী'),
+    ('বুদ্ধ পূর্ণিমা', Scene.purnima, 'শুভ বুদ্ধ পূর্ণিমা'),
+    ('গুরু পূর্ণিমা', Scene.purnima, 'শুভ গুরু পূর্ণিমা'),
+    ('মাঘী পূর্ণিমা', Scene.purnima, 'শুভ মাঘী পূর্ণিমা'),
+    ('পৌষ পূর্ণিমা', Scene.purnima, 'শুভ পৌষ পূর্ণিমা'),
+    ('মে দিবস', Scene.may, 'মহান মে দিবস'),
+    ('ইংরেজি নববর্ষ', Scene.newYear, 'শুভ ইংরেজি নববর্ষ'),
+    ('বড়দিন', Scene.christmas, 'শুভ বড়দিন'),
+    ('রমজান শুরু', Scene.eid, 'রমজান মোবারক'),
+    ('মিলাদুন্নবী', Scene.eid, 'পবিত্র ঈদে মিলাদুন্নবী'),
+    ('শবে', Scene.eid, 'পবিত্র রজনীর শুভেচ্ছা'),
+    ('হিজরি নববর্ষ', Scene.eid, 'শুভ হিজরি নববর্ষ'),
+  ];
+
+  /// একাদশী, দিবস বা সংক্রান্তির মতো ছোট উপলক্ষ: আকাশই থাকে, নামটি নিচে দেখায়
+  static (Scene, String, String)? _small(PDay x) {
+    for (final kind in const ['divas', 'muslim', 'ekadashi', 'special']) {
+      final e = x.ev.where((e) => e.kind == kind).firstOrNull;
+      if (e != null) return (Scene.sky, '', e.name);
+    }
+    return null;
   }
 
   static (Scene, String, String)? _puja(PDay x) {

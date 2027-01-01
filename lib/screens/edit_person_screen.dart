@@ -97,7 +97,8 @@ class _EditPersonScreenState extends State<EditPersonScreen> {
 
     final Map<String, dynamic> data = {
       "name": _nameController.text.trim(),
-      "gender": _selectedGender,
+      // তালিকায় নেই এমন পুরনো মান মুছে যায় না
+      "gender": _selectedGender ?? widget.person.gender,
       "fatherId": _fatherId,
       "motherId": _motherId,
       "mobile": _mobileController.text.trim(),
@@ -107,7 +108,7 @@ class _EditPersonScreenState extends State<EditPersonScreen> {
       "occupation": _occupationController.text.trim(),
       "dateOfBirth": _dobController.text.trim(),
       "dateOfDeath": _dodController.text.trim(),
-      "bloodGroup": _selectedBloodGroup,
+      "bloodGroup": _selectedBloodGroup ?? widget.person.bloodGroup,
       "nid": _nidController.text.trim(),
       "profileImage": _profileImageController.text.trim(),
     };
@@ -117,6 +118,8 @@ class _EditPersonScreenState extends State<EditPersonScreen> {
     if (success && mounted) {
       ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text("তথ্য সফলভাবে আপডেট হয়েছে")));
       Navigator.pop(context);
+    } else if (mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text("তথ্য সংরক্ষণ করা যায়নি। আবার চেষ্টা করুন।")));
     }
   }
 

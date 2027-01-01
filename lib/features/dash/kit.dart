@@ -50,6 +50,34 @@ class MeStore {
   }
 }
 
+/// মেনুতে কী দেখানো হবে: রোলে থাকলে, বা সুপার এডমিন আলাদা করে সেই অনুমতি দিয়ে থাকলে
+class MenuFor extends StatefulWidget {
+  const MenuFor({super.key, required this.builder});
+
+  final Widget Function(BuildContext context, bool Function(String perm, List<String> roles) see) builder;
+
+  @override
+  State<MenuFor> createState() => _MenuForState();
+}
+
+class _MenuForState extends State<MenuFor> {
+  @override
+  void initState() {
+    super.initState();
+    final user = context.read<AuthController>().user;
+    if (user != null && MeStore.now.value?.email.toLowerCase() != user.email.toLowerCase()) unawaited(MeStore.load().then<void>((_) {}).catchError((Object _) {}));
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final user = context.watch<AuthController>().user;
+    return ValueListenableBuilder(
+      valueListenable: MeStore.now,
+      builder: (context, me, _) => widget.builder(context, (perm, roles) => roles.contains(user?.role) || me != null && me.email.toLowerCase() == user?.email.toLowerCase() && me.perms.contains(perm)),
+    );
+  }
+}
+
 /// অনুমতি জানা হওয়ার পর ভেতরের পাতা
 class WithMe extends StatefulWidget {
   const WithMe({super.key, required this.builder, this.fresh = false, this.waiting});

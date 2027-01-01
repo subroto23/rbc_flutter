@@ -40,6 +40,8 @@ class FakeIdentity implements Identity {
   @override
   Future<void> resetPassword(String email) async {}
   @override
+  Future<void> resendVerification() async {}
+  @override
   Future<void> signOut() async => uid = null;
 }
 

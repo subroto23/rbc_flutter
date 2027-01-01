@@ -17,6 +17,9 @@ abstract class Identity {
   Future<void> signUp(String name, String email, String password);
   Future<void> resetPassword(String email);
 
+  /// ই-মেইল যাচাই না হয়ে থাকলে যাচাইয়ের লিংক আবার পাঠায়
+  Future<void> resendVerification();
+
   /// নাম ও ছবি বদলানো; null মানে আগেরটিই থাকবে।
   Future<void> updateProfile({String? name, String? photo});
   Future<void> signOut();
@@ -69,6 +72,11 @@ class FirebaseIdentity implements Identity {
 
   @override
   Future<void> resetPassword(String email) => _auth.sendPasswordResetEmail(email: email);
+
+  @override
+  Future<void> resendVerification() async {
+    if (_user?.emailVerified == false) await _user?.sendEmailVerification();
+  }
 
   @override
   Future<void> updateProfile({String? name, String? photo}) async {

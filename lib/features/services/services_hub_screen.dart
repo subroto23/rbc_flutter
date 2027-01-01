@@ -8,6 +8,7 @@ import 'package:rbc_flutter_professional/features/calculation/earn_list_screen.d
 import 'package:rbc_flutter_professional/features/calculation/month_cada_screen.dart';
 import 'package:rbc_flutter_professional/features/calculation/puja_pronami_screen.dart';
 import 'package:rbc_flutter_professional/features/calculation/spend_list_screen.dart';
+import 'package:rbc_flutter_professional/features/dash/kit.dart' show MenuFor;
 import 'package:rbc_flutter_professional/features/services/about_rbc_screen.dart';
 import 'package:rbc_flutter_professional/features/services/event_hub_screen.dart';
 import 'package:rbc_flutter_professional/features/services/link_tools_screen.dart';
@@ -24,18 +25,20 @@ class ServicesHubScreen extends StatelessWidget {
   const ServicesHubScreen({super.key});
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => MenuFor(builder: _page);
+
+  Widget _page(BuildContext context, bool Function(String, List<String>) see) {
     final role = context.watch<AuthController>().user?.role;
     final items = [
       // ওয়েবের নতুন ফিচার, ওয়েবের মোবাইল ভিউয়ের মতোই খোলে
       for (final link in SiteLinks.visible(role)) _HubItem(link.title, link.subtitle, link.icon, screenFor(link.path)),
       _HubItem('ক্লাব পরিচিতি', 'ক্লাবের লক্ষ্য ও কার্যক্রম', Icons.info_rounded, const AboutRbcScreen()),
-      _HubItem('গ্রাম সদস্য', 'গ্রামের বংশতালিকা ও তথ্য', Icons.family_restroom_rounded, const VillagePeopleListScreen()),
-      _HubItem('আয় হিসাব', 'ক্লাবের আয় তালিকা', Icons.payments_rounded, const EarnListScreen()),
-      _HubItem('ব্যয় হিসাব', 'ব্যয়ের তালিকা', Icons.receipt_long_rounded, const SpendListScreen()),
-      _HubItem('মাসিক চাঁদা', 'সদস্য চাঁদা', Icons.account_balance_wallet_rounded, const MonthCadaScreen()),
-      _HubItem('পূজার প্রণামী', 'অনুদান ও হিসাব', Icons.menu_book_rounded, const PujaPronamiScreen()),
-      _HubItem('বকেয়া অর্থ', 'দেয়া/বকেয়া', Icons.warning_amber_rounded, const DuesScreen()),
+      if (see('villagers:read', const ['admin', 'moderator', 'rbc'])) _HubItem('গ্রাম সদস্য', 'গ্রামের বংশতালিকা ও তথ্য', Icons.family_restroom_rounded, const VillagePeopleListScreen()),
+      if (see('earns:read', const ['admin', 'moderator', 'rbc'])) _HubItem('আয় হিসাব', 'ক্লাবের আয় তালিকা', Icons.payments_rounded, const EarnListScreen()),
+      if (see('spends:read', const ['admin', 'moderator', 'rbc'])) _HubItem('ব্যয় হিসাব', 'ব্যয়ের তালিকা', Icons.receipt_long_rounded, const SpendListScreen()),
+      if (see('', const ['admin', 'moderator', 'rbc'])) _HubItem('মাসিক চাঁদা', 'সদস্য চাঁদা', Icons.account_balance_wallet_rounded, const MonthCadaScreen()),
+      if (see('pronami:read', const ['admin', 'moderator', 'rbc', 'villagers'])) _HubItem('পূজার প্রণামী', 'অনুদান ও হিসাব', Icons.menu_book_rounded, const PujaPronamiScreen()),
+      if (see('dues:read', const ['admin', 'moderator', 'rbc'])) _HubItem('বকেয়া অর্থ', 'দেয়া/বকেয়া', Icons.warning_amber_rounded, const DuesScreen()),
       _HubItem('গ্রাম সেবা', 'স্বাস্থ্য, শিক্ষা, উন্নয়ন', Icons.volunteer_activism_rounded, const VillageServicesScreen()),
       _HubItem('আমাদের উৎসব', 'Calendar-এ যুক্ত করুন', Icons.event_available_rounded, const EventHubScreen()),
       _HubItem('ক্যালেন্ডার', 'উৎসব অনুষ্ঠান', Icons.temple_hindu_rounded, const PanchikaScreen()),

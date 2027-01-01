@@ -7,7 +7,10 @@ import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:rbc_flutter_professional/core/services/app_action_service.dart';
+import 'package:rbc_flutter_professional/features/events/upcoming_page.dart';
+import 'package:rbc_flutter_professional/features/posts/posts_screen.dart';
 import 'package:rbc_flutter_professional/features/services/link_tools_screen.dart';
+import 'package:rbc_flutter_professional/features/services/panchika_screen.dart';
 import 'package:rbc_flutter_professional/firebase_options.dart';
 import 'package:rbc_flutter_professional/features/chat/live_chat_bottom_sheet.dart';
 
@@ -279,6 +282,12 @@ class RbcFirebaseNotificationService {
       return;
     }
 
+    // পোস্ট বা কমেন্টের খবরে চাপলে পোস্টগুলোই খোলে
+    if (RegExp(r'(পোস্ট|কমেন্ট) করেছেন$').hasMatch(_readString(data, ['title']))) {
+      navigator.push(MaterialPageRoute<void>(builder: (_) => const PostsScreen()));
+      return;
+    }
+
     // সার্ভারের সাধারণ বার্তা 'rbc://meeting' দেয়: সেখানে মিটিংয়ের লিংক থাকে
     if (deepLink == 'rbc://meeting') {
       navigator.push(MaterialPageRoute<void>(builder: (_) => const LinkToolsScreen()));
@@ -297,17 +306,17 @@ class RbcFirebaseNotificationService {
     switch (screen) {
       case 'event':
       case 'events':
-        // navigator.push(MaterialPageRoute(builder: (_) => const EventHubScreen()));
+        navigator.push(MaterialPageRoute<void>(builder: (_) => const UpcomingPage()));
         break;
 
       case 'post':
       case 'posts':
-        // navigator.push(MaterialPageRoute(builder: (_) => const PostsScreen()));
+        navigator.push(MaterialPageRoute<void>(builder: (_) => const PostsScreen()));
         break;
 
       case 'calendar':
       case 'panchika':
-        // navigator.push(MaterialPageRoute(builder: (_) => const PanchikaScreen()));
+        navigator.push(MaterialPageRoute<void>(builder: (_) => const PanchikaScreen()));
         break;
 
       default:

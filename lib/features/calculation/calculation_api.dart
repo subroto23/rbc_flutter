@@ -1,6 +1,5 @@
 import 'package:rbc_flutter_professional/core/services/api_client.dart';
 import 'package:rbc_flutter_professional/core/utils/data_parser.dart';
-import 'package:flutter/material.dart';
 
 class CalculationApi {
   CalculationApi(this._api);
@@ -31,16 +30,16 @@ class CalculationApi {
     return DataParser.asList(res.data, key: 'payload');
   }
 
-  Future<List<dynamic>> pujaPronami() async {
-    final res = await _api.get('/cada/details');
+  /// [campaign] ফাঁকা হলে চলতি পূজার তালিকা
+  Future<List<dynamic>> pujaPronami([String campaign = '']) async {
+    final res = await _api.get('/cada/details${campaign.isEmpty ? '' : '?campaign=$campaign'}');
     return DataParser.asList(res.data, key: 'payload');
   }
 
-  Future<String> pujaPronamiTitle() async {
-    final res = await _api.get('/title/heading');
-    final list = DataParser.asList(res.data, key: 'payload');
-    if (list.isEmpty || list.first is! Map) return 'পূজার প্রণামী';
-    return '${(list.first as Map)['title'] ?? 'পূজার প্রণামী'}';
+  /// প্রতিটি পূজার প্রণামীর তালিকা: [{_id, title, current}]
+  Future<List<Map<String, dynamic>>> pronamiLists() async {
+    final res = await _api.get('/cada/campaigns');
+    return [for (final c in DataParser.asList(res.data, key: 'payload')) if (c is Map) DataParser.safeMap(c)];
   }
 
   Future<List<dynamic>> pujaParbon() async {

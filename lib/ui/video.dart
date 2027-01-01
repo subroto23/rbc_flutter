@@ -1,8 +1,8 @@
 import 'dart:async';
 
-import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:rbc_flutter_professional/core/config/media.dart';
 import 'package:rbc_flutter_professional/ui/colors.dart';
 import 'package:rbc_flutter_professional/ui/controls.dart';
 import 'package:rbc_flutter_professional/ui/export.dart';
@@ -24,28 +24,30 @@ class VideoCard extends StatefulWidget {
 
 class _VideoCardState extends State<VideoCard> {
   VideoPlayerController? _video;
-  bool _failed = false;
+  bool _failed = false, _opening = false;
 
   Future<void> _play(int at) async {
+    if (_opening) return;
     final old = _video;
-    if (old != null && !_failed) {
+    if (old != null) {
       await old.seekTo(Duration(seconds: at));
       await old.play();
       return;
     }
-    final v = VideoPlayerController.networkUrl(Uri.parse(widget.src));
     setState(() {
-      _video = v;
+      _opening = true;
       _failed = false;
     });
     try {
-      await v.initialize();
-      if (!mounted) return;
+      final v = await Media.video(widget.src);
+      if (!mounted) return v.dispose();
+      setState(() => _video = v);
       if (at > 0) await v.seekTo(Duration(seconds: at));
       await v.play();
-      if (mounted) setState(() {});
     } catch (_) {
-      if (mounted) setState(() => _failed = true);
+      if (mounted) setState(() => _failed = _video == null);
+    } finally {
+      if (mounted) setState(() => _opening = false);
     }
   }
 
@@ -66,7 +68,7 @@ class _VideoCardState extends State<VideoCard> {
         ),
         ColoredBox(
           color: Colors.black,
-          child: v != null && v.value.isInitialized && !_failed
+          child: v != null
               ? ConstrainedBox(
                   constraints: BoxConstraints(maxHeight: MediaQuery.sizeOf(context).height * .78),
                   child: Center(heightFactor: 1, child: VideoStage(v)),
@@ -79,11 +81,11 @@ class _VideoCardState extends State<VideoCard> {
                     child: Stack(
                       fit: StackFit.expand,
                       children: [
-                        CachedNetworkImage(imageUrl: widget.poster, fit: BoxFit.contain, errorWidget: (_, __, ___) => const SizedBox()),
+                        Media.poster(widget.poster, fit: BoxFit.contain),
                         Center(
                           child: _failed
                               ? const T('ভিডিও আনা যায়নি। আবার চাপ দিন।', s: 14, c: Colors.white)
-                              : v != null
+                              : _opening
                                   ? const Spin(size: 36, c: Colors.white)
                                   : box(const Center(child: Icon(Icons.play_arrow_rounded, color: Colors.white, size: 40)), w: 64, h: 64, r: 64, bg: Colors.black54),
                         ),

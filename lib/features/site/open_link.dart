@@ -7,6 +7,7 @@ import 'package:rbc_flutter_professional/features/fund/fund_page.dart';
 import 'package:rbc_flutter_professional/features/news/news_list.dart';
 import 'package:rbc_flutter_professional/features/news/news_page.dart';
 import 'package:rbc_flutter_professional/features/panjika/panjika_page.dart';
+import 'package:rbc_flutter_professional/features/site/more_screens.dart';
 import 'package:rbc_flutter_professional/features/site/site_page.dart';
 import 'package:rbc_flutter_professional/features/suchi/suchi_list.dart';
 import 'package:rbc_flutter_professional/features/suchi/suchi_page.dart';
@@ -33,7 +34,7 @@ Widget? nativeScreen(String pathOrUrl) {
     ['weather'] => const WeatherScreen(),
     ['cast'] => CastScreen(code: uri.queryParameters['code'] ?? '', from: uri.queryParameters['from'] ?? ''),
     ['dashboard', ...final rest] => dashScreen(rest, uri.queryParameters),
-    _ => null,
+    _ => moreScreen(parts, uri),
   };
 }
 

@@ -67,9 +67,53 @@ List<Color> skyColors(DayTheme t) {
       return const [Color(0xFF7B2D12), Color(0xFFC55A11), Color(0xFFF1A340)];
     case Scene.puja:
       return const [Color(0xFF5B0F1C), Color(0xFF96232C), Color(0xFFDB6B2F)];
+    case Scene.candles:
+      return const [Color(0xFF08090C), Color(0xFF17191F), Color(0xFF2E2A2A)];
+    case Scene.may:
+      return const [Color(0xFF6E0B14), Color(0xFFB3141F), Color(0xFFE2553B)];
+    case Scene.spring:
+      return const [Color(0xFFB4480F), Color(0xFFE58A1F), Color(0xFFF9CF5A)];
+    case Scene.harvest:
+      return const [Color(0xFF7F8FA6), Color(0xFFD9B88A), Color(0xFFF6DDA0)];
+    case Scene.kali:
+      return const [Color(0xFF0A0508), Color(0xFF2E0812), Color(0xFF6B1120)];
+    case Scene.shiva:
+      return const [Color(0xFF070C22), Color(0xFF152A57), Color(0xFF3F6C9C)];
+    case Scene.krishna:
+      return const [Color(0xFF071B3B), Color(0xFF0E3F6B), Color(0xFF1F7C86)];
+    case Scene.ganesh:
+      return const [Color(0xFF8E2A08), Color(0xFFD65A0C), Color(0xFFF7A93B)];
+    case Scene.kites:
+      return const [Color(0xFF2479C7), Color(0xFF63B2EA), Color(0xFFCFEAF7)];
+    case Scene.manasa:
+      return const [Color(0xFF22403D), Color(0xFF3B6B5E), Color(0xFF7FA588)];
+    case Scene.ganga:
+      return const [Color(0xFF3A3570), Color(0xFFC0606A), Color(0xFFFFB45E)];
+    case Scene.purnima:
+      return const [Color(0xFF0B1338), Color(0xFF22306B), Color(0xFF6C72A8)];
+    case Scene.vishnu:
+      return const [Color(0xFF0E2A66), Color(0xFF2456A6), Color(0xFFE0A94A)];
+    case Scene.ram:
+    case Scene.hanuman:
+      return const [Color(0xFF8A2A06), Color(0xFFD96A12), Color(0xFFFFC25C)];
+    case Scene.mangal:
+      return const [Color(0xFF7A1032), Color(0xFFB92E4A), Color(0xFFF0925A)];
     case Scene.sky:
-      return _timeColors(t.sunAt);
+      return _timeColors(skyAt(t.sun.alt, t.morning));
   }
+}
+
+/// সূর্যের উচ্চতা থেকে রঙের ঘর: সকাল ০ থেকে .৫, বিকাল .৫ থেকে ১, গোধূলি ও রাত ১ থেকে ২
+double skyAt(double alt, bool morning) {
+  const table = [(-14.0, -.14), (-6.0, -.05), (0.0, 0.0), (12.0, .12), (40.0, .5)];
+  var v = alt <= -14 ? -.14 : .5;
+  for (var i = 0; i < table.length - 1; i++) {
+    final (a, x) = table[i];
+    final (b, y) = table[i + 1];
+    if (alt > a && alt <= b) v = x + (y - x) * (alt - a) / (b - a);
+  }
+  if (morning) return v < 0 ? 2 + v : v;
+  return v < 0 ? 1 - v * 1.16 : 1 - v;
 }
 
 const _stops = <(double, List<Color>)>[
@@ -171,6 +215,77 @@ class ScenePainter extends CustomPainter {
         _alpona(Offset(w * .8, h * .44), h * .28, const Color(0x55FFE2A8));
         _temple();
         _diyas(5);
+      case Scene.candles:
+        _stars(14);
+        _candles();
+      case Scene.may:
+        _gears();
+        _redFlags();
+      case Scene.spring:
+        _disc(Offset(w * .84, h * .24), h * .09, const Color(0xFFFFF0A8));
+        _blossoms();
+        _petals(const [Color(0xFFD7263D), Color(0xFFFF7A1A), Color(0xFFFFC928)]);
+      case Scene.harvest:
+        _disc(Offset(w * .74, h * .44), h * .1, const Color(0xFFFFE9A8));
+        _kites(2);
+        _paddy();
+      case Scene.kali:
+        _stars(18);
+        _khorgo();
+        _hibiscus();
+        _diyas(6);
+      case Scene.shiva:
+        _stars(44);
+        _crescent(Offset(w * .6, h * .2), h * .075, star: false);
+        _peaks();
+        _lingam();
+      case Scene.krishna:
+        _stars(26);
+        _moon(Offset(w * .9, h * .2), h * .07, 15);
+        _feather(Offset(w * .78, h * .42), h * .34);
+        _flute();
+        _water(const Color(0xFF0A2B45));
+      case Scene.ganesh:
+        _garland();
+        _alpona(Offset(w * .79, h * .48), h * .3, const Color(0x44FFF0C2));
+        _ganesh();
+      case Scene.kites:
+        _clouds(.85);
+        _kites(6);
+        _village(const Color(0xFF1F5A3A));
+      case Scene.manasa:
+        _rain();
+        _water(const Color(0xFF1B3B36));
+        _snake();
+      case Scene.ganga:
+        _disc(Offset(w * .76, ground - h * .1), h * .12, const Color(0xFFFFD27A));
+        _hills(const Color(0xFF6A3B57));
+        _water(const Color(0xFF4A2F5E));
+        _floats(7);
+      case Scene.purnima:
+        _stars(28);
+        _moon(Offset(w * .78, h * .36), h * .18, 15);
+        _hills(const Color(0xFF1B2450));
+        _water(const Color(0xFF1A2350));
+        _floats(5);
+      case Scene.vishnu:
+        _garland();
+        _chakra(Offset(w * .67, h * .42), h * .13);
+        _conch(Offset(w * .87, h * .52), h * .16);
+        _diyas(5);
+      case Scene.ram:
+        _garland();
+        _bow();
+        _diyas(5);
+      case Scene.hanuman:
+        _garland();
+        _gada();
+        _diyas(5);
+      case Scene.mangal:
+        _garland();
+        _alpona(Offset(w * .79, h * .47), h * .28, const Color(0x55FFE2A8));
+        _ghot(Offset(w * .79, h * .6), h * .15);
+        _diyas(6);
     }
     // উপরের লেখা পড়ার সুবিধায় বাঁ দিকে ছায়া
     c.drawRect(Offset.zero & size, Paint()..shader = const LinearGradient(begin: Alignment.centerLeft, end: Alignment.centerRight, colors: [Color(0x80000000), Color(0x40000000), Color(0x00000000)]).createShader(Offset.zero & size));
@@ -192,23 +307,24 @@ class ScenePainter extends CustomPainter {
 
   // ---------- আকাশ ----------
   void _sky() {
-    final at = theme.sunAt, dark = at > 1.1 && at < 1.93;
-    Offset arc(double k) => Offset(w * (.1 + .8 * k), ground - math.sin(k * math.pi) * h * .64 + h * .02);
-    if (at > 1.04 && at < 1.97) _stars(dark ? 46 : 16);
-    if (at <= 1.04 || at > 1.97) {
-      final k = at > 1.5 ? at - 2 : at, low = math.sin(k.clamp(0, 1) * math.pi);
-      _disc(arc(k), h * .1, Color.lerp(const Color(0xFFFF7A3D), const Color(0xFFFFE27A), (low * 1.6).clamp(0, 1))!);
-    } else {
-      _moon(Offset(w * (.28 + .6 * (at - 1)), h * .27), h * .1, theme.moonAge);
+    final alt = theme.sun.alt, dark = alt < -7;
+    if (alt < -3) _stars(dark ? 46 : 16);
+    final moon = theme.moonUp;
+    // দিনের আকাশে চাঁদ ফ্যাকাশে, তাই শুধু সন্ধ্যা থেকে ভোর পর্যন্ত আঁকা হয়
+    if (moon != null && alt < 0) _moon(Offset(w * (.1 + .8 * moon), ground - math.sin(moon * math.pi) * h * .62), h * .09, theme.moonAge);
+    if (alt > -3) {
+      // দক্ষিণমুখী দাঁড়ালে সূর্য যেখানে: পূর্ব বাঁয়ে, পশ্চিম ডানে, উচ্চতা সত্যি কোণ অনুযায়ী
+      final up = math.sin(alt * math.pi / 180);
+      _disc(Offset(w * (.5 + .4 * theme.sun.side), ground - up * h * .68 + h * .02), h * .1, Color.lerp(const Color(0xFFFF7A3D), const Color(0xFFFFE27A), (up * 2.4).clamp(0, 1))!);
     }
     if (!dark) {
-      _clouds(at > 1 ? .25 : .8);
+      _clouds(alt < 0 ? .25 : .8);
       _birds();
     }
-    final green = Color.lerp(const Color(0xFF1F5A3A), const Color(0xFF071A1C), at <= 1 ? (at < .08 || at > .92 ? .5 : 0) : 1)!;
+    final green = Color.lerp(const Color(0xFF1F5A3A), const Color(0xFF071A1C), alt < -3 ? 1 : ((14 - alt) / 28).clamp(0.0, 1.0))!;
     _hills(Color.lerp(green, skyColors(theme)[2], .35)!);
     _river();
-    _village(green, lights: dark || at > 1);
+    _village(green, lights: alt < 0);
   }
 
   void _stars(int n) {
@@ -227,13 +343,13 @@ class ScenePainter extends CustomPainter {
     c.drawPath(p, _fill(const Color(0xFFFFF6D6)));
   }
 
-  void _crescent(Offset o, double r) {
+  void _crescent(Offset o, double r, {bool star = true}) {
     _disc(o, r * .9, const Color(0x33FFE9A8));
     c.drawPath(
       Path.combine(PathOperation.difference, Path()..addOval(Rect.fromCircle(center: o, radius: r)), Path()..addOval(Rect.fromCircle(center: o + Offset(r * .42, -r * .18), radius: r * .84))),
       _fill(const Color(0xFFFFE08A)),
     );
-    _star(o + Offset(r * .55, -r * .1), r * .24, const Color(0xFFFFF3C4));
+    if (star) _star(o + Offset(r * .55, -r * .1), r * .24, const Color(0xFFFFF3C4));
   }
 
   void _star(Offset o, double r, Color x) {
@@ -568,6 +684,376 @@ class ScenePainter extends CustomPainter {
         final a = k * .52 + i;
         c.drawCircle(o + Offset(math.cos(a), math.sin(a)) * r * (.5 + .6 * _rnd(i * 13 + k)), 1 + 2 * _rnd(k + i), _fill(cols[(i + k) % 6].withValues(alpha: .85)));
       }
+    }
+  }
+
+  // ---------- দিবস ----------
+  void _flame(double x, double y, double s, int i) {
+    final f = 1 + .12 * math.sin(t * math.pi * 3 + i * 1.7), lean = math.sin(t * math.pi * 1.5 + i) * s * .12;
+    _disc(Offset(x, y - s * .9), s * .5, const Color(0x55FFB74D));
+    c.drawPath(Path()..moveTo(x, y)..quadraticBezierTo(x - s * .5, y - s * .7, x + lean, y - s * 1.8 * f)..quadraticBezierTo(x + s * .5, y - s * .7, x, y), _fill(const Color(0xFFFFC23D)));
+    c.drawPath(Path()..moveTo(x, y)..quadraticBezierTo(x - s * .22, y - s * .5, x + lean * .6, y - s * f)..quadraticBezierTo(x + s * .22, y - s * .5, x, y), _fill(const Color(0xFFFFF4C2)));
+  }
+
+  void _candles() {
+    c.drawRect(Rect.fromLTRB(0, ground, w, h), _fill(const Color(0xFF0C0D10)));
+    for (var i = 0; i < 11; i++) {
+      final back = i.isOdd, x = w * (.5 + .048 * i), tall = h * (.16 + .2 * _rnd(i + 4)) * (back ? 1.15 : 1), y = ground + h * (back ? .0 : .06), k = h * .022;
+      c.drawRRect(RRect.fromLTRBR(x - k, y - tall, x + k, y, Radius.circular(k * .5)), _fill(back ? const Color(0xFFB9AE9A) : const Color(0xFFF1E9D8)));
+      _flame(x, y - tall, h * .04, i);
+    }
+    for (var i = 0; i < 7; i++) {
+      c.drawCircle(Offset(w * (.53 + .07 * i), h * .965), h * .022, _fill(i.isEven ? const Color(0xFFC62828) : const Color(0xFFF2F2F2)));
+    }
+  }
+
+  void _gears() {
+    void gear(Offset o, double r, int n, double turn, Color x) {
+      c.save();
+      c.translate(o.dx, o.dy);
+      c.rotate(turn);
+      for (var i = 0; i < n; i++) {
+        c.rotate(2 * math.pi / n);
+        c.drawRRect(RRect.fromLTRBR(-r * .13, -r * 1.22, r * .13, -r * .8, Radius.circular(r * .04)), _fill(x));
+      }
+      c.drawCircle(Offset.zero, r * .8, _line(x, r * .36));
+      for (var i = 0; i < 3; i++) {
+        c.rotate(math.pi / 3);
+        c.drawLine(Offset(-r * .7, 0), Offset(r * .7, 0), _line(x, r * .14));
+      }
+      c.restore();
+    }
+
+    final a = t * math.pi / 15;
+    gear(Offset(w * .74, h * .5), h * .2, 12, a, const Color(0xFFFFD27A));
+    gear(Offset(w * .74 + h * .37, h * .3), h * .115, 8, -a * 1.5 + .2, const Color(0xFFFFF0CF));
+  }
+
+  void _redFlags() {
+    c.drawRect(Rect.fromLTRB(0, ground + 2, w, h), _fill(const Color(0xFF3B060B)));
+    for (var i = 0; i < 9; i++) {
+      final x = w * (.42 + .068 * i), y = ground + h * .06, s = h * (.19 + .05 * (i % 3)), v = math.sin(t * math.pi / 2 + i);
+      c.drawCircle(Offset(x, y - h * .02), h * .034, _fill(const Color(0xFF3B060B)));
+      c.drawLine(Offset(x, y), Offset(x, y - s), _line(const Color(0xFF3B060B), 2.4));
+      if (i.isEven) c.drawPath(Path()..moveTo(x, y - s)..quadraticBezierTo(x + s * .3, y - s * 1.12 + v * 2, x + s * .55, y - s * .95 + v * 2)..lineTo(x + s * .55, y - s * .62 + v * 2)..quadraticBezierTo(x + s * .3, y - s * .78 + v * 2, x, y - s * .64)..close(), _fill(const Color(0xFFFF5A4A)));
+    }
+  }
+
+  void _blossoms() {
+    final p = _line(const Color(0xFF4A2410), h * .035);
+    c.drawPath(Path()..moveTo(w * 1.02, h * .72)..quadraticBezierTo(w * .86, h * .5, w * .6, h * .52), p);
+    c.drawPath(Path()..moveTo(w * .86, h * .55)..quadraticBezierTo(w * .8, h * .36, w * .67, h * .3), p..strokeWidth = h * .02);
+    c.drawPath(Path()..moveTo(w * .95, h * .63)..quadraticBezierTo(w * .95, h * .44, w * .9, h * .36), p);
+    for (final (i, (x, y, k)) in const [(.6, .52, 1.0), (.69, .5, .8), (.67, .3, 1.0), (.75, .36, .75), (.9, .36, .95), (.8, .52, .95), (.94, .5, .7)].indexed) {
+      _flower(Offset(w * x, h * y + math.sin(t * math.pi / 5 + i) * 1.4), h * .075 * k, i.isEven ? const Color(0xFFD7263D) : const Color(0xFFFF6A1A));
+    }
+  }
+
+  void _flower(Offset o, double r, Color x) {
+    for (var i = 0; i < 5; i++) {
+      c.save();
+      c.translate(o.dx, o.dy);
+      c.rotate(i * 2 * math.pi / 5);
+      c.drawPath(Path()..moveTo(0, 0)..cubicTo(-r * .75, -r * .5, -r * .45, -r * 1.25, 0, -r * 1.15)..cubicTo(r * .45, -r * 1.25, r * .75, -r * .5, 0, 0), _fill(Color.lerp(x, Colors.white, i.isEven ? .1 : 0)!));
+      c.restore();
+    }
+    c.drawCircle(o, r * .24, _fill(const Color(0xFFFFE082)));
+  }
+
+  void _petals(List<Color> cols) {
+    for (var i = 0; i < 16; i++) {
+      final y = ((_rnd(i) + t / 60 * (3 + (i % 3))) % 1) * h * 1.1 - h * .05, x = _rnd(i + 50) * w + math.sin(t * math.pi / 6 + i) * 12;
+      c.save();
+      c.translate(x, y);
+      c.rotate(t * math.pi / 6 + i);
+      c.drawOval(Rect.fromCenter(center: Offset.zero, width: h * .035, height: h * .02), _fill(cols[i % cols.length].withValues(alpha: .9)));
+      c.restore();
+    }
+  }
+
+  void _paddy() {
+    final y = ground - h * .1;
+    _hills(const Color(0xFFB49A6A));
+    c.drawRect(Rect.fromLTRB(0, y, w, h), Paint()..shader = const LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Color(0xFFD9A93A), Color(0xFF8A5E14)]).createShader(Rect.fromLTRB(0, y, w, h)));
+    for (var i = 0; i < 46; i++) {
+      final x = w * (i + _rnd(i)) / 46, s = h * (.1 + .09 * _rnd(i + 12)), e = Offset(x + s * .35 + math.sin(t * math.pi / 3 + i * .4) * 2.5, h - h * .03 - s);
+      c.drawPath(Path()..moveTo(x, h)..quadraticBezierTo(x, h - s, e.dx, e.dy), _line(const Color(0xFF9C6F18), 1.3));
+      for (var k = 0; k < 4; k++) {
+        c.drawCircle(e + Offset(k * 1.7, k * 2.3), 1.5, _fill(const Color(0xFFFFD45E)));
+      }
+    }
+    // খেজুর গাছে রসের হাঁড়ি
+    final x = w * .9;
+    _palm(x, y + 4, h * .5, const Color(0xFF4B3311));
+    c.drawOval(Rect.fromCenter(center: Offset(x + h * .075, y - h * .36), width: h * .085, height: h * .1), _fill(const Color(0xFFA5502A)));
+    c.drawRect(Rect.fromCenter(center: Offset(x + h * .075, y - h * .41), width: h * .05, height: h * .02), _fill(const Color(0xFF7D3A1C)));
+  }
+
+  void _kites(int n) {
+    const cols = [(Color(0xFFE53935), Color(0xFFFFEB3B)), (Color(0xFF7E57C2), Color(0xFFFFB74D)), (Color(0xFFFFB300), Color(0xFFD81B60)), (Color(0xFF00897B), Colors.white), (Color(0xFFD81B60), Color(0xFF80DEEA)), (Color(0xFF3949AB), Color(0xFFFFEE58))];
+    for (var i = 0; i < n; i++) {
+      final o = Offset(w * (.46 + .46 * ((i * .37) % 1)) + math.sin(t * math.pi / 10 + i * 2) * w * .03, h * (.14 + .5 * ((i * .29 + .1) % 1)) + math.cos(t * math.pi / 6 + i) * h * .03), s = h * (.085 + .03 * (i % 3));
+      final (a, b) = cols[i % 6];
+      c.drawPath(Path()..moveTo(o.dx, o.dy)..quadraticBezierTo(o.dx - w * .08, o.dy + h * .35, w * (.5 + .06 * i), ground), _line(Colors.white54, .8));
+      c.save();
+      c.translate(o.dx, o.dy);
+      c.rotate(.3 + math.sin(t * math.pi / 3 + i) * .18);
+      c.drawPath(Path()..moveTo(0, -s)..lineTo(s * .85, 0)..lineTo(0, s)..lineTo(-s * .85, 0)..close(), _fill(a));
+      c.drawPath(Path()..moveTo(0, -s)..lineTo(s * .85, 0)..lineTo(0, 0)..close(), _fill(b));
+      c.drawPath(Path()..moveTo(0, s)..lineTo(-s * .85, 0)..lineTo(0, 0)..close(), _fill(b));
+      c.drawPath(Path()..moveTo(-s * .2, s * 1.3)..lineTo(0, s)..lineTo(s * .2, s * 1.3)..close(), _fill(a));
+      c.restore();
+    }
+  }
+
+  // ---------- পূজা ----------
+  void _khorgo() {
+    final o = Offset(w * .8, h * .44), s = h * .3;
+    _disc(o, h * .13, const Color(0x66E53935));
+    c.save();
+    c.translate(o.dx, o.dy);
+    c.rotate(.5);
+    c.drawPath(
+      Path()..moveTo(-s * .08, s * .55)..lineTo(-s * .1, -s * .2)..quadraticBezierTo(-s * .2, -s * .75, s * .3, -s * .95)..quadraticBezierTo(s * .52, -s * .6, s * .28, -s * .32)..quadraticBezierTo(s * .1, -s * .1, s * .1, s * .55)..close(),
+      Paint()..shader = const LinearGradient(colors: [Color(0xFF9DA8B5), Color(0xFFF7FAFF), Color(0xFF8894A2)]).createShader(Rect.fromLTRB(-s * .2, -s, s * .5, s * .6)),
+    );
+    c.drawOval(Rect.fromCenter(center: Offset(s * .17, -s * .6), width: s * .2, height: s * .1), _fill(Colors.white));
+    c.drawCircle(Offset(s * .17, -s * .6), s * .045, _fill(const Color(0xFFB71C1C)));
+    c.drawRRect(RRect.fromLTRBR(-s * .2, s * .53, s * .22, s * .62, Radius.circular(s * .04)), _fill(const Color(0xFFFFC857)));
+    c.drawRRect(RRect.fromLTRBR(-s * .07, s * .6, s * .09, s * .95, Radius.circular(s * .06)), _fill(const Color(0xFF7A1420)));
+    c.restore();
+  }
+
+  void _hibiscus() {
+    for (var i = 0; i <= 18; i++) {
+      final u = i / 18, sway = math.sin(t * math.pi / 3 + u * 3) * 1.2;
+      _flower(Offset(w * u, 4 + math.sin(u * math.pi * 3).abs() * h * .1 + sway), h * .032, const Color(0xFFD3121F));
+    }
+  }
+
+  void _peaks() {
+    void peak(double x, double top, double half, Color x1) {
+      c.drawPath(Path()..moveTo(w * x - h * half, ground + 4)..lineTo(w * x, top)..lineTo(w * x + h * half, ground + 4)..close(), _fill(x1));
+      final k = (ground - top) * .3, q = half * h * .3;
+      c.drawPath(Path()..moveTo(w * x, top)..lineTo(w * x - q, top + k)..lineTo(w * x - q * .4, top + k * .78)..lineTo(w * x, top + k * 1.15)..lineTo(w * x + q * .45, top + k * .75)..lineTo(w * x + q, top + k)..close(), _fill(const Color(0xFFEAF4FF)));
+    }
+
+    peak(.95, h * .34, .62, const Color(0xFF274A78));
+    peak(.5, h * .48, .5, const Color(0xFF203E68));
+    peak(.76, h * .26, .72, const Color(0xFF315A8C));
+    c.drawRect(Rect.fromLTRB(0, ground, w, h), _fill(const Color(0xFF0D1B38)));
+  }
+
+  void _lingam() {
+    final x = w * .76, y = ground + h * .06, s = h * .15;
+    _disc(Offset(x, y - s * 1.2), s * .8, const Color(0x6680D8FF));
+    c.drawOval(Rect.fromCenter(center: Offset(x, y), width: s * 2.7, height: s * .6), _fill(const Color(0xFF11161F)));
+    c.drawRRect(RRect.fromLTRBAndCorners(x - s * .5, y - s * 1.9, x + s * .5, y, topLeft: Radius.circular(s * .5), topRight: Radius.circular(s * .5)), _fill(const Color(0xFF1C2430)));
+    for (final k in [1.45, 1.3, 1.15]) {
+      c.drawLine(Offset(x - s * .32, y - s * k), Offset(x + s * .32, y - s * k), _line(const Color(0xFFF2F2F2), s * .06));
+    }
+    c.drawCircle(Offset(x, y - s * 1.3), s * .09, _fill(const Color(0xFFE53935)));
+    for (final k in [-1.0, 0.0, 1.0]) {
+      c.save();
+      c.translate(x, y - s * 1.85);
+      c.rotate(k * .9);
+      c.drawPath(Path()..moveTo(0, 0)..quadraticBezierTo(-s * .2, -s * .3, 0, -s * .6)..quadraticBezierTo(s * .2, -s * .3, 0, 0), _fill(const Color(0xFF4CAF50)));
+      c.restore();
+    }
+    for (final k in [-1.9, 1.9]) {
+      _flame(x + s * k, y - s * .1, s * .28, k.toInt());
+    }
+  }
+
+  void _feather(Offset o, double s) {
+    c.save();
+    c.translate(o.dx, o.dy);
+    c.rotate(.35 + math.sin(t * math.pi / 5) * .04);
+    c.drawPath(Path()..moveTo(0, s * 1.15)..quadraticBezierTo(s * .08, s * .5, 0, -s * .2), _line(const Color(0xFFBFE6A0), 2.2));
+    for (var i = 0; i < 26; i++) {
+      for (final k in [-1.0, 1.0]) {
+        final u = i / 26, y = s * (.95 - 1.1 * u), len = s * (.1 + .42 * math.sin(u * math.pi * .62));
+        c.drawPath(Path()..moveTo(0, y)..quadraticBezierTo(k * len * .5, y - len * .25, k * len, y - len * .75), _line(Color.lerp(const Color(0xFF1B8A5A), const Color(0xFF7FD36B), u)!.withValues(alpha: .9), 1.5));
+      }
+    }
+    for (final (r, x) in const [(.36, Color(0xFF2E9E63)), (.28, Color(0xFFD7A93B)), (.2, Color(0xFF19B5C9)), (.125, Color(0xFF15257A))]) {
+      c.drawOval(Rect.fromCenter(center: Offset(0, -s * .22 + s * r * .2), width: s * r * 1.7, height: s * r * 2.1), _fill(x));
+    }
+    c.restore();
+  }
+
+  void _flute() {
+    c.save();
+    c.translate(w * .74, h * .72);
+    c.rotate(-.28);
+    final s = h * .44;
+    c.drawRRect(RRect.fromLTRBR(-s, -s * .05, s, s * .05, Radius.circular(s * .05)), _fill(const Color(0xFFE5B04B)));
+    for (final k in [-.97, -.72, .93]) {
+      c.drawRect(Rect.fromLTWH(s * k, -s * .05, s * .05, s * .1), _fill(const Color(0xFF9A3B1B)));
+    }
+    for (var i = 0; i < 6; i++) {
+      c.drawCircle(Offset(-s * .1 + i * s * .15, 0), s * .022, _fill(const Color(0xFF4A2410)));
+    }
+    for (final k in [.0, .5]) {
+      c.drawPath(Path()..moveTo(s * .9, s * .05)..quadraticBezierTo(s * (.8 + k * .3), s * .25, s * (.92 + k * .2), s * .42 + math.sin(t * math.pi / 2) * 2), _line(const Color(0xFFFF6E6E), 2));
+    }
+    c.restore();
+  }
+
+  /// শান্ত জল, চাঁদ বা প্রদীপের আলো ঝিকমিক করে
+  void _water(Color x) {
+    c.drawRect(Rect.fromLTRB(0, ground, w, h), _fill(x));
+    for (var i = 0; i < 16; i++) {
+      final dx = _rnd(i + 200) * w + math.sin(t * math.pi / 5 + i) * 6, y = ground + 3 + _rnd(i + 230) * (h - ground - 5);
+      c.drawLine(Offset(dx, y), Offset(dx + 14, y), _line(Colors.white.withValues(alpha: .18 + .12 * math.sin(t * math.pi / 2 + i)), 1));
+    }
+  }
+
+  void _floats(int n) {
+    for (var i = 0; i < n; i++) {
+      final x = ((.08 + i / n + t / 60 * .4) % 1) * w, y = ground + h * (.05 + .055 * (i % 2)) + math.sin(t * math.pi / 2 + i) * 1, s = h * .038;
+      for (final k in [-1.0, -.45, .45, 1.0]) {
+        c.drawPath(Path()..moveTo(x, y)..quadraticBezierTo(x + k * s * 1.2, y - s * .1, x + k * s * 1.3, y - s * .75)..quadraticBezierTo(x + k * s * .5, y - s * .6, x, y), _fill(const Color(0xFFF59AB8)));
+      }
+      _flame(x, y - s * .25, s * .6, i);
+    }
+  }
+
+  void _ganesh() {
+    c.drawRect(Rect.fromLTRB(0, ground + 2, w, h), _fill(const Color(0xFF5A1805)));
+    final o = Offset(w * .79, h * .47), s = h * .2;
+    const skin = Color(0xFFFFE3B8), line = Color(0xFF8E2A08);
+    _disc(o, s * 1.1, const Color(0x55FFE9A8));
+    for (final k in [-1.0, 1.0]) {
+      final ear = Path()..moveTo(o.dx + k * s * .5, o.dy - s * .55)..cubicTo(o.dx + k * s * 1.6, o.dy - s * .95, o.dx + k * s * 1.75, o.dy + s * .35, o.dx + k * s * .55, o.dy + s * .4)..close();
+      c.drawPath(ear, _fill(skin));
+      c.drawPath(ear, _line(line, 1.6));
+    }
+    c.drawPath(Path()..moveTo(o.dx - s * .62, o.dy - s * .7)..lineTo(o.dx - s * .42, o.dy - s * 1.15)..lineTo(o.dx, o.dy - s * 1.75)..lineTo(o.dx + s * .42, o.dy - s * 1.15)..lineTo(o.dx + s * .62, o.dy - s * .7)..close(), _fill(const Color(0xFFFFC107)));
+    c.drawCircle(Offset(o.dx, o.dy - s * 1.1), s * .13, _fill(const Color(0xFFD81B60)));
+    final face = Path()..addOval(Rect.fromCenter(center: o - Offset(0, s * .2), width: s * 1.5, height: s * 1.4));
+    final trunk = Path()..moveTo(o.dx - s * .32, o.dy)..cubicTo(o.dx - s * .3, o.dy + s * .9, o.dx - s * .1, o.dy + s * 1.5, o.dx + s * .5, o.dy + s * 1.35)..cubicTo(o.dx + s * .8, o.dy + s * 1.2, o.dx + s * .55, o.dy + s * .85, o.dx + s * .38, o.dy + s * 1.02)..cubicTo(o.dx + s * .1, o.dy + s * 1.05, o.dx + s * .25, o.dy + s * .6, o.dx + s * .32, o.dy)..close();
+    final head = Path.combine(PathOperation.union, face, trunk);
+    c.drawPath(head, _fill(skin));
+    c.drawPath(head, _line(line, 1.8));
+    for (final k in [-1.0, 1.0]) {
+      c.drawOval(Rect.fromCenter(center: o + Offset(k * s * .36, -s * .2), width: s * .24, height: s * .15), _fill(const Color(0xFF3B1205)));
+      c.drawPath(Path()..moveTo(o.dx + k * s * .4, o.dy + s * .36)..quadraticBezierTo(o.dx + k * s * .62, o.dy + s * .62, o.dx + k * s * .8, o.dy + s * .52), _line(Colors.white, s * .11));
+    }
+    for (final k in [.52, .62, .72]) {
+      c.drawLine(o - Offset(s * .24, s * k), o + Offset(s * .24, -s * k), _line(const Color(0xFFD84315), 2));
+    }
+    // লাড্ডুর থালা
+    for (var i = 0; i < 5; i++) {
+      c.drawCircle(Offset(o.dx - s * 2.3 + i * s * .34, ground + h * .035), s * .2, _fill(const Color(0xFFFFB300)));
+    }
+  }
+
+  void _rain() {
+    for (var i = 0; i < 44; i++) {
+      final y = ((_rnd(i) + t * (.5 + .1 * (i % 3))) % 1) * ground, x = _rnd(i + 70) * w * 1.05;
+      c.drawLine(Offset(x, y), Offset(x - 3, y + h * .05), _line(Colors.white.withValues(alpha: .32), 1.1));
+    }
+  }
+
+  void _snake() {
+    final x = w * .8, y = ground + h * .03, s = h * .3, sway = math.sin(t * math.pi / 4) * s * .05;
+    final p = _line(const Color(0xFF12241D), s * .16);
+    c.drawPath(Path()..moveTo(x - s * .7, y)..quadraticBezierTo(x - s * .2, y - s * .25, x + s * .4, y - s * .02)..quadraticBezierTo(x + s * .65, y - s * .3, x + s * .1, y - s * .42)..quadraticBezierTo(x - s * .1, y - s * .6, x + sway, y - s * 1.0), p);
+    final o = Offset(x + sway, y - s * 1.12);
+    c.drawPath(Path()..moveTo(o.dx, o.dy + s * .38)..cubicTo(o.dx - s * .5, o.dy + s * .1, o.dx - s * .36, o.dy - s * .36, o.dx, o.dy - s * .36)..cubicTo(o.dx + s * .36, o.dy - s * .36, o.dx + s * .5, o.dy + s * .1, o.dx, o.dy + s * .38), _fill(const Color(0xFF1E3A2F)));
+    for (final k in [.02, .1, .18, .26]) {
+      c.drawLine(o + Offset(-s * (.15 - k * .35), s * k), o + Offset(s * (.15 - k * .35), s * k), _line(const Color(0xFFB9C98A), 1.6));
+    }
+    c.drawPath(Path()..moveTo(o.dx, o.dy - s * .34)..lineTo(o.dx, o.dy - s * .46)..lineTo(o.dx - s * .05, o.dy - s * .53)..moveTo(o.dx, o.dy - s * .46)..lineTo(o.dx + s * .05, o.dy - s * .53), _line(const Color(0xFFE53935), 1.6));
+    for (final k in [-1.0, 1.0]) {
+      c.drawCircle(o + Offset(k * s * .11, -s * .16), s * .035, _fill(const Color(0xFFFFEB3B)));
+    }
+    _lotus(Offset(w * .6, ground + h * .02), h * .075, const Color(0xFFF8BBD0));
+    _lotus(Offset(w * .95, ground + h * .05), h * .06, const Color(0xFFF8BBD0));
+  }
+
+  void _chakra(Offset o, double r) {
+    _disc(o, r * .9, const Color(0x55FFE08A));
+    c.save();
+    c.translate(o.dx, o.dy);
+    c.rotate(t * math.pi / 10);
+    final p = _line(const Color(0xFFFFD45E), r * .16);
+    c.drawCircle(Offset.zero, r * .78, p);
+    for (var i = 0; i < 16; i++) {
+      c.rotate(math.pi / 8);
+      if (i.isEven) c.drawLine(Offset.zero, Offset(0, -r * .74), _line(const Color(0xFFFFE9A8), r * .07));
+      c.drawPath(Path()..moveTo(-r * .12, -r * .84)..lineTo(r * .06, -r * 1.12)..lineTo(r * .12, -r * .84)..close(), _fill(const Color(0xFFFFD45E)));
+    }
+    c.drawCircle(Offset.zero, r * .18, _fill(const Color(0xFFB5651D)));
+    c.restore();
+  }
+
+  void _conch(Offset o, double s) {
+    c.save();
+    c.translate(o.dx, o.dy);
+    c.rotate(.5 + math.sin(t * math.pi / 5) * .04);
+    final p = Path()..moveTo(0, -s * 1.05)..cubicTo(s * .9, -s * .75, s * .75, s * .35, s * .1, s * 1.1)..cubicTo(-s * .2, s * .6, -s * .85, s * .2, -s * .62, -s * .35)..cubicTo(-s * .5, -s * .75, -s * .25, -s * .85, 0, -s * 1.05);
+    c.drawPath(p, Paint()..shader = const LinearGradient(colors: [Color(0xFFE9D9C3), Colors.white, Color(0xFFF3C9B8)]).createShader(Rect.fromCircle(center: Offset.zero, radius: s)));
+    c.drawPath(Path()..moveTo(-s * .05, -s * .4)..cubicTo(s * .5, -s * .1, s * .35, s * .5, s * .1, s * .95)..cubicTo(s * .05, s * .4, -s * .2, 0, -s * .05, -s * .4), _fill(const Color(0xFFE79A8A)));
+    for (final k in [.95, .78, .62]) {
+      c.drawArc(Rect.fromCenter(center: Offset(-s * .02, -s * k), width: s * (1.55 - k), height: s * .22), 0, math.pi, false, _line(const Color(0xFFC79F7A), 1.3));
+    }
+    c.restore();
+  }
+
+  void _bow() {
+    final o = Offset(w * .76, h * .47), s = h * .33;
+    _disc(o, h * .12, const Color(0x55FFF0B8));
+    c.save();
+    c.translate(o.dx, o.dy);
+    c.rotate(-.35);
+    c.drawPath(Path()..moveTo(-s * .1, -s)..cubicTo(s * .15, -s * .85, s * .2, -s * .55, s * .42, -s * .18)..quadraticBezierTo(s * .5, 0, s * .42, s * .18)..cubicTo(s * .2, s * .55, s * .15, s * .85, -s * .1, s), _line(const Color(0xFFFFE08A), s * .09));
+    c.drawPath(Path()..moveTo(-s * .1, -s)..lineTo(-s * .32, 0)..lineTo(-s * .1, s), _line(Colors.white, 1.4));
+    c.drawLine(Offset(-s * .32, 0), Offset(s * .95, 0), _line(const Color(0xFF6B2408), s * .045));
+    c.drawPath(Path()..moveTo(s * .9, -s * .1)..lineTo(s * 1.18, 0)..lineTo(s * .9, s * .1)..close(), _fill(const Color(0xFFFFE08A)));
+    for (final k in [0.0, .09, .18]) {
+      c.drawLine(Offset(-s * .3 + s * k, 0), Offset(-s * .42 + s * k, -s * .11), _line(const Color(0xFFD32F2F), 2));
+      c.drawLine(Offset(-s * .3 + s * k, 0), Offset(-s * .42 + s * k, s * .11), _line(const Color(0xFFD32F2F), 2));
+    }
+    c.restore();
+  }
+
+  void _gada() {
+    final o = Offset(w * .78, h * .46), s = h * .3;
+    _disc(o, h * .13, const Color(0x55FFF0B8));
+    c.save();
+    c.translate(o.dx, o.dy);
+    c.rotate(.6);
+    final gold = Paint()..shader = const LinearGradient(colors: [Color(0xFFB97A1E), Color(0xFFFFE28A), Color(0xFFC98A22)]).createShader(Rect.fromCircle(center: Offset(0, -s * .55), radius: s * .45));
+    c.drawRRect(RRect.fromLTRBR(-s * .06, -s * .2, s * .06, s * 1.05, Radius.circular(s * .05)), gold);
+    c.drawCircle(Offset(0, -s * .55), s * .42, gold);
+    for (final k in [-.24, 0.0, .24]) {
+      c.drawOval(Rect.fromCenter(center: Offset(0, -s * .55), width: s * k.abs() * 2.2 + 1, height: s * .84), _line(const Color(0xFF8A5212), 1.4));
+    }
+    c.drawCircle(Offset(0, -s * 1.02), s * .09, gold);
+    for (final y in [-.13, .0, .92]) {
+      c.drawRRect(RRect.fromLTRBR(-s * .13, s * y, s * .13, s * (y + .07), Radius.circular(s * .03)), _fill(const Color(0xFFD32F2F)));
+    }
+    c.restore();
+  }
+
+  /// মঙ্গলঘট: আমপাতা ও ডাব
+  void _ghot(Offset o, double s) {
+    final pot = Path()..moveTo(o.dx - s * .42, o.dy - s * .55)..cubicTo(o.dx - s * 1.15, o.dy - s * .2, o.dx - s * .95, o.dy + s * .9, o.dx, o.dy + s * .95)..cubicTo(o.dx + s * .95, o.dy + s * .9, o.dx + s * 1.15, o.dy - s * .2, o.dx + s * .42, o.dy - s * .55)..close();
+    for (final k in [-1.0, -.5, 0.0, .5, 1.0]) {
+      c.save();
+      c.translate(o.dx, o.dy - s * .6);
+      c.rotate(k * 1.15);
+      c.drawPath(Path()..moveTo(0, 0)..quadraticBezierTo(-s * .24, -s * .55, 0, -s * 1.05)..quadraticBezierTo(s * .24, -s * .55, 0, 0), _fill(const Color(0xFF2E7D32)));
+      c.restore();
+    }
+    c.drawOval(Rect.fromCenter(center: Offset(o.dx, o.dy - s * .95), width: s * .85, height: s * .8), _fill(const Color(0xFF8BC34A)));
+    c.drawPath(pot, _fill(const Color(0xFFD0742C)));
+    c.drawRRect(RRect.fromLTRBR(o.dx - s * .55, o.dy - s * .68, o.dx + s * .55, o.dy - s * .5, Radius.circular(s * .08)), _fill(const Color(0xFFE99A4B)));
+    c.drawCircle(o + Offset(0, s * .16), s * .2, _fill(const Color(0xFFD32F2F)));
+    for (final k in [-1.0, 1.0]) {
+      c.drawArc(Rect.fromCenter(center: o + Offset(k * s * .5, s * .2), width: s * .3, height: s * .5), 0, math.pi * 2, false, _line(const Color(0xFFFFF3D0), 1.5));
     }
   }
 

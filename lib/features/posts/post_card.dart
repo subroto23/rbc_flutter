@@ -8,6 +8,9 @@ import 'package:rbc_flutter_professional/features/posts/post_api.dart';
 import 'package:rbc_flutter_professional/shared/widgets/app_network_image.dart';
 import 'package:rbc_flutter_professional/shared/widgets/pro_card.dart';
 
+/// ভাঁজ করা পোস্টে যতটুকু দেখা যায়: ৪ লাইন বা ১৫০ অক্ষর (যুক্তাক্ষর মাঝখানে ভাঙে না)
+String shortPost(String text) => text.split('\n').take(4).join('\n').characters.take(150).toString().trim();
+
 class PostCard extends StatefulWidget {
 const PostCard({
 super.key,
@@ -73,6 +76,8 @@ final Map<String, dynamic> post;
 
                     final auth = context.watch<AuthController>();
                       final user = auth.user;
+                      // সার্ভারের নিয়মেই: অ্যাডমিন ও মডারেটর যেকোনো পোস্ট সরাতে পারেন
+                      final canDelete = widget.canDelete || const ['admin', 'moderator'].contains(user?.role);
 
                       final currentComments = comments;
                       final currentLikes = likes;
@@ -82,7 +87,7 @@ final Map<String, dynamic> post;
                       // Facebook Style Text Logic
                       final isLongText = text.length > 150 || '\n'.allMatches(text).length > 3;
                       final displayText = (isLongText && !expanded)
-                      ? '${text.substring(0, 150).trim()}...'
+                      ? '${shortPost(text)}...'
                       : text;
 
                       return Padding(
@@ -135,7 +140,7 @@ final Map<String, dynamic> post;
                       ],
                       ),
                       ),
-                      if (widget.canDelete)
+                      if (canDelete)
                       IconButton(
                       onPressed: busy ? null : () => _delete(context),
                       icon: Icon(
