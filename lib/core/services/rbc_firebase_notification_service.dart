@@ -158,6 +158,17 @@ class RbcFirebaseNotificationService {
   }
 
   static Future<void> _handleNotificationTapFromTerminated() async {
+    // ফোনের নিজের সাজানো খবরে (প্রতিদিনের পঞ্জিকা) চাপ দিয়ে অ্যাপ খুললে
+    final local = await _localNotifications.getNotificationAppLaunchDetails();
+    final payload = local?.notificationResponse?.payload ?? '';
+    if ((local?.didNotificationLaunchApp ?? false) && payload.isNotEmpty) {
+      final data = jsonDecode(payload);
+      if (data is Map) {
+        Future.delayed(const Duration(milliseconds: 900), () => _handleNavigation(Map<String, dynamic>.from(data)));
+        return;
+      }
+    }
+
     final message = await _messaging.getInitialMessage();
 
     if (message == null) return;

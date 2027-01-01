@@ -40,12 +40,15 @@ class RenderShot extends RenderRepaintBoundary {
   }
 }
 
-/// PDF-এর পাতা: [height] ০ হলে ছবির সমান একটাই পাতা (থার্মাল রশিদ), নইলে কয়েক পাতায় ভাগ।
+/// PDF-এর পাতা: [height] ০ হলে ছবির সমান একটাই লম্বা পাতা (থার্মাল রশিদ, পঞ্জিকা), নইলে কয়েক পাতায় ভাগ।
 class PageSize {
   const PageSize(this.width, [this.height = 0, this.margin = 0]);
 
   static const a4 = PageSize(210, 297, 8);
   static const receipt = PageSize(80);
+
+  /// A4 চওড়া, লম্বায় যত লাগে
+  static const receiptA4 = PageSize(210);
 
   final double width, height, margin;
 }
@@ -159,19 +162,25 @@ Future<Uint8List> shotPng(GlobalKey node) async {
 
 Future<Uint8List> shotPdf(GlobalKey node, PageSize page) async {
   final r = _render(node);
-  const ratio = 2.0, mm = 72 / 25.4;
-  final width = (r.size.width * ratio).ceil();
+  const mm = 72 / 25.4, strip = 1000.0;
   final pageW = page.width * mm, margin = page.margin * mm, drawW = pageW - 2 * margin;
-  final scale = drawW / width; // pt প্রতি পিক্সেল
-  final slice = page.height == 0 ? r.size.height : (page.height * mm - 2 * margin) / scale / ratio;
-  final pages = <({Uint8List data, int rows})>[];
+  // এক পাতা ১৪৪০০ পয়েন্টের বেশি লম্বা হতে পারে না; খুব লম্বা হলে ছবির ঘনত্ব কমে, পাতা বাড়ে
+  final ratio = page.height == 0 && r.size.height > 12000 ? 1.5 : 2.0;
+  final width = (r.size.width * ratio).ceil(), scale = drawW / width; // pt প্রতি পিক্সেল
+  final tall = page.height == 0, limit = 14000 / scale / ratio;
+  final slice = tall ? strip : (page.height * mm - 2 * margin) / scale / ratio;
+  final pages = <List<({Uint8List data, int rows})>>[];
+  var start = 0.0; // এই পাতা যেখান থেকে শুরু
   for (var top = 0.0; top < r.size.height - 1;) {
     final height = math.min(slice, r.size.height - top);
+    final last = top + height >= r.size.height - 1, full = tall && top + height + strip - start > limit;
     final px = await r.pixels(top, height, ratio);
     final all = px.length ~/ (width * 4);
-    final rows = top + height < r.size.height - 1 ? _cutAt(px, width, all) : all;
-    pages.add((data: await compute(_pack, _Strip(px, width, rows)), rows: rows));
+    final rows = last || tall && !full ? all : _cutAt(px, width, all);
+    final part = (data: await compute(_pack, _Strip(px, width, rows)), rows: rows);
+    !tall || top == start ? pages.add([part]) : pages.last.add(part);
     top += rows / ratio;
+    if (full) start = top;
   }
 
   final out = BytesBuilder(copy: false);
@@ -189,21 +198,32 @@ Future<Uint8List> shotPdf(GlobalKey node, PageSize page) async {
   }
 
   String f(double v) => v.toStringAsFixed(2);
-  // ১ = ক্যাটালগ, ২ = পাতার তালিকা, তারপর প্রতি পাতায় তিনটি: পাতা, ছবি, আঁকার নির্দেশ
+  // ১ = ক্যাটালগ, ২ = পাতার তালিকা, তারপর প্রতি পাতায়: পাতা, আঁকার নির্দেশ, ছবির টুকরোগুলো
   put('%PDF-1.4\n%\u00E2\u00E3\u00CF\u00D3\n');
   obj('<< /Type /Catalog /Pages 2 0 R >>');
-  obj('<< /Type /Pages /Kids [${[for (var i = 0; i < pages.length; i++) '${3 + i * 3} 0 R'].join(' ')}] /Count ${pages.length} >>');
-  for (final p in pages) {
-    final n = offsets.length + 1, h = p.rows * scale;
-    final pageH = page.height == 0 ? h : page.height * mm;
-    final draw = Uint8List.fromList('q ${f(drawW)} 0 0 ${f(h)} ${f(margin)} ${f(pageH - margin - h)} cm /Im0 Do Q'.codeUnits);
-    obj('<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${f(pageW)} ${f(pageH)}] /Resources << /XObject << /Im0 ${n + 1} 0 R >> >> /Contents ${n + 2} 0 R >>');
-    obj(
-      '<< /Type /XObject /Subtype /Image /Width $width /Height ${p.rows} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /FlateDecode '
-      '/DecodeParms << /Predictor 15 /Colors 3 /BitsPerComponent 8 /Columns $width >> /Length ${p.data.length} >>',
-      p.data,
-    );
+  final firsts = <int>[];
+  for (var i = 0, n = 3; i < pages.length; n += 2 + pages[i].length, i++) {
+    firsts.add(n);
+  }
+  obj('<< /Type /Pages /Kids [${[for (final n in firsts) '$n 0 R'].join(' ')}] /Count ${pages.length} >>');
+  for (final (i, parts) in pages.indexed) {
+    final n = firsts[i], h = parts.fold(0, (s, p) => s + p.rows) * scale, pageH = tall ? h : page.height * mm;
+    var y = pageH - margin;
+    final cmds = StringBuffer();
+    for (final (k, p) in parts.indexed) {
+      y -= p.rows * scale;
+      cmds.write('q ${f(drawW)} 0 0 ${f(p.rows * scale)} ${f(margin)} ${f(y)} cm /Im$k Do Q\n');
+    }
+    final draw = Uint8List.fromList('$cmds'.codeUnits);
+    obj('<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${f(pageW)} ${f(pageH)}] /Resources << /XObject << ${[for (var k = 0; k < parts.length; k++) '/Im$k ${n + 2 + k} 0 R'].join(' ')} >> >> /Contents ${n + 1} 0 R >>');
     obj('<< /Length ${draw.length} >>', draw);
+    for (final p in parts) {
+      obj(
+        '<< /Type /XObject /Subtype /Image /Width $width /Height ${p.rows} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /FlateDecode '
+        '/DecodeParms << /Predictor 15 /Colors 3 /BitsPerComponent 8 /Columns $width >> /Length ${p.data.length} >>',
+        p.data,
+      );
+    }
   }
   final xref = out.length, count = offsets.length + 1;
   put('xref\n0 $count\n0000000000 65535 f \n');

@@ -13,6 +13,9 @@
 
   <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" />
 
+  <!-- Scheduled panjika notifications survive a phone restart -->
+  <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+
   <!-- In-app update: lets the app hand a downloaded build to Android's installer -->
   <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
 
@@ -32,6 +35,16 @@
     <meta-data android:name="flutterEmbedding" android:value="2" />
 
     <meta-data android:name="com.google.firebase.messaging.default_notification_channel_id" android:value="rbc_high_importance_channel" />
+
+    <receiver android:name="com.dexterous.flutterlocalnotifications.ScheduledNotificationReceiver" android:exported="false" />
+    <receiver android:name="com.dexterous.flutterlocalnotifications.ScheduledNotificationBootReceiver" android:exported="false">
+      <intent-filter>
+        <action android:name="android.intent.action.BOOT_COMPLETED" />
+        <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+        <action android:name="android.intent.action.QUICKBOOT_POWERON" />
+        <action android:name="com.htc.intent.action.QUICKBOOT_POWERON" />
+      </intent-filter>
+    </receiver>
 
     <provider android:name=".UpdateFileProvider" android:authorities="${applicationId}.app_update" android:exported="false" android:grantUriPermissions="true">
       <meta-data android:name="android.support.FILE_PROVIDER_PATHS" android:resource="@xml/app_update_paths" />
