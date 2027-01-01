@@ -4,7 +4,7 @@ import 'package:rbc_flutter_professional/core/theme/app_colors.dart';
 import 'package:rbc_flutter_professional/core/config/site_links.dart';
 import 'package:rbc_flutter_professional/features/auth/auth_controller.dart';
 import 'package:rbc_flutter_professional/features/auth/email_login_sheet.dart';
-import 'package:rbc_flutter_professional/features/site/site_page.dart';
+import 'package:rbc_flutter_professional/features/site/open_link.dart';
 
 class SignInScreen extends StatelessWidget {
   const SignInScreen({super.key, this.asPage = false});
@@ -111,7 +111,7 @@ class SignInScreen extends StatelessWidget {
                                     ),
                                     if (!asPage)
                                       TextButton.icon(
-                                        onPressed: () => SitePage.open(context, SiteLinks.panjika.path),
+                                        onPressed: () => openLink(context, SiteLinks.panjika.path),
                                         icon: const Icon(Icons.calendar_month_rounded, size: 18),
                                         label: const Text('লগইন ছাড়াই পঞ্জিকা দেখুন'),
                                       ),

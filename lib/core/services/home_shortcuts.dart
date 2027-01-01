@@ -2,7 +2,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:quick_actions/quick_actions.dart';
 import 'package:rbc_flutter_professional/core/config/site_links.dart';
-import 'package:rbc_flutter_professional/features/site/site_page.dart';
+import 'package:rbc_flutter_professional/features/site/open_link.dart';
 
 /// ফোনের হোম স্ক্রিনে অ্যাপের আইকন চেপে ধরলে যে শর্টকাট আসে; টেনে আলাদা আইকন হিসেবেও রাখা যায়।
 class HomeShortcuts {
@@ -18,7 +18,7 @@ class HomeShortcuts {
         await _actions.initialize((path) {
           final state = navigator.currentState;
           if (state != null && path.startsWith('/')) {
-            state.push(MaterialPageRoute<void>(builder: (_) => SitePage(path: path)));
+            state.push(MaterialPageRoute<void>(builder: (_) => screenFor(path)));
           }
         });
       }

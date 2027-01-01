@@ -21,4 +21,7 @@ class AppConfig {
 
   static const int sessionYears = 5;
   static Duration get sessionDuration => const Duration(days: 365 * sessionYears);
+
+  /// ভিডিও ও ছবির মতো বড় ফাইল কোথায় রাখা আছে।
+  static String media(String path) => '$websiteUrl$path';
 }

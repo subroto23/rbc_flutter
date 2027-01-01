@@ -17,7 +17,7 @@ import 'package:rbc_flutter_professional/features/services/location_share_screen
 import 'package:rbc_flutter_professional/features/services/panchika_screen.dart';
 import 'package:rbc_flutter_professional/features/services/services_hub_screen.dart';
 import 'package:rbc_flutter_professional/features/services/village_services_screen.dart';
-import 'package:rbc_flutter_professional/features/site/site_page.dart';
+import 'package:rbc_flutter_professional/features/site/open_link.dart';
 import 'package:rbc_flutter_professional/shared/widgets/app_network_image.dart';
 
 class AppDrawer extends StatelessWidget {
@@ -86,7 +86,7 @@ class AppDrawer extends StatelessWidget {
               ),
             ),
             for (final link in [SiteLinks.panjika, SiteLinks.fund, SiteLinks.suchi, SiteLinks.dashboard])
-              if (link.visibleTo(user?.role)) _tile(context, link.icon, link.title, SitePage(path: link.path)),
+              if (link.visibleTo(user?.role)) _tile(context, link.icon, link.title, screenFor(link.path)),
             const Divider(color: RbcColors.primary),
             _tile(context, Icons.dashboard_customize_rounded, 'সকল সেবা', const ServicesHubScreen()),
             _tile(context, Icons.info_rounded, 'ক্লাব পরিচিতি', const AboutRbcScreen()),

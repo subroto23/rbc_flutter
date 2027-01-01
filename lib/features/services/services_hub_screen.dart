@@ -15,7 +15,7 @@ import 'package:rbc_flutter_professional/features/services/location_share_screen
 import 'package:rbc_flutter_professional/features/services/panchika_screen.dart';
 import 'package:rbc_flutter_professional/features/services/sports_media_screen.dart';
 import 'package:rbc_flutter_professional/features/services/village_services_screen.dart';
-import 'package:rbc_flutter_professional/features/site/site_page.dart';
+import 'package:rbc_flutter_professional/features/site/open_link.dart';
 import 'package:rbc_flutter_professional/shared/widgets/pro_card.dart';
 import 'package:rbc_flutter_professional/screens/village_people_list_screen.dart';
 
@@ -27,7 +27,7 @@ class ServicesHubScreen extends StatelessWidget {
     final role = context.watch<AuthController>().user?.role;
     final items = [
       // ওয়েবের নতুন ফিচার, ওয়েবের মোবাইল ভিউয়ের মতোই খোলে
-      for (final link in SiteLinks.visible(role)) _HubItem(link.title, link.subtitle, link.icon, SitePage(path: link.path)),
+      for (final link in SiteLinks.visible(role)) _HubItem(link.title, link.subtitle, link.icon, screenFor(link.path)),
       _HubItem('ক্লাব পরিচিতি', 'ক্লাবের লক্ষ্য ও কার্যক্রম', Icons.info_rounded, const AboutRbcScreen()),
       _HubItem('গ্রাম সদস্য', 'গ্রামের বংশতালিকা ও তথ্য', Icons.family_restroom_rounded, const VillagePeopleListScreen()),
       _HubItem('আয় হিসাব', 'ক্লাবের আয় তালিকা', Icons.payments_rounded, const EarnListScreen()),

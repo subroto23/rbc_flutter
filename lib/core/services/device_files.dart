@@ -14,4 +14,8 @@ class DeviceFiles {
 
   static Future<bool> open(String uri, String mime) async =>
       await _channel.invokeMethod<bool>('open', {'uri': uri, 'mime': mime}) ?? false;
+
+  /// ফোনের প্রিন্টের পাতা খোলে। মাপ মিলিমিটারে; [height] ০ হলে লম্বা রোল কাগজ।
+  static Future<void> printPdf(File file, String name, double width, double height) =>
+      _channel.invokeMethod<void>('print', {'path': file.path, 'name': name, 'width': width, 'height': height});
 }

@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io';
 
 import 'package:flutter/material.dart';
@@ -12,6 +13,7 @@ import 'package:rbc_flutter_professional/core/services/panjika_notify.dart';
 import 'package:rbc_flutter_professional/core/theme/app_colors.dart';
 import 'package:rbc_flutter_professional/features/auth/auth_controller.dart';
 import 'package:rbc_flutter_professional/features/auth/sign_in_screen.dart';
+import 'package:rbc_flutter_professional/features/site/open_link.dart';
 import 'package:rbc_flutter_professional/features/site/site_bridge.dart';
 import 'package:share_plus/share_plus.dart';
 import 'package:url_launcher/url_launcher.dart';
@@ -25,8 +27,6 @@ class SitePage extends StatefulWidget {
   /// '/fund' বা নিজের সাইটের পুরো ঠিকানা।
   final String path;
 
-  static Future<void> open(BuildContext context, String path) =>
-      Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => SitePage(path: path)));
 
   @override
   State<SitePage> createState() => _SitePageState();
@@ -116,7 +116,12 @@ class _SitePageState extends State<SitePage> implements SiteBridgeHost {
 
   /// নিজের সাইট ভেতরে; WhatsApp, ফোন, Google Sheet বা অন্য সাইট যার যার অ্যাপে।
   Future<NavigationDecision> _navigate(NavigationRequest request) async {
-    if (!request.isMainFrame || isOwnSite(request.url)) return NavigationDecision.navigate;
+    if (!request.isMainFrame) return NavigationDecision.navigate;
+    if (isOwnSite(request.url)) {
+      if (nativeScreen(request.url) == null) return NavigationDecision.navigate;
+      if (mounted) unawaited(openLink(context, request.url));
+      return NavigationDecision.prevent;
+    }
     final uri = Uri.tryParse(request.url);
     if (uri != null && const {'https', 'http', 'tel', 'mailto', 'sms', 'whatsapp', 'geo'}.contains(uri.scheme)) {
       try {

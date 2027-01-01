@@ -11,6 +11,8 @@ environment:
 dependencies:
   flutter:
     sdk: flutter
+  flutter_localizations:
+    sdk: flutter
   cupertino_icons: ^1.0.8
   provider: ^6.1.2
   dio: ^5.7.0
@@ -35,6 +37,8 @@ dependencies:
   quick_actions: ^1.1.1
   path_provider: ^2.1.6
   webview_flutter_android: ^4.12.0
+  path_drawing: ^1.0.1
+  video_player: ^2.11.1
 
 dev_dependencies:
   flutter_test:
@@ -59,6 +63,19 @@ flutter:
     - family: Prothoma
       fonts:
         - asset: assets/fonts/PROTHOMA.TTF
+    - family: Kalpurush
+      fonts:
+        - asset: assets/fonts/Kalpurush.ttf
+    - family: Inter
+      fonts:
+        - asset: assets/fonts/Inter-400.ttf
+          weight: 400
+        - asset: assets/fonts/Inter-500.ttf
+          weight: 500
+        - asset: assets/fonts/Inter-600.ttf
+          weight: 600
+        - asset: assets/fonts/Inter-700.ttf
+          weight: 700
 
 flutter_launcher_icons:
   android: true

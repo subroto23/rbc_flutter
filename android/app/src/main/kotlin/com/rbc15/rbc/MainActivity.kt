@@ -5,14 +5,23 @@ import android.content.ContentValues
 import android.content.Intent
 import android.net.Uri
 import android.os.Build
+import android.os.Bundle
+import android.os.CancellationSignal
 import android.os.Environment
 import android.os.Handler
 import android.os.Looper
+import android.os.ParcelFileDescriptor
+import android.print.PageRange
+import android.print.PrintAttributes
+import android.print.PrintDocumentAdapter
+import android.print.PrintDocumentInfo
+import android.print.PrintManager
 import android.provider.MediaStore
 import io.flutter.embedding.android.FlutterActivity
 import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.plugin.common.MethodChannel
 import java.io.File
+import java.io.FileOutputStream
 import kotlin.concurrent.thread
 
 class MainActivity : FlutterActivity() {
@@ -46,9 +55,41 @@ class MainActivity : FlutterActivity() {
                         result.success(false)
                     }
                 }
+                "print" -> {
+                    printPdf(
+                        File(call.argument<String>("path")!!),
+                        call.argument<String>("name")!!,
+                        call.argument<Double>("width")!!,
+                        call.argument<Double>("height")!!,
+                    )
+                    result.success(null)
+                }
                 else -> result.notImplemented()
             }
         }
+    }
+
+    private fun printPdf(file: File, name: String, widthMm: Double, heightMm: Double) {
+        val mils = { mm: Double -> (mm / 25.4 * 1000).toInt() }
+        val size = if (heightMm > 0) PrintAttributes.MediaSize.ISO_A4
+        else PrintAttributes.MediaSize("rbc_roll", "${widthMm.toInt()} mm", mils(widthMm), mils(widthMm * 2.6))
+        val adapter = object : PrintDocumentAdapter() {
+            override fun onLayout(old: PrintAttributes?, new: PrintAttributes?, cancel: CancellationSignal?, callback: LayoutResultCallback, extras: Bundle?) {
+                if (cancel?.isCanceled == true) callback.onLayoutCancelled()
+                else callback.onLayoutFinished(PrintDocumentInfo.Builder(name).setContentType(PrintDocumentInfo.CONTENT_TYPE_DOCUMENT).build(), old != new)
+            }
+
+            override fun onWrite(pages: Array<out PageRange>?, out: ParcelFileDescriptor, cancel: CancellationSignal?, callback: WriteResultCallback) {
+                try {
+                    FileOutputStream(out.fileDescriptor).use { o -> file.inputStream().use { it.copyTo(o) } }
+                    callback.onWriteFinished(arrayOf(PageRange.ALL_PAGES))
+                } catch (e: Exception) {
+                    callback.onWriteFailed(e.message)
+                }
+            }
+        }
+        (getSystemService(PRINT_SERVICE) as PrintManager)
+            .print(name, adapter, PrintAttributes.Builder().setMediaSize(size).setMinMargins(PrintAttributes.Margins.NO_MARGINS).build())
     }
 
     /** Android 10 থেকে কোনো অনুমতি ছাড়াই Downloads-এ রাখা যায়; আগের ফোনে null। */

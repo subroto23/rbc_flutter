@@ -3,7 +3,7 @@ import 'package:provider/provider.dart';
 import 'package:rbc_flutter_professional/core/config/site_links.dart';
 import 'package:rbc_flutter_professional/core/theme/app_colors.dart';
 import 'package:rbc_flutter_professional/features/auth/auth_controller.dart';
-import 'package:rbc_flutter_professional/features/site/site_page.dart';
+import 'package:rbc_flutter_professional/features/site/open_link.dart';
 import 'package:rbc_flutter_professional/shared/widgets/pro_card.dart';
 
 /// হোমে পঞ্জিকা ও তহবিলের শর্টকাট। তহবিলের অনুমতি না থাকলে তার জায়গায় কর্মসূচি।
@@ -36,7 +36,7 @@ class _Shortcut extends StatelessWidget {
   Widget build(BuildContext context) {
     return ProCard(
       padding: const EdgeInsets.all(14),
-      onTap: () => SitePage.open(context, link.path),
+      onTap: () => openLink(context, link.path),
       child: Row(
         children: [
           CircleAvatar(
