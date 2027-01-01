@@ -25,7 +25,18 @@ import java.io.File
 import java.io.FileOutputStream
 import kotlin.concurrent.thread
 
-class MainActivity : FlutterActivity() {
+/** The app's only screen. Launchers open it through the aliases in the manifest, one per icon stage. */
+class HostActivity : FlutterActivity() {
+    override fun onStart() {
+        super.onStart()
+        LauncherMood.opened(this)
+    }
+
+    override fun onStop() {
+        super.onStop()
+        LauncherMood.left(this)
+    }
+
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
         AppUpdateChannel.register(this, flutterEngine.dartExecutor.binaryMessenger)
