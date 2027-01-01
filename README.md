@@ -103,7 +103,7 @@ build/app/outputs/bundle/release/app-release.aab
 
 `release.yml`-এর `CHANNEL: test` থাকলে বিল্ড শুধু পরীক্ষার জন্য আলাদা pre-release পাতায় যায়, কারও অ্যাপে আপডেট চায় না। `live` করলে সবার কাছে যায়।
 
-একবারের প্রস্তুতি:
+একবারের প্রস্তুতি (২০২৭-০১-০১ তারিখে করা হয়েছে, কী বদলালে আবার লাগবে):
 
 - Repository secret `ANDROID_KEYSTORE_BASE64`: সাইনিং কী ফাইল, base64 করা। এটি debug কী না হলে `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS` ও `ANDROID_KEY_PASSWORD`-ও লাগবে।
 - `android/app/release-cert-sha256.txt`: ওই কী-এর SHA-256। অন্য কী দিয়ে সাইন হলে প্রকাশ বন্ধ থাকে, কারণ সেই ফাইল মানুষের ফোনের পুরাতন অ্যাপের উপর বসবে না।
