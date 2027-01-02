@@ -18,6 +18,7 @@ import android.print.PrintDocumentInfo
 import android.print.PrintManager
 import android.provider.MediaStore
 import android.view.WindowManager
+import android.view.KeyEvent
 import io.flutter.embedding.android.FlutterActivity
 import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.plugin.common.MethodChannel
@@ -36,6 +37,13 @@ class HostActivity : FlutterActivity() {
         super.onStop()
         LauncherMood.left(this)
     }
+
+    /**
+     * The Menu key (old phones, keyboards, TV remotes) opens an empty menu window over the app, and on
+     * Android 10 that window keeps every touch from then on. The app has no such menu, so the key does nothing.
+     */
+    override fun dispatchKeyEvent(event: KeyEvent): Boolean =
+        event.keyCode == KeyEvent.KEYCODE_MENU || super.dispatchKeyEvent(event)
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)

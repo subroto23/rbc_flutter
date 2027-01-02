@@ -22,6 +22,9 @@ adb shell am force-stop $id; open; sleep 15; shot 2-offline; alive offline
 timeout 300 adb shell monkey -p $id --throttle 150 --pct-syskeys 0 --pct-appswitch 2 --kill-process-after-error -s 7 1500 > "$out/monkey.txt" 2>&1
 [ $? = 124 ] && { echo "::error::the taps hang"; bad=1; adb shell dumpsys activity activities | grep -iE "resumed|topActivity" | head; adb logcat -d | grep -vE "^-" | tail -60 | cut -c1-220; }
 tail -3 "$out/monkey.txt"; shot 3-after-taps
+# the Menu key must not leave an empty window that takes the touches
+adb shell input keyevent MENU; sleep 2
+adb shell dumpsys window | grep mCurrentFocus | grep -q AtchDlg && { echo "::error::the Menu key opened an empty window"; bad=1; }
 # opened again after Android has thrown the process away in the background
 adb shell input keyevent HOME; sleep 3; adb shell am kill $id; sleep 1
 [ -z "$(adb shell pidof $id | tr -d '\r')" ] && echo "process was thrown away" || echo "::warning::the process stayed"
