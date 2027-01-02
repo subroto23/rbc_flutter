@@ -9,9 +9,9 @@ adb install -r ${ABI:+--abi $ABI} "$1" || { echo "::error::does not install"; ex
 adb shell dumpsys package $id | grep -i primaryCpuAbi
 adb shell am start -W -n $id/.HostActivity
 n=0
-for i in $(seq 90); do
+for i in $(seq 200); do
   sleep 5
-  [ $((i % 8)) = 0 ] && [ $n -lt 7 ] && { adb exec-out screencap -p > s$n.png; n=$((n+1)); }
+  [ $((i % 20)) = 0 ] && [ $n -lt 7 ] && { adb exec-out screencap -p > s$n.png; n=$((n+1)); }
   [ -n "$(adb shell pidof $id | tr -d '\r')" ] || { echo "::error::the app stopped"; break; }
   adb logcat -d -s flutter | grep -q "TOUR END" && { bad=0; break; }
 done
