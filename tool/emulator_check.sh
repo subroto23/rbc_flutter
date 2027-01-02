@@ -3,7 +3,7 @@
 set -uo pipefail
 apk=$1 out=$2 id=com.rbc15.rbc bad=0
 mkdir -p "$out"
-shot() { adb exec-out screencap -p > "$out/$1.png"; }
+shot() { adb shell screencap -p /data/local/tmp/shot.png 2>/dev/null; adb pull /data/local/tmp/shot.png "$out/$1.png" >/dev/null; }
 open() { adb shell am start -W -n "$id/.HostActivity" | tee -a "$out/start.txt"; }
 alive() {
   [ -n "$(adb shell pidof $id | tr -d '\r')" ] || { echo "::error::$1: the app is not running"; bad=1; }
