@@ -113,10 +113,11 @@ const hubs = <Hub>[
     DashTab('history', 'সংরক্ষিত ডকুমেন্ট', 'history', _admin, perms: ['documents:read', 'receipts:read', 'reports:read'], short: 'ডকুমেন্ট'),
     DashTab('links', 'পুরনো টুলস', 'link', _admin, perm: 'links:read', short: 'পুরনো'),
   ], also: [('others-url', 'links')]),
-  Hub('/dashboard/activity', 'কার্যক্রমের ইতিহাস', 'history', hint: 'কে কখন কী করেছে, আর্থিক সব পরিবর্তন', roles: _admin, tabs: [
+  Hub('/dashboard/activity', 'কার্যক্রমের ইতিহাস', 'history', hint: 'কে কখন কী করেছে, কতজন অ্যাপ চালাচ্ছেন', roles: _admin, tabs: [
     DashTab('all', 'সব কার্যক্রম', 'history', _admin, short: 'সব'),
     DashTab('finance', 'আর্থিক পরিবর্তন', 'coins', _admin, short: 'আর্থিক'),
     DashTab('trash', 'মুছে ফেলা তথ্য', 'trash', _admin, short: 'মুছে ফেলা'),
+    DashTab('app', 'অ্যাপ ব্যবহারকারী', 'users', _admin, short: 'অ্যাপ'),
   ]),
   Hub('/dashboard/settings', 'সাইট সেটিংস', 'image', hint: 'ব্যানার ও গুগল মিট', roles: _admin, tabs: [
     DashTab('banners', 'ব্যানার', 'image', _admin, perm: 'banners:create'),
