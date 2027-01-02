@@ -19,6 +19,7 @@ import 'package:rbc_flutter_professional/features/services/panchika_screen.dart'
 import 'package:rbc_flutter_professional/features/services/services_hub_screen.dart';
 import 'package:rbc_flutter_professional/features/services/village_services_screen.dart';
 import 'package:rbc_flutter_professional/features/site/open_link.dart';
+import 'package:rbc_flutter_professional/features/update/app_update_screen.dart';
 import 'package:rbc_flutter_professional/features/update/app_version.dart';
 import 'package:rbc_flutter_professional/shared/widgets/app_network_image.dart';
 import 'package:rbc_flutter_professional/ui/feedback.dart' show confirmLogout, logoutPink;
@@ -101,6 +102,7 @@ class AppDrawer extends StatelessWidget {
             _tile(context, Icons.link_rounded, 'প্রয়োজনীয় লিংক', const LinkToolsScreen()),
             const Divider(color: RbcColors.primary),
             _tile(context, Icons.person_rounded, 'প্রোফাইল', const ProfileScreen()),
+            _tile(context, Icons.system_update_rounded, 'অ্যাপ আপডেট', const AppUpdateScreen()),
             _tile(context, Icons.my_library_books_rounded, 'আপনার পোস্ট', const UserPostsScreen()),
             _tile(context, Icons.dynamic_feed_rounded, 'সকলের পোস্ট', const PostsScreen()),
             _tile(context, Icons.event_rounded, 'আমাদের উৎসব', const FestivalListScreen()),

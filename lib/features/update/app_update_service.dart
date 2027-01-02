@@ -37,6 +37,20 @@ class AppRelease {
 
 String banglaDigits(String s) => s.replaceAllMapped(RegExp('[0-9]'), (m) => '০১২৩৪৫৬৭৮৯'[int.parse(m[0]!)]);
 
+/// Android-এর দেওয়া ফল থেকে মানুষের বোঝার মতো কারণ। শেষে Android-এর নিজের লেখাও থাকে, স্ক্রিনশট দেখে কারণ ধরা যায়।
+String installProblem(int status, String message) {
+  final why = switch (status) {
+    2 => 'ফোন বা ফোনের নিরাপত্তা অ্যাপ ইন্সটল আটকে দিয়েছে।',
+    3 => 'ইন্সটল বাতিল হয়েছে। আবার চেষ্টা করে “আপডেট” চাপুন।',
+    4 => 'ফাইলটি নষ্ট। আবার নামিয়ে চেষ্টা করুন।',
+    5 => 'ফোনে থাকা অ্যাপটির সাথে এটি মেলেনি।',
+    6 => 'ফোনে জায়গা কম। কিছু জায়গা খালি করে আবার চেষ্টা করুন।',
+    7 => 'এই ফাইলটি এই ফোনের জন্য নয়।',
+    _ => 'ফোন ইন্সটল শেষ করতে পারেনি।',
+  };
+  return message.isEmpty ? '$why (কারণ নম্বর ${banglaDigits('$status')})' : '$why\n$message';
+}
+
 enum ApkCheck { ok, broken, otherKey }
 
 class AppUpdateService {
@@ -63,18 +77,22 @@ class AppUpdateService {
 
   /// বাধ্যতামূলক আপডেট থাকলে সেটি, না থাকলে null। জানা না গেলে (যেমন ইন্টারনেট নেই) ত্রুটি দেয়।
   Future<AppRelease?> requiredUpdate() async {
-    if (!Platform.isAndroid) return null;
+    final (:release, :installed) = await latest();
+    return release != null && installed < release.minVersionCode ? release : null;
+  }
+
+  /// প্রকাশিত সর্বশেষ সংস্করণ (কিছু প্রকাশ না হলে null) আর ফোনে এখন যেটি আছে তার নম্বর।
+  Future<({AppRelease? release, int installed})> latest() async {
+    if (!Platform.isAndroid) return (release: null, installed: 0);
     final info = (await _channel.invokeMapMethod<String, dynamic>('info'))!;
     _dir = info['dir'] as String;
-    final Map<String, dynamic> manifest;
+    final installed = info['versionCode'] as int;
     try {
-      manifest = await _manifest();
+      return (release: AppRelease.fromJson(await _manifest(), (info['abis'] as List).cast<String>()), installed: installed);
     } on DioException catch (e) {
-      if (e.response?.statusCode == 404) return null; // এখনো কিছু প্রকাশ হয়নি
+      if (e.response?.statusCode == 404) return (release: null, installed: installed); // এখনো কিছু প্রকাশ হয়নি
       rethrow;
     }
-    final release = AppRelease.fromJson(manifest, (info['abis'] as List).cast<String>());
-    return (info['versionCode'] as int) < release.minVersionCode ? release : null;
   }
 
   Future<Map<String, dynamic>> _manifest() async {
@@ -89,10 +107,10 @@ class AppUpdateService {
     throw StateError('no manifest');
   }
 
-  /// ফাইল নামায় এবং তার পথ ফেরত দেয়। আগে পুরো নামানো থাকলে আবার নামায় না।
-  Future<String> download(AppRelease release, void Function(double progress) onProgress) async {
+  /// ফাইল নামায় এবং তার পথ ফেরত দেয়। আগে পুরো নামানো থাকলে আবার নামায় না, [again] দিলে নামায়।
+  Future<String> download(AppRelease release, void Function(double progress) onProgress, {bool again = false}) async {
     final file = File('$_dir/rbc-${release.versionCode}.apk');
-    if (await file.exists() && await file.length() == release.size) return file.path;
+    if (!again && await file.exists() && await file.length() == release.size) return file.path;
     await for (final old in Directory(_dir!).list()) {
       await old.delete(recursive: true);
     }
@@ -112,4 +130,10 @@ class AppUpdateService {
   Future<bool> canInstall() async => await _channel.invokeMethod<bool>('canInstall') ?? false;
   Future<void> openInstallSettings() => _channel.invokeMethod('openInstallSettings');
   Future<void> install(String path) => _channel.invokeMethod('install', {'path': path});
+
+  /// অন্যভাবে ইন্সটল, যাতে না হলে কারণ জানা যায়। সফল হলে Android এই অ্যাপ বন্ধ করে দেয়, তাই উত্তর আসে শুধু না হলে।
+  Future<String> installWithReason(String path) async {
+    final r = (await _channel.invokeMapMethod<String, dynamic>('installSession', {'path': path}))!;
+    return installProblem(r['status'] as int, r['message'] as String);
+  }
 }

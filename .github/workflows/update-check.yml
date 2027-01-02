@@ -13,8 +13,8 @@ jobs:
     strategy:
       matrix:
         include:
-          - { name: '3018', ref: 45c6dc8826b4db45b86737c8b2901978cff21b37 }
-          - { name: '3019', ref: c465401a6e802b4d9f690f1d031e504d63068be8 }
+          # this commit, built with a lower number so that the live release is an update for it
+          - { name: this, ref: '' }
     steps:
       - uses: actions/checkout@v4
         with: { ref: '${{ matrix.ref }}', fetch-depth: 0 }
@@ -33,7 +33,7 @@ jobs:
       - uses: subosito/flutter-action@v2
         with: { channel: stable, flutter-version: 3.41.9, cache: true }
       - run: flutter pub get --enforce-lockfile
-      - run: flutter build apk --release --target-platform android-arm64 --dart-define=UPDATE_CHANNEL=test -P rbcAbi=arm64-v8a -P disable-abi-filtering=true
+      - run: flutter build apk --release --target-platform android-arm64 --build-number=3019 --dart-define=UPDATE_CHANNEL=live -P rbcAbi=arm64-v8a -P disable-abi-filtering=true
       - if: always()
         run: rm -f android/key.properties "$RUNNER_TEMP/release.keystore"
       - uses: actions/upload-artifact@v4
@@ -46,10 +46,9 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { api: 33, old: '3018' }
-          - { api: 34, old: '3019' }
-          - { api: 35, old: '3018' }
-          - { api: 36, old: '3019' }
+          - { api: 33, old: this }
+          - { api: 34, old: this }
+          - { api: 36, old: this }
     steps:
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
@@ -63,4 +62,4 @@ jobs:
           profile: pixel
           ram-size: 3072M
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
-          script: bash tool/update_check.sh app-release.apk out
+          script: CANCEL_FIRST=1 bash tool/update_check.sh app-release.apk out

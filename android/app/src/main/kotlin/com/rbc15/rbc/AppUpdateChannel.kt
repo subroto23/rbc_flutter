@@ -1,12 +1,20 @@
 package com.rbc15.rbc
 
 import android.app.Activity
+import android.app.PendingIntent
+import android.content.BroadcastReceiver
+import android.content.Context
 import android.content.Intent
+import android.content.IntentFilter
 import android.content.pm.PackageInfo
+import android.content.pm.PackageInstaller
 import android.content.pm.PackageManager
 import android.net.Uri
 import android.os.Build
+import android.os.Handler
+import android.os.Looper
 import android.provider.Settings
+import androidx.core.content.ContextCompat
 import androidx.core.content.FileProvider
 import io.flutter.plugin.common.BinaryMessenger
 import io.flutter.plugin.common.MethodChannel
@@ -19,6 +27,7 @@ class UpdateFileProvider : FileProvider()
 object AppUpdateChannel {
     private const val NAME = "com.rbc15.rbc/update"
     private const val DIR = "app_update"
+    private const val INSTALLED = "com.rbc15.rbc.UPDATE_INSTALLED"
 
     fun register(activity: Activity, messenger: BinaryMessenger) {
         MethodChannel(messenger, NAME).setMethodCallHandler { call, result ->
@@ -55,12 +64,70 @@ object AppUpdateChannel {
                         )
                         result.success(null)
                     }
+                    "installSession" -> installSession(activity, File(call.argument<String>("path")!!), result)
                     else -> result.notImplemented()
                 }
             } catch (e: Exception) {
                 result.error("update", e.message, null)
             }
         }
+    }
+
+    /**
+     * The second way to install: through a session of our own, because that one tells why it failed, while Android's
+     * installer screen only says "App not installed". Answers with the reason; on success Android ends this app first.
+     */
+    private fun installSession(activity: Activity, apk: File, result: MethodChannel.Result) {
+        val app = activity.applicationContext
+        val main = Handler(Looper.getMainLooper())
+        val installer = app.packageManager.packageInstaller
+        var answered = false
+        fun answer(status: Int, message: String?) = main.post {
+            if (answered) return@post
+            answered = true
+            result.success(mapOf("status" to status, "message" to (message ?: "")))
+        }
+        val receiver = object : BroadcastReceiver() {
+            override fun onReceive(context: Context, intent: Intent) {
+                val status = intent.getIntExtra(PackageInstaller.EXTRA_STATUS, PackageInstaller.STATUS_FAILURE)
+                if (status == PackageInstaller.STATUS_PENDING_USER_ACTION) {
+                    @Suppress("DEPRECATION")
+                    val confirm = intent.getParcelableExtra<Intent>(Intent.EXTRA_INTENT)
+                    try {
+                        activity.startActivity(confirm)
+                        return
+                    } catch (e: Exception) {
+                        answer(PackageInstaller.STATUS_FAILURE, e.message)
+                    }
+                } else {
+                    answer(status, intent.getStringExtra(PackageInstaller.EXTRA_STATUS_MESSAGE))
+                }
+                app.unregisterReceiver(this)
+            }
+        }
+        ContextCompat.registerReceiver(app, receiver, IntentFilter(INSTALLED), ContextCompat.RECEIVER_NOT_EXPORTED)
+        Thread {
+            try {
+                installer.mySessions.forEach { runCatching { installer.abandonSession(it.sessionId) } }
+                val params = PackageInstaller.SessionParams(PackageInstaller.SessionParams.MODE_FULL_INSTALL)
+                params.setAppPackageName(app.packageName)
+                params.setSize(apk.length())
+                val id = installer.createSession(params)
+                installer.openSession(id).use { session ->
+                    session.openWrite("app", 0, apk.length()).use { out ->
+                        apk.inputStream().use { it.copyTo(out, 1 shl 16) }
+                        session.fsync(out)
+                    }
+                    val flags = PendingIntent.FLAG_UPDATE_CURRENT or
+                        (if (Build.VERSION.SDK_INT >= 31) PendingIntent.FLAG_MUTABLE else 0)
+                    val done = PendingIntent.getBroadcast(app, id, Intent(INSTALLED).setPackage(app.packageName), flags)
+                    session.commit(done.intentSender)
+                }
+            } catch (e: Exception) {
+                runCatching { app.unregisterReceiver(receiver) }
+                answer(PackageInstaller.STATUS_FAILURE, e.message)
+            }
+        }.start()
     }
 
     @Suppress("DEPRECATION")

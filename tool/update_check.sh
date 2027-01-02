@@ -40,6 +40,10 @@ adb shell am start -W -n $id/.HostActivity >/dev/null; sleep 30; shot open
 tap_gold; sleep 45; shot downloaded
 tap_gold; sleep 5; shot permission
 tap_text 'Allow from this source' || tap_text '.*unknown.*'; sleep 2; adb shell input keyevent BACK; sleep 6; shot back
+if [ -n "${CANCEL_FIRST:-}" ]; then # say no to Android's installer, then use the app's second way
+  tap_text 'Cancel' || adb shell input keyevent BACK; sleep 4; shot cancelled
+  tap_gold; sleep 12; shot second-way
+fi
 for i in 1 2 3 4 5; do
   tap_text 'Update|Install|Update anyway|Install anyway|More details|Continue' && { sleep 10; shot dialog; } || { sleep 4; }
 done

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:rbc_flutter_professional/features/update/app_update_gate.dart';
+import 'package:rbc_flutter_professional/features/update/app_update_screen.dart';
 import 'package:rbc_flutter_professional/features/update/app_update_service.dart';
 import 'package:rbc_flutter_professional/features/update/app_version.dart';
 
@@ -23,12 +24,21 @@ class _Fake extends AppUpdateService {
   bool allowed;
   int installs = 0;
   int offlineChecks = 0;
+  int downloadsAgain = 0;
+  int installed = 3001;
 
   @override
   Future<AppRelease?> requiredUpdate() async => offlineChecks-- > 0 ? throw Exception('offline') : update;
   @override
-  Future<String> download(AppRelease release, void Function(double) onProgress) async =>
-      fail ? throw Exception('offline') : '/nowhere/a.apk';
+  Future<({AppRelease? release, int installed})> latest() async =>
+      offlineChecks-- > 0 ? throw Exception('offline') : (release: update, installed: installed);
+  @override
+  Future<String> download(AppRelease release, void Function(double) onProgress, {bool again = false}) async {
+    if (again) downloadsAgain++;
+    return fail ? throw Exception('offline') : '/nowhere/a.apk';
+  }
+  @override
+  Future<String> installWithReason(String path) async => installProblem(5, 'INSTALL_FAILED_UPDATE_INCOMPATIBLE');
   @override
   Future<ApkCheck> check(String path) async => result;
   @override
@@ -118,5 +128,55 @@ void main() {
     await tester.pumpAndSettle();
     expect(service.installs, 0);
     expect(find.text('home').hitTestable(), findsOneWidget);
+  });
+
+  testWidgets('coming back without the update shows another way, then the reason', (tester) async {
+    final service = _Fake(update: _release);
+    await _pump(tester, service);
+    await tester.tap(find.text('এখনই আপডেট করুন'));
+    await tester.pumpAndSettle();
+    for (final s in [AppLifecycleState.inactive, AppLifecycleState.resumed]) {
+      tester.binding.handleAppLifecycleStateChanged(s);
+    }
+    await tester.pumpAndSettle();
+    expect(find.text('ইন্সটল হয়নি'), findsOneWidget);
+    await tester.tap(find.text('অন্যভাবে ইন্সটল করুন'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('INSTALL_FAILED_UPDATE_INCOMPATIBLE'), findsOneWidget);
+    await tester.tap(find.text('ফাইলটি আবার নামান'));
+    await tester.pumpAndSettle();
+    expect(service.downloadsAgain, 1);
+    expect(service.installs, 2);
+  });
+
+  Future<void> openScreen(WidgetTester tester, _Fake service) async {
+    await tester.pumpWidget(MaterialApp(home: AppUpdateScreen(service: service)));
+    await tester.pumpAndSettle();
+  }
+
+  testWidgets('update page: a new version can be installed by hand', (tester) async {
+    final service = _Fake(update: _release);
+    await openScreen(tester, service);
+    await tester.tap(find.text('এখনই আপডেট করুন'));
+    await tester.pumpAndSettle();
+    expect(service.installs, 1);
+  });
+
+  testWidgets('update page: the newest version can be installed again', (tester) async {
+    final service = _Fake(update: _release)..installed = 3002;
+    await openScreen(tester, service);
+    expect(find.text('অ্যাপ হালনাগাদ আছে'), findsOneWidget);
+    expect(find.text('ব্রাউজার দিয়ে নামান'), findsOneWidget);
+    await tester.tap(find.text('আবার ইন্সটল করুন'));
+    await tester.pumpAndSettle();
+    expect(service.installs, 1);
+  });
+
+  testWidgets('update page: without internet it can be tried again', (tester) async {
+    final service = _Fake(update: _release)..offlineChecks = 1;
+    await openScreen(tester, service);
+    await tester.tap(find.text('আবার দেখুন'));
+    await tester.pumpAndSettle();
+    expect(find.text('এখনই আপডেট করুন'), findsOneWidget);
   });
 }
