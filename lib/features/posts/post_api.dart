@@ -21,6 +21,17 @@ class PostApi {
     await _api.post('/api/v1/app-posts', data: payload, token: token);
   }
 
+  /// পোলে বাছাই করা বিকল্প, কুইজে প্রতিটি প্রশ্নের উত্তর। ফেরে নতুন ফলসহ { poll } বা { quiz }।
+  Future<Map<String, dynamic>> answer(String id, List<int> picks, String token) async {
+    final res = await _api.post('/api/v1/app-posts/$id/answer', data: {'picks': picks}, token: token);
+    return Map<String, dynamic>.from(res.data as Map);
+  }
+
+  Future<Map<String, dynamic>> post(String id, String token) async {
+    final res = await _api.get('/api/v1/app-posts/$id', token: token);
+    return Map<String, dynamic>.from(res.data as Map);
+  }
+
   Future<void> deletePost(String id, String token) async {
     await _api.delete('/api/v1/app-posts/$id', token: token);
   }

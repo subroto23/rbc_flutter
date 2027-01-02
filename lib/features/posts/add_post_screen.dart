@@ -9,6 +9,7 @@ import 'package:rbc_flutter_professional/core/theme/app_colors.dart';
 import 'package:rbc_flutter_professional/features/auth/auth_controller.dart';
 import 'package:rbc_flutter_professional/features/home/home_api.dart';
 import 'package:rbc_flutter_professional/features/home/widgets/banner_carousel.dart';
+import 'package:rbc_flutter_professional/features/posts/ask_editor.dart';
 import 'package:rbc_flutter_professional/features/posts/post_api.dart';
 import 'package:rbc_flutter_professional/shared/widgets/app_network_image.dart';
 
@@ -25,7 +26,9 @@ class _AddPostScreenState extends State<AddPostScreen> {
   late final Future<List<dynamic>> bannerFuture;
 
   XFile? image;
+  AskDraft? ask;
   bool busy = false;
+  bool _posted = false;
 
   @override
   void initState() {
@@ -37,16 +40,22 @@ class _AddPostScreenState extends State<AddPostScreen> {
   @override
   void dispose() {
     text.dispose();
+    ask?.dispose();
     super.dispose();
   }
 
-  bool get canPost => text.text.trim().isNotEmpty || image != null;
+  bool get canPost => text.text.trim().isNotEmpty || image != null || ask != null;
 
   @override
   Widget build(BuildContext context) {
     final user = context.watch<AuthController>().user;
 
-    return Scaffold(
+    return PopScope(
+      canPop: ask == null || _posted,
+      onPopInvokedWithResult: (done, _) {
+        if (!done && !busy) _leave();
+      },
+      child: Scaffold(
       backgroundColor: RbcColors.page,
       appBar: AppBar(
         leading: IconButton(
@@ -62,17 +71,10 @@ class _AddPostScreenState extends State<AddPostScreen> {
             Container(
               decoration: BoxDecoration(
                 color: RbcColors.sheet,
-                borderRadius: BorderRadius.circular(28),
+                borderRadius: BorderRadius.circular(12),
                 border: Border.all(
-                  color: RbcColors.primary.withOpacity(.06),
+                  color: C.line,
                 ),
-                boxShadow: [
-                  BoxShadow(
-                    color: Colors.black.withOpacity(.06),
-                    blurRadius: 26,
-                    offset: const Offset(0, 12),
-                  ),
-                ],
               ),
               child: Column(
                 children: [
@@ -137,14 +139,14 @@ class _AddPostScreenState extends State<AddPostScreen> {
 
                   Divider(
                     height: 1,
-                    color: RbcColors.primary.withOpacity(.07),
+                    color: C.line,
                   ),
 
                   Padding(
                     padding: const EdgeInsets.fromLTRB(18, 14, 18, 10),
                     child: TextField(
                       controller: text,
-                      minLines: 6,
+                      minLines: 4,
                       maxLines: 12,
                       textInputAction: TextInputAction.newline,
                       onChanged: (_) => setState(() {}),
@@ -180,15 +182,15 @@ class _AddPostScreenState extends State<AddPostScreen> {
                             width: double.infinity,
                             decoration: BoxDecoration(
                               color: lit(0xFFF0F2F5),
-                              borderRadius: BorderRadius.circular(24),
+                              borderRadius: BorderRadius.circular(12),
                               border: Border.all(
-                                color: RbcColors.primary.withOpacity(.06),
+                                color: C.line,
                               ),
                             ),
                             clipBehavior: Clip.antiAlias,
                             child: Image.file(
                               File(image!.path),
-                              fit: BoxFit.cover,
+                              fit: BoxFit.contain,
                             ),
                           ),
                           Positioned(
@@ -223,38 +225,29 @@ class _AddPostScreenState extends State<AddPostScreen> {
                       ),
                     ),
 
+                  if (ask case final draft?) AskEditor(key: ObjectKey(draft), draft: draft, enabled: !busy, onRemove: () => _setAsk(null)),
+
                   Padding(
                     padding: const EdgeInsets.fromLTRB(14, 4, 14, 16),
                     child: Container(
                       padding: const EdgeInsets.all(10),
                       decoration: BoxDecoration(
                         color: lit(0xFFF8FAFC),
-                        borderRadius: BorderRadius.circular(22),
+                        borderRadius: BorderRadius.circular(12),
                         border: Border.all(
-                          color: RbcColors.primary.withOpacity(.06),
+                          color: C.line,
                         ),
                       ),
                       child: Row(
                         children: [
-                          Expanded(
-                            child: _ComposerAction(
-                              icon: Icons.photo_library_rounded,
-                              label: 'গ্যালারী',
-                              onTap: busy
-                                  ? null
-                                  : () => _pick(ImageSource.gallery),
-                            ),
-                          ),
-                          const SizedBox(width: 10),
-                          Expanded(
-                            child: _ComposerAction(
-                              icon: Icons.camera_alt_rounded,
-                              label: 'ক্যামেরা',
-                              onTap: busy
-                                  ? null
-                                  : () => _pick(ImageSource.camera),
-                            ),
-                          ),
+                          for (final (icon, label, on, tap) in [
+                            (Icons.photo_library_outlined, 'গ্যালারী', false, () => _pick(ImageSource.gallery)),
+                            (Icons.photo_camera_outlined, 'ক্যামেরা', false, () => _pick(ImageSource.camera)),
+                            (Icons.link_rounded, 'লিংক', false, _addLink),
+                            (Icons.bar_chart_rounded, 'পোল', ask?.quiz == false, () => _setAsk(AskDraft(quiz: false))),
+                            (Icons.quiz_outlined, 'কুইজ', ask?.quiz == true, () => _setAsk(AskDraft(quiz: true))),
+                          ])
+                            Expanded(child: _ComposerAction(icon: icon, label: label, on: on, onTap: busy ? null : tap)),
                         ],
                       ),
                     ),
@@ -281,7 +274,53 @@ class _AddPostScreenState extends State<AddPostScreen> {
           ],
         ),
       ),
+      ),
     );
+  }
+
+  Future<bool> _sure(String title, String body, String yes) async =>
+      await showDialog<bool>(
+        context: context,
+        builder: (c) => AlertDialog(
+          title: Text(title),
+          content: Text(body),
+          actions: [
+            TextButton(onPressed: () => Navigator.pop(c, false), child: const Text('না')),
+            TextButton(onPressed: () => Navigator.pop(c, true), child: Text(yes)),
+          ],
+        ),
+      ) ??
+      false;
+
+  Future<void> _leave() async {
+    if (!ask!.touched || await _sure('পোস্ট না করে বের হবেন?', 'যা লিখেছেন তা মুছে যাবে।', 'বের হই')) {
+      if (!mounted) return;
+      setState(() => _posted = true);
+      // canPop বদলটি আঁকা হওয়ার পর
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) Navigator.of(context).pop();
+      });
+    }
+  }
+
+  /// ঠিকানাটি লেখার শেষে নিজের একটি লাইনে বসে; ছবি থাকলে ছবিও থাকে
+  Future<void> _addLink() async {
+    final link = await showDialog<String>(context: context, builder: (_) => const _LinkDialog());
+    if (link == null || !mounted) return;
+    final before = text.text.trimRight();
+    setState(() => text.text = before.isEmpty ? link : '$before\n$link');
+  }
+
+  /// পোল বা কুইজ খোলা; লেখা শুরু হয়ে থাকলে বদলানো বা বাদ দেওয়ার আগে জিজ্ঞেস করে
+  Future<void> _setAsk(AskDraft? next) async {
+    final old = ask;
+    if (next != null && old?.quiz == next.quiz) return next.dispose();
+    if (old != null && old.touched) {
+      final ok = await _sure(old.quiz ? 'কুইজটি বাদ দেবেন?' : 'পোলটি বাদ দেবেন?', 'যা লিখেছেন তা মুছে যাবে।', 'বাদ দিন');
+      if (!ok || !mounted) return next?.dispose();
+    }
+    setState(() => ask = next);
+    if (old != null) WidgetsBinding.instance.addPostFrameCallback((_) => old.dispose());
   }
 
   /// কম মেমোরির ফোনে ক্যামেরা খুললে Android অ্যাপটি বন্ধ করে দিতে পারে; তোলা ছবিটি তখন এখানে ফেরত আসে
@@ -325,7 +364,12 @@ class _AddPostScreenState extends State<AddPostScreen> {
 
     final postText = text.text.trim();
 
-    if (postText.isEmpty && image == null) {
+    if (ask?.problem case final problem?) {
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(problem)));
+      return;
+    }
+
+    if (postText.isEmpty && image == null && ask == null) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
           content: Text('পোস্ট করার জন্য কিছু লিখুন অথবা একটি ছবি যোগ করুন'),
@@ -350,11 +394,15 @@ class _AddPostScreenState extends State<AddPostScreen> {
         'image': imageUrl,
         'creatorName': user.name,
         'creatorImage': user.photo,
+        ...?ask?.payload,
       }, user.token);
 
       if (!mounted) return;
 
-      Navigator.pop(context, true);
+      setState(() => _posted = true);
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) Navigator.pop(context, true);
+      });
     } catch (e) {
       if (!mounted) return;
 
@@ -369,6 +417,56 @@ class _AddPostScreenState extends State<AddPostScreen> {
       }
     }
   }
+}
+
+/// "rbcweb.site/app" → "https://rbcweb.site/app"; ঠিকানা না হলে null
+String? webAddress(String typed) {
+  final t = typed.trim();
+  if (t.isEmpty || t.contains(RegExp(r'\s'))) return null;
+  final uri = Uri.tryParse(t.contains('://') ? t : 'https://$t');
+  final ok = uri != null && (uri.scheme == 'https' || uri.scheme == 'http') && uri.userInfo.isEmpty && RegExp(r'^[^.]+(\.[^.]+)+$').hasMatch(uri.host);
+  return ok ? '$uri' : null;
+}
+
+class _LinkDialog extends StatefulWidget {
+  const _LinkDialog();
+
+  @override
+  State<_LinkDialog> createState() => _LinkDialogState();
+}
+
+class _LinkDialogState extends State<_LinkDialog> {
+  final _link = TextEditingController();
+  bool _wrong = false;
+
+  @override
+  void dispose() {
+    _link.dispose();
+    super.dispose();
+  }
+
+  void _done() {
+    final link = webAddress(_link.text);
+    if (link == null) return setState(() => _wrong = true);
+    Navigator.pop(context, link);
+  }
+
+  @override
+  Widget build(BuildContext context) => AlertDialog(
+        title: const Text('লিংক যোগ করুন'),
+        content: TextField(
+          controller: _link,
+          autofocus: true,
+          autocorrect: false,
+          keyboardType: TextInputType.url,
+          onSubmitted: (_) => _done(),
+          decoration: InputDecoration(hintText: 'https://', errorText: _wrong ? 'ঠিকানাটি সঠিক নয়' : null),
+        ),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(context), child: const Text('থাক')),
+          TextButton(onPressed: _done, child: const Text('যোগ করুন')),
+        ],
+      );
 }
 
 class _PostRulesCard extends StatelessWidget {
@@ -390,17 +488,10 @@ class _PostRulesCard extends StatelessWidget {
       padding: const EdgeInsets.fromLTRB(16, 16, 16, 16),
       decoration: BoxDecoration(
         color: RbcColors.sheet,
-        borderRadius: BorderRadius.circular(24),
+        borderRadius: BorderRadius.circular(12),
         border: Border.all(
-          color: RbcColors.primary.withOpacity(.06),
+          color: C.line,
         ),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withOpacity(.045),
-            blurRadius: 22,
-            offset: const Offset(0, 10),
-          ),
-        ],
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -464,7 +555,7 @@ class _PostRulesCard extends StatelessWidget {
             padding: const EdgeInsets.all(12),
             decoration: BoxDecoration(
               color: lit(0xFFFFF7ED),
-              borderRadius: BorderRadius.circular(18),
+              borderRadius: BorderRadius.circular(12),
               border: Border.all(
                 color: const Color(0xffF59E0B).withOpacity(.25),
               ),
@@ -497,7 +588,7 @@ class _PostRulesCard extends StatelessWidget {
 
           SizedBox(
             width: double.infinity,
-            height: 64,
+            height: 56,
             child: FilledButton(
               style: FilledButton.styleFrom(
                 backgroundColor: buttonEnabled
@@ -506,17 +597,10 @@ class _PostRulesCard extends StatelessWidget {
                 disabledBackgroundColor: RbcColors.button.withOpacity(.30),
                 foregroundColor: Colors.white,
                 disabledForegroundColor: Colors.white.withOpacity(.72),
-                elevation: buttonEnabled ? 7 : 0,
-                shadowColor: RbcColors.button.withOpacity(.35),
+                elevation: 0,
                 padding: const EdgeInsets.symmetric(horizontal: 14),
                 shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(20),
-                  side: BorderSide(
-                    color: buttonEnabled
-                        ? RbcColors.accent.withOpacity(.75)
-                        : Colors.transparent,
-                    width: 1.2,
-                  ),
+                  borderRadius: BorderRadius.circular(12),
                 ),
               ),
               onPressed: buttonEnabled ? onPost : null,
@@ -662,48 +746,32 @@ class _ComposerAction extends StatelessWidget {
     required this.icon,
     required this.label,
     required this.onTap,
+    this.on = false,
   });
 
   final IconData icon;
   final String label;
+  final bool on;
   final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context) {
-    final disabled = onTap == null;
-
-    return InkWell(
-      onTap: onTap,
-      borderRadius: BorderRadius.circular(17),
-      child: AnimatedOpacity(
-        duration: const Duration(milliseconds: 180),
-        opacity: disabled ? .45 : 1,
-        child: Container(
-          height: 46,
-          decoration: BoxDecoration(
-            color: RbcColors.sheet,
-            borderRadius: BorderRadius.circular(17),
-            border: Border.all(
-              color: RbcColors.primary.withOpacity(.08),
-            ),
-          ),
-          child: Row(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              Icon(
-                icon,
-                color: RbcColors.primary.withOpacity(.82),
-                size: 21,
-              ),
-              const SizedBox(width: 8),
-              Text(
-                label,
-                style: TextStyle(
-                  color: RbcColors.primary.withOpacity(.86),
-                  fontWeight: FontWeight.w900,
-                ),
-              ),
-            ],
+    final color = on ? C.brand : RbcColors.primary.withValues(alpha: .82);
+    return Semantics(
+      button: true,
+      selected: on,
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(10),
+        child: Opacity(
+          opacity: onTap == null ? .45 : 1,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(vertical: 9, horizontal: 2),
+            child: Column(mainAxisSize: MainAxisSize.min, children: [
+              Icon(icon, color: color, size: 23),
+              const SizedBox(height: 4),
+              FittedBox(fit: BoxFit.scaleDown, child: Text(label, style: TextStyle(color: color, fontSize: 13, fontWeight: FontWeight.w600))),
+            ]),
           ),
         ),
       ),
