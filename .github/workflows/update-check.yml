@@ -13,8 +13,8 @@ jobs:
     strategy:
       matrix:
         include:
-          - { name: '3018', ref: 45c6dc8 }
-          - { name: '3019', ref: c465401 }
+          - { name: '3018', ref: 45c6dc8826b4db45b86737c8b2901978cff21b37 }
+          - { name: '3019', ref: c465401a6e802b4d9f690f1d031e504d63068be8 }
     steps:
       - uses: actions/checkout@v4
         with: { ref: '${{ matrix.ref }}', fetch-depth: 0 }
