@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:rbc_flutter_professional/features/fund/common.dart';
+import 'package:rbc_flutter_professional/features/fund/questions.dart';
 import 'package:rbc_flutter_professional/features/fund/history.dart';
 import 'package:rbc_flutter_professional/features/fund/ready_lists.dart';
 
@@ -804,6 +805,11 @@ class _ItemSheetState extends State<_ItemSheet> {
         Dashed(r: 12, p: pd(16, 20), child: T('এখনো কোনো খরচ লেখা হয়নি।${widget.canWrite ? '\nকিনলে নিচের “খরচ লিখুন” চাপুন।' : ''}', s: 14, c: C.muted, align: TextAlign.center))
       else
         box(divided([for (final b in buys) _buy(b)]), bd: C.line, r: 12),
+      gapH(16),
+      Btn.soft('এটি নিয়ে প্রশ্ন করুন', icon: 'chat', iconSize: 16, full: true, onTap: () {
+        widget.onClose();
+        widget.scope.ask(aboutItem(item));
+      }),
       if (item['history'] is List && (item['history'] as List).isNotEmpty) ...[
         gapH(20),
         Tap(onTap: () => setState(() => _history = !_history), child: T('পরিবর্তনের ইতিহাস ${_history ? '⌄' : '›'}', s: 14, w: 600, c: C.muted)),

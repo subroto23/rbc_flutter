@@ -16,6 +16,7 @@ import 'package:rbc_flutter_professional/features/fund/guide.dart';
 import 'package:rbc_flutter_professional/features/fund/items_tab.dart';
 import 'package:rbc_flutter_professional/features/fund/plan_tab.dart';
 import 'package:rbc_flutter_professional/features/fund/pledges_tab.dart';
+import 'package:rbc_flutter_professional/features/fund/questions.dart';
 import 'package:rbc_flutter_professional/features/fund/report_tab.dart';
 import 'package:rbc_flutter_professional/features/fund/shell.dart';
 import 'package:rbc_flutter_professional/features/fund/team_panel.dart';
@@ -30,6 +31,7 @@ const _tabs = [
   ('cash', 'ক্যাশ ও বাকি', 'wallet'),
   ('report', 'রিপোর্ট', 'doc'),
   ('review', 'অনুমোদন', 'check'),
+  ('questions', 'প্রশ্ন ও জবাব', 'chat'),
   ('team', 'কমিটি', 'shield'),
   ('help', 'নির্দেশিকা', 'book'),
 ];
@@ -65,6 +67,8 @@ class _FundBodyState extends State<_FundBody> with WidgetsBindingObserver {
   bool _busy = false, _more = false;
   (J?, J?)? _sheet; // (entry, preset)
   J? _detail;
+  (J?,)? _ask;
+  String? _openQuestion;
   PlanStart? _planStart;
   int _tick = 0;
   Timer? _poll;
@@ -133,6 +137,20 @@ class _FundBodyState extends State<_FundBody> with WidgetsBindingObserver {
     WidgetsBinding.instance.addPostFrameCallback((_) => _showTab());
   }
 
+  void _openAsk(J? about) => setState(() {
+        _detail = null;
+        _ask = (about,);
+      });
+
+  Future<void> _openEntry(String eid) async {
+    try {
+      final e = maps((await FundApi.entries(widget.id, {'id': eid}))['items']).firstOrNull;
+      if (e != null && mounted) setState(() => _detail = e);
+    } catch (e) {
+      notifyError(e);
+    }
+  }
+
   void _leave() {
     final nav = Navigator.of(context);
     nav.canPop() ? nav.pop() : nav.pushReplacement(MaterialPageRoute<void>(builder: (_) => const FundListPage()));
@@ -155,10 +173,12 @@ class _FundBodyState extends State<_FundBody> with WidgetsBindingObserver {
       reload: _refresh,
       go: _go,
       openEntry: ({preset, entry}) => setState(() => _sheet = (entry, preset)),
+      ask: _openAsk,
       myName: user?.name ?? '',
     );
     final event = scope.event, me = scope.me;
-    final pending = numOf(data['pending']).toInt();
+    final pending = numOf(data['pending']).toInt(), questions = numOf(data['questions']).toInt();
+    final badges = {'review': pending, 'questions': questions};
     final tabs = [
       for (final t in _tabs)
         if (t.$1 != 'review' || scope.manager) t.$1 == 'help' ? (t.$1, portalName(me), t.$3) : t,
@@ -197,7 +217,7 @@ class _FundBodyState extends State<_FundBody> with WidgetsBindingObserver {
                             child: hs([
                               Ic(icon, size: 16, c: _tab == key ? C.brand : C.muted),
                               T(label, s: 13.5, w: 600, c: _tab == key ? C.brand : C.muted),
-                              if (key == 'review' && pending > 0) badge(bn(pending), s: 10.5, lh: 16, r: 99, bg: tw('rose', 500), c: Colors.white, p: pd(6)),
+                              if ((badges[key] ?? 0) > 0) badge(bn(badges[key]), s: 10.5, lh: 16, r: 99, bg: tw('rose', 500), c: Colors.white, p: pd(6)),
                             ], gap: 6, min: true),
                           ),
                           if (_tab == key) Positioned(left: 8, right: 8, bottom: 0, child: box(null, h: 2.5, r: 3, bg: C.solid)),
@@ -233,7 +253,7 @@ class _FundBodyState extends State<_FundBody> with WidgetsBindingObserver {
                 BottomTabs([
                   for (final (key, label, icon) in tabs)
                     if (_bottom.contains(key)) NavItem(key, icon, key == 'home' ? 'হোম' : label, () => _go(key), active: _tab == key),
-                  NavItem('menu', 'menu', 'মেনু', () => setState(() => _more = true), active: !_bottom.contains(_tab), badge: scope.manager ? pending : 0),
+                  NavItem('menu', 'menu', 'মেনু', () => setState(() => _more = true), active: !_bottom.contains(_tab), badge: (scope.manager ? pending : 0) + questions),
                 ]),
             ],
           ),
@@ -253,7 +273,7 @@ class _FundBodyState extends State<_FundBody> with WidgetsBindingObserver {
                 ),
               ),
             ),
-          if (canWrite && media.viewInsets.bottom == 0 && !const {'items', 'help', 'plan'}.contains(_tab))
+          if (canWrite && media.viewInsets.bottom == 0 && !const {'items', 'help', 'plan', 'questions'}.contains(_tab))
             Positioned(
               right: 16,
               bottom: 76 + media.padding.bottom,
@@ -268,7 +288,7 @@ class _FundBodyState extends State<_FundBody> with WidgetsBindingObserver {
             onClose: () => setState(() => _more = false),
             heading: title,
             sections: [
-              ('এই তহবিল', [for (final (key, label, icon) in tabs) NavItem(key, icon, label, () => _go(key), active: _tab == key, badge: key == 'review' ? pending : 0)]),
+              ('এই তহবিল', [for (final (key, label, icon) in tabs) NavItem(key, icon, label, () => _go(key), active: _tab == key, badge: badges[key] ?? 0)]),
               (null, [NavItem('all', 'wallet', 'সব তহবিল', _leave)]),
             ],
           ),
@@ -283,6 +303,18 @@ class _FundBodyState extends State<_FundBody> with WidgetsBindingObserver {
                 _detail = null;
                 _sheet = (e, null);
               }),
+            ),
+          if (_ask != null)
+            AskSheet(
+              scope: scope,
+              about: _ask!.$1,
+              onClose: () => setState(() => _ask = null),
+              onSent: (qid) {
+                _ask = null;
+                _openQuestion = qid;
+                _go('questions');
+                _load();
+              },
             ),
           if (_sheet != null)
             EntrySheet(scope: scope, entry: _sheet!.$1, preset: _sheet!.$2, onClose: () => setState(() => _sheet = null), onSaved: _refresh),
@@ -307,6 +339,7 @@ class _FundBodyState extends State<_FundBody> with WidgetsBindingObserver {
       'cash' => one(CashTab(scope: scope)),
       'report' => one(ReportTab(scope: scope)),
       'review' => ReviewTab(key: const ValueKey('review'), scope: scope, tick: _tick, onOpen: open),
+      'questions' => one(QuestionsTab(scope: scope, tick: _tick, openId: _openQuestion, onOpened: () => _openQuestion = null, onOpenEntry: _openEntry, onChanged: _load)),
       'team' => one(TeamPanel(scope: scope)),
       'help' => one(Guide(me: scope.me, event: scope.event)),
       _ => SliverMainAxisGroup(key: const ValueKey('home'), slivers: [

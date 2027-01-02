@@ -67,7 +67,7 @@ String idOf(J x) => str(x['_id']);
 
 /// একটি তহবিলের পাতা থেকে ভেতরের অংশগুলোতে যা যায়।
 class FundScope {
-  FundScope({required this.id, required this.data, required this.reload, required this.go, required this.openEntry, required this.myName, this.loaded = true});
+  FundScope({required this.id, required this.data, required this.reload, required this.go, required this.openEntry, required this.ask, required this.myName, this.loaded = true});
 
   final String id;
   final J data;
@@ -76,6 +76,9 @@ class FundScope {
 
   /// নতুন লেনদেন (preset) বা বদল (entry)
   final void Function({J? preset, J? entry}) openEntry;
+
+  /// প্রশ্নের ফর্ম খোলা; প্রসঙ্গ না দিলে ফর্মেই বাছা যায়
+  final void Function(J? about) ask;
   final String myName;
   final bool loaded;
 

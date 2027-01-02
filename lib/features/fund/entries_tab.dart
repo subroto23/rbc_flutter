@@ -4,6 +4,7 @@ import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:rbc_flutter_professional/features/fund/admin_tools.dart';
 import 'package:rbc_flutter_professional/features/fund/common.dart';
+import 'package:rbc_flutter_professional/features/fund/questions.dart';
 import 'package:rbc_flutter_professional/features/fund/history.dart';
 import 'package:rbc_flutter_professional/features/fund/shell.dart';
 
@@ -386,12 +387,14 @@ class _EntryDetailState extends State<EntryDetail> {
       (status == 'rejected' ? 'বাতিল করেছেন' : 'অনুমোদন দিয়েছেন', mapOf(e['approvedBy'])['name']),
     ].where((r) => truthy(r.$2)).toList();
     final red = tw('rose', 600);
+    final approved = status == null || status == 'approved';
     return Sheet(
       onClose: widget.onClose,
       title: 'লেনদেনের বিস্তারিত',
-      footer: !(canEdit || scope.manager || admin)
+      footer: !(canEdit || scope.manager || admin || approved)
           ? null
           : wr([
+              if (approved) Btn.soft('প্রশ্ন করুন', icon: 'chat', iconSize: 16, r: 8, onTap: () => scope.ask(aboutEntry(e, entryTitle(e)))),
               if (admin && !truthy(e['linked']))
                 Btn.soft('মুছুন', busy: _busy, r: 8, c: red, onTap: () async {
                   final done = await adminRun(

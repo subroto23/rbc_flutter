@@ -194,6 +194,79 @@ void main() {
     }, noList: true), isEmpty);
   });
 
+  testWidgets('a viewer asks about one entry and the team answers without seeing who asked', (t) async {
+    final sent = <(String, String, Object?)>[];
+    Map<String, Object?>? q;
+    (int, Object?) Function(RequestOptions) server(String who) => (o) {
+          final p = o.path.split('/funds/').last, team = who == 'mgr';
+          Map<String, Object?> seen() => {...q!, 'mine': !team};
+          if (p.contains('/questions')) {
+            if (o.method != 'GET') sent.add((o.method, p.split('/').skip(1).join('/'), o.data));
+            if (o.method == 'GET') return (200, {'payload': {'team': team, 'items': [if (q != null) seen()]}});
+            final body = o.data as Map;
+            if (p.endsWith('/questions')) {
+              final about = body['about'] as Map;
+              q = {
+                '_id': 'q1', 'kind': body['kind'], 'status': 'waiting', 'unread': false, 'createdAt': '2027-01-02T08:00:00Z', 'updatedAt': '2027-01-02T08:00:00Z',
+                'about': {...about, 'title': 'গোপাল সরকার', 'entryKind': 'income', 'amount': 250, 'date': '2027-01-01'},
+                'messages': [{'_id': 'm1', 'side': 'asker', 'text': body['text'], 'at': '2027-01-02T08:00:00Z'}],
+              };
+              return (201, {'payload': seen()});
+            }
+            if (p.endsWith('/messages')) {
+              q!['status'] = 'answered';
+              q!['messages'] = [...q!['messages']! as List, {'_id': 'm2', 'side': 'team', 'text': body['text'], 'at': '2027-01-02T08:05:00Z', 'by': {'name': 'রিপন দাস', 'role': 'ম্যানেজার'}}];
+            }
+            return (200, {'payload': seen()});
+          }
+          if (p.contains('/plan')) return (200, {'payload': {'items': [], 'can': {}}});
+          if (p.contains('/entries')) return (200, {'payload': {'items': ((fund[who] as Map)['payload'] as Map)['recent'], 'total': 18, 'sum': 0}});
+          final data = jsonDecode(jsonEncode(fund[who])) as Map;
+          (data['payload'] as Map)['questions'] = q == null ? 0 : 1;
+          return (200, data);
+        };
+    Future<void> tap(Finder f) async {
+      await t.ensureVisible(f);
+      await t.pump();
+      await t.tap(f);
+      for (var i = 0; i < 6; i++) {
+        await t.pump(const Duration(milliseconds: 200));
+      }
+    }
+
+    Future<void> start(String who, String role) async {
+      ApiClient.instance.cache.clear();
+      await open(t, server(who), role);
+      t.view.physicalSize = const Size(700, 2400);
+      await t.pump();
+    }
+
+    await start('vill', 'villagers');
+    await tap(find.text('লেনদেন').first);
+    await tap(find.text('গোপাল সরকার').first);
+    await tap(find.text('প্রশ্ন করুন').last);
+    expect(find.textContaining('আপনার নাম কেউ দেখবেন না'), findsOneWidget);
+    await tap(find.text('আপত্তি আছে'));
+    await type(t, 'কোথায় ভুল মনে হচ্ছে, লিখুন', 'টাকা কম লেখা হয়েছে?');
+    await tap(find.text('ম্যানেজারকে পাঠান'));
+    expect(sent.single.$2, 'questions');
+    expect(sent.single.$3, {'kind': 'claim', 'about': {'type': 'entry', 'id': '6b37b4e43d4b19ac3aed2d0f'}, 'text': 'টাকা কম লেখা হয়েছে?'});
+    expect(find.text('আপনি (নাম গোপন)'), findsOneWidget);
+    await close(t);
+
+    await start('mgr', 'rbc');
+    await tap(find.textContaining('দেখে জবাব দিন'));
+    await tap(find.textContaining('টাকা কম লেখা হয়েছে?'));
+    expect(find.text('নাম গোপন'), findsOneWidget);
+    expect(find.text('✓ উত্তর পেয়েছি, শেষ করুন'), findsNothing, reason: 'only the asker ends it');
+    await type(t, 'জবাব লিখুন', 'দেখে ঠিক করছি');
+    await tap(find.text('পাঠান'));
+    expect(sent.last.$2, 'questions/q1/messages');
+    expect(sent.last.$3, {'text': 'দেখে ঠিক করছি'});
+    expect(find.text('রিপন দাস · ম্যানেজার'), findsOneWidget);
+    await close(t);
+  });
+
   test('fund links open the native pages', () {
     expect(nativeScreen('https://rbcweb.site/fund/abc#cash'), isA<FundPage>().having((p) => p.id, 'id', 'abc').having((p) => p.tab, 'tab', 'cash'));
     expect(nativeScreen('https://evil.com/fund'), isNull);

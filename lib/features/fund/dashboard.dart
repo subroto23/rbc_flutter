@@ -34,7 +34,7 @@ class _GlanceState extends State<Glance> {
   @override
   Widget build(BuildContext context) {
     final scope = widget.scope, t = scope.totals, event = scope.event, go = scope.go, openPlan = widget.openPlan;
-    final pending = numOf(scope.data['pending']).toInt();
+    final pending = numOf(scope.data['pending']).toInt(), questions = numOf(scope.data['questions']).toInt();
     final income = numOf(t['income']), expense = numOf(t['expense']), budget = numOf(t['budget']), pledged = numOf(t['pledged']);
     final open = !scope.locked && (event['status'] != 'closed' || scope.manager);
     final boss = open && scope.manager, team = open && scope.member;
@@ -50,6 +50,7 @@ class _GlanceState extends State<Glance> {
       ('ledger', 'লেনদেন', tw('indigo', 600), () => go('entries'), 0),
       ('wallet', 'কার হাতে', tw('teal', 600), () => go('cash'), 0),
       ('doc', 'রিপোর্ট', tw('slate', 600), () => go('report'), 0),
+      ('chat', 'প্রশ্ন করুন', const Color(0xFF1D4ED8), () => scope.ask(null), 0),
       if (scope.manager) ('check', 'অনুমোদন', tw('orange', 500), () => go('review'), pending),
       ('calendar', 'আয়োজন', tw('fuchsia', 600), () => openPlan('today'), 0),
       if (boss) ('clock', 'কর্মসূচি যোগ', tw('pink', 600), () => openPlan('program', true), 0),
@@ -114,6 +115,24 @@ class _GlanceState extends State<Glance> {
             r: 12,
             bd: dl(tw('amber', 300), tw('amber', 500, .4)),
             bg: tint('amber'),
+            p: pd(14, 12),
+          ),
+        ),
+      if (questions > 0)
+        Tap(
+          onTap: () => go('questions'),
+          child: box(
+            hs([
+              iconBox('chat', r: 8, bg: const Color(0xFF1D4ED8), c: Colors.white),
+              ex(TR([
+                b(scope.member ? 'হিসাব নিয়ে ${bn(questions)}টি নতুন বার্তা' : 'আপনার প্রশ্নের জবাব এসেছে'),
+                sp(scope.member ? '\nদেখে জবাব দিন' : '\nদেখতে চাপুন', c: C.muted),
+              ], s: 14)),
+              const Ic('arrowRight', size: 18),
+            ], gap: 12),
+            r: 12,
+            bd: C.line,
+            bg: C.surface,
             p: pd(14, 12),
           ),
         ),

@@ -47,6 +47,10 @@ void main() {
     expect((await dio.get<Map<String, dynamic>>('/a')).data!['list'], [1]);
   });
 
+  test('তহবিলের প্রশ্ন ও জবাব কখনো রাখা হয় না', () async {
+    expect([await get('/api/v1/funds/1/questions'), await get('/api/v1/funds/1/questions')], [1, 2]);
+  });
+
   test('কিছু লেখা হলে, সময় পেরোলে বা রিফ্রেশে নতুন আসে', () async {
     expect(await get('/a'), 1);
     await dio.post<dynamic>('/a');

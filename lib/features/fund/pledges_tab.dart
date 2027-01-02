@@ -3,6 +3,7 @@ import 'package:rbc_flutter_professional/core/config/app_config.dart';
 import 'package:rbc_flutter_professional/features/fund/admin_tools.dart';
 import 'package:rbc_flutter_professional/features/fund/common.dart';
 import 'package:rbc_flutter_professional/features/fund/pronami_board.dart';
+import 'package:rbc_flutter_professional/features/fund/questions.dart';
 import 'package:rbc_flutter_professional/features/fund/unlisted_chada.dart';
 import 'package:rbc_flutter_professional/features/site/open_link.dart';
 import 'package:share_plus/share_plus.dart';
@@ -60,6 +61,7 @@ class _PledgesTabState extends State<PledgesTab> {
       setHolder: linked == null ? null : (pid, pay, holder) => FundApi.pledgePayHolder(id, pid, pay, holder),
       remove: (pid) => FundApi.removePledge(id, pid),
       collect: (p) => scope.openEntry(preset: {'kind': 'income', 'source': 'chada', 'pledgeId': idOf(p), 'party': p['name']}),
+      ask: (p) => scope.ask(aboutPledge(p)),
     );
 
     return PronamiBoard(
