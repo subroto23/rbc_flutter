@@ -1,6 +1,7 @@
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:rbc_flutter_professional/core/theme/app_colors.dart';
+import 'package:rbc_flutter_professional/ui/photo.dart';
 
 class AppNetworkImage extends StatelessWidget {
   AppNetworkImage({
@@ -32,7 +33,7 @@ class AppNetworkImage extends StatelessWidget {
         height: height,
         width: width,
         fit: fit,
-        placeholder: (_, __) => _placeholder(),
+        placeholder: (_, __) => SizedBox(height: height, width: width, child: const PhotoSkeleton()),
         errorWidget: (_, __, ___) => _placeholder(),
       ),
     );
@@ -51,6 +52,9 @@ class AppNetworkImage extends StatelessWidget {
     );
   }
 }
+
+/// Google-এর প্রোফাইল ছবির ঠিকানায় মাপ লেখা থাকে (s96-c); বড় করে দেখতে বড় মাপেরটি
+String bigPhoto(Object? url) => '${url ?? ''}'.replaceFirstMapped(RegExp(r'(googleusercontent\.com/.*)=s\d+(-c)?$'), (m) => '${m[1]}=s800');
 
 class AppNetworkAvatar extends StatelessWidget {
   const AppNetworkAvatar({super.key, required this.url, this.size = 48});

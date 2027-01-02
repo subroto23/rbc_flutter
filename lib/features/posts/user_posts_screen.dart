@@ -5,6 +5,7 @@ import 'package:rbc_flutter_professional/core/services/api_client.dart';
 import 'package:rbc_flutter_professional/features/auth/auth_controller.dart';
 import 'package:rbc_flutter_professional/features/posts/post_api.dart';
 import 'package:rbc_flutter_professional/features/posts/post_card.dart';
+import 'package:rbc_flutter_professional/features/site/web_bits.dart';
 import 'package:rbc_flutter_professional/shared/widgets/loading_view.dart';
 
 class UserPostsScreen extends StatefulWidget {
@@ -15,7 +16,7 @@ class UserPostsScreen extends StatefulWidget {
 }
 
 class _UserPostsScreenState extends State<UserPostsScreen> {
-  Future<List<dynamic>>? future;
+  Future<List<Map<String, dynamic>>>? future;
 
   @override
   void didChangeDependencies() {
@@ -31,17 +32,18 @@ class _UserPostsScreenState extends State<UserPostsScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(title: const Text('আপনার পোস্টসমূহ'), actions: const [MenuButton()]),
-      body: FutureBuilder<List<dynamic>>(
+      body: FutureBuilder<List<Map<String, dynamic>>>(
         future: future,
         builder: (context, snapshot) {
           if (snapshot.connectionState == ConnectionState.waiting) return const LoadingView();
+          if (snapshot.hasError) return ListView(padding: const EdgeInsets.all(14), children: [loadFailed(snapshot.error!, reload)]);
           final posts = snapshot.data ?? [];
           if (posts.isEmpty) return const EmptyView();
           return ListView.builder(
-            padding: const EdgeInsets.all(14),
+            padding: const EdgeInsets.all(12),
             itemCount: posts.length,
             itemBuilder: (_, i) => PostCard(
-              post: Map<String, dynamic>.from(posts[i] as Map),
+              post: posts[i],
               canDelete: true,
               onChanged: reload,
             ),

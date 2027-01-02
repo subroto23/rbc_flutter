@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
+import 'package:rbc_flutter_professional/ui/photo.dart';
 import 'package:rbc_flutter_professional/features/shell/app_menu.dart';
 import 'package:rbc_flutter_professional/core/services/app_action_service.dart';
 import 'package:rbc_flutter_professional/core/services/panjika_notify.dart';
@@ -37,7 +38,7 @@ class ProfileScreen extends StatelessWidget {
             highlight: true,
             child: Row(
               children: [
-                AppNetworkAvatar(url: user?.photo ?? '', size: 82),
+                TapPhoto(bigPhoto(user?.photo), child: AppNetworkAvatar(url: user?.photo ?? '', size: 82)),
                 const SizedBox(width: 16),
                 Expanded(
                   child: Column(

@@ -1,3 +1,4 @@
+import 'package:rbc_flutter_professional/ui/photo.dart';
 import 'package:rbc_flutter_professional/ui/colors.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 
@@ -215,7 +216,7 @@ class PersonDetailsScreen extends StatelessWidget {
           Stack(
             alignment: Alignment.bottomRight,
             children: [
-              CircleAvatar(
+              TapPhoto(person.profileImage, child: CircleAvatar(
                 radius: 60,
                 backgroundColor: Colors.white24,
                 child: CircleAvatar(
@@ -232,7 +233,7 @@ class PersonDetailsScreen extends StatelessWidget {
                         )
                       : null,
                 ),
-              ),
+              )),
               if (person.bloodGroup != null && person.bloodGroup!.isNotEmpty)
                 Container(
                   padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),

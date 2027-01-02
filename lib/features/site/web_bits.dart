@@ -2,6 +2,7 @@ import 'dart:ui' as ui;
 
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
+import 'package:rbc_flutter_professional/ui/photo.dart';
 import 'package:rbc_flutter_professional/features/fund/common.dart';
 import 'package:rbc_flutter_professional/features/fund/shell.dart';
 import 'package:rbc_flutter_professional/shared/widgets/pull_refresh.dart';
@@ -111,7 +112,7 @@ class FitImage extends StatelessWidget {
           ),
         ),
       ),
-      CachedNetworkImage(imageUrl: url, fit: BoxFit.contain, fadeInDuration: const Duration(milliseconds: 200), errorWidget: (_, __, ___) => none),
+      CachedNetworkImage(imageUrl: url, fit: BoxFit.contain, fadeInDuration: const Duration(milliseconds: 260), placeholder: (_, __) => const PhotoSkeleton(), errorWidget: (_, __, ___) => none),
     ]);
   }
 }

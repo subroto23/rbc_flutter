@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:rbc_flutter_professional/ui/photo.dart';
 import 'package:rbc_flutter_professional/core/config/app_config.dart';
 import 'package:rbc_flutter_professional/features/fund/common.dart';
 import 'package:rbc_flutter_professional/features/news/news_data.dart';
@@ -73,7 +74,7 @@ class _NewsScreenState extends State<NewsScreen> {
           ),
           if (truthy(post['image'])) ...[
             gapH(24),
-            ClipRRect(borderRadius: BorderRadius.circular(16), child: AspectRatio(aspectRatio: 1.6, child: FitImage(post['image']))),
+            ClipRRect(borderRadius: BorderRadius.circular(12), child: WholePhoto(str(post['image']).trim())),
             gapH(8),
             T('ছবি: $author', s: 12, c: C.muted, align: TextAlign.center),
           ],

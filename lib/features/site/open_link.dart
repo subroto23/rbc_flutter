@@ -9,6 +9,7 @@ import 'package:rbc_flutter_professional/features/fund/fund_page.dart';
 import 'package:rbc_flutter_professional/features/news/news_list.dart';
 import 'package:rbc_flutter_professional/features/news/news_page.dart';
 import 'package:rbc_flutter_professional/features/panjika/panjika_page.dart';
+import 'package:rbc_flutter_professional/features/posts/post_page.dart';
 import 'package:rbc_flutter_professional/features/site/more_screens.dart';
 import 'package:rbc_flutter_professional/features/site/site_page.dart';
 import 'package:rbc_flutter_professional/features/suchi/suchi_list.dart';
@@ -31,6 +32,7 @@ Widget? nativeScreen(String pathOrUrl) {
     ['posts', 'all', 'page', final n] => NewsListScreen(page: int.tryParse(n) ?? 1),
     ['posts', 'all'] => NewsListScreen(q: uri.queryParameters['q'] ?? ''),
     ['post', 'view', final id] => NewsScreen(id: id),
+    ['post', final id] when RegExp(r'^[0-9a-f]{24}$').hasMatch(id) => PostScreen(id, comments: uri.queryParameters['comments'] == '1'),
     ['videos', final slug] when videos.any((v) => v.slug == slug) => VideoScreen(videos.firstWhere((v) => v.slug == slug), at: int.tryParse(uri.queryParameters['t'] ?? '') ?? 0),
     ['videos', ...] => const VideosScreen(),
     ['weather'] => const WeatherScreen(),

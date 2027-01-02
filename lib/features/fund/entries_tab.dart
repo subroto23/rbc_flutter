@@ -2,11 +2,11 @@ import 'dart:async';
 
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
+import 'package:rbc_flutter_professional/ui/photo.dart';
 import 'package:rbc_flutter_professional/features/fund/admin_tools.dart';
 import 'package:rbc_flutter_professional/features/fund/common.dart';
 import 'package:rbc_flutter_professional/features/fund/questions.dart';
 import 'package:rbc_flutter_professional/features/fund/history.dart';
-import 'package:rbc_flutter_professional/features/fund/shell.dart';
 
 String _or(List<Object?> options) => str(options.firstWhere(truthy, orElse: () => ''));
 
@@ -427,9 +427,9 @@ class _EntryDetailState extends State<EntryDetail> {
         if (truthy(e['note'])) box(T(str(e['note']), s: 14), mg: po(t: 12), bg: C.lineA(.35), r: 12, p: pa(12)),
         if (truthy(e['receipt']))
           Tap(
-            onTap: () => openOutside(str(e['receipt'])),
+            onTap: () => openPhotos(context, [str(e['receipt'])]),
             child: box(
-              ConstrainedBox(constraints: const BoxConstraints(maxHeight: 288), child: CachedNetworkImage(imageUrl: str(e['receipt']), fit: BoxFit.contain, errorWidget: (_, __, ___) => const Empty('রশিদের ছবি আনা যায়নি'))),
+              ConstrainedBox(constraints: const BoxConstraints(maxHeight: 288), child: CachedNetworkImage(imageUrl: str(e['receipt']), fit: BoxFit.contain, placeholder: (_, __) => const SizedBox(height: 200, child: PhotoSkeleton()), errorWidget: (_, __, ___) => const Empty('রশিদের ছবি আনা যায়নি'))),
               mg: po(t: 12),
               bd: C.line,
               r: 8,

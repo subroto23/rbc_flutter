@@ -1,561 +1,189 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'package:rbc_flutter_professional/core/config/app_config.dart';
 import 'package:rbc_flutter_professional/core/services/api_client.dart';
 import 'package:rbc_flutter_professional/core/theme/app_colors.dart';
-import 'package:rbc_flutter_professional/core/utils/date_formatter.dart';
 import 'package:rbc_flutter_professional/features/auth/auth_controller.dart';
+import 'package:rbc_flutter_professional/features/posts/comments_sheet.dart';
+import 'package:rbc_flutter_professional/features/posts/link_card.dart';
 import 'package:rbc_flutter_professional/features/posts/post_api.dart';
 import 'package:rbc_flutter_professional/shared/widgets/app_network_image.dart';
-import 'package:rbc_flutter_professional/shared/widgets/pro_card.dart';
+import 'package:rbc_flutter_professional/ui/photo.dart';
+import 'package:rbc_flutter_professional/features/fund/common.dart';
+import 'package:share_plus/share_plus.dart';
 
-/// ভাঁজ করা পোস্টে যতটুকু দেখা যায়: ৪ লাইন বা ১৫০ অক্ষর (যুক্তাক্ষর মাঝখানে ভাঙে না)
-String shortPost(String text) => text.split('\n').take(4).join('\n').characters.take(150).toString().trim();
+/// ভাঁজ করা পোস্টে যতটুকু দেখা যায়: ৫ লাইন বা ২২০ অক্ষর (যুক্তাক্ষর মাঝখানে ভাঙে না)
+String shortPost(String text) => text.split('\n').take(5).join('\n').characters.take(220).toString().trim();
 
+/// একটি পোস্ট: লেখা, পোল/কুইজ, ছবি, লিংক, তারপর লাইক, কমেন্ট, শেয়ার।
+/// লাইক ও কমেন্ট [post]-এর ভেতরেই বদলায়, তাই স্ক্রল করে ফিরলেও ঠিক থাকে, তালিকা আবার আনতে হয় না।
 class PostCard extends StatefulWidget {
-const PostCard({
-super.key,
-required this.post,
-this.canDelete = false,
-this.onChanged,
-});
+  const PostCard({super.key, required this.post, this.canDelete = false, this.onChanged, this.whole = false, this.openComment = false});
 
-final Map<String, dynamic> post;
+  final Map<String, dynamic> post;
   final bool canDelete;
+
+  /// পোস্ট মোছা হলে
   final VoidCallback? onChanged;
+
+  /// নিজের পাতায়: লেখা ভাঁজ হয় না
+  final bool whole;
+
+  /// খোলার সাথে সাথে কমেন্ট দেখানো (বিজ্ঞপ্তি থেকে এলে)
+  final bool openComment;
 
   @override
   State<PostCard> createState() => _PostCardState();
+}
+
+class _PostCardState extends State<PostCard> {
+  bool _open = false, _liking = false, _deleting = false, _deleted = false;
+
+  Map<String, dynamic> get post => widget.post;
+  List<dynamic> get _likes => post['likes'] is List ? post['likes'] as List : const [];
+  int get _comments => post['comments'] is List ? (post['comments'] as List).length : 0;
+
+  @override
+  void initState() {
+    super.initState();
+    if (widget.openComment) WidgetsBinding.instance.addPostFrameCallback((_) => mounted ? _showComments() : null);
+  }
+
+  @override
+  void didUpdateWidget(PostCard old) {
+    super.didUpdateWidget(old);
+    if (old.post['_id'] != post['_id']) _open = _liking = _deleting = _deleted = false;
+  }
+
+  void _showComments() => openComments(context, post, () {
+        if (mounted) setState(() {});
+      });
+
+  Future<void> _like() async {
+    final user = context.read<AuthController>().user;
+    if (_liking) return;
+    if (user == null) {
+      notifyError('লাইক দিতে আগে লগইন করুন');
+      return;
     }
+    final target = post, before = _likes;
+    setState(() {
+      target['likes'] = before.contains(user.email) ? [for (final x in before) if (x != user.email) x] : [...before, user.email];
+      _liking = true;
+    });
+    try {
+      await PostApi(ApiClient.instance).reaction({'postId': target['_id'], 'email': user.email}, user.token);
+    } catch (e) {
+      target['likes'] = before;
+      if (mounted) notifyError(e);
+    } finally {
+      if (mounted) setState(() => _liking = false);
+    }
+  }
 
-    class _PostCardState extends State<PostCard> {
-      late Map<String, dynamic> post;
+  void _share() {
+    final text = shortPost(postText(post['post']));
+    Share.share([if (text.isNotEmpty) text, '${AppConfig.websiteUrl}/post/${post['_id']}'].join('\n\n'));
+  }
 
-        bool expanded = false;
-        bool showComment = false;
-        bool busy = false;
-        bool deleted = false;
+  Future<void> _delete() async {
+    final user = context.read<AuthController>().user;
+    if (user == null || _deleting || !await confirmAction(title: 'পোস্টটি মুছবেন?', text: 'মুছলে আর ফেরত আনা যাবে না।', confirmText: 'হ্যাঁ, মুছুন')) return;
+    if (!mounted) return;
+    setState(() => _deleting = true);
+    try {
+      await PostApi(ApiClient.instance).deletePost('${post['_id']}', user.token);
+      if (!mounted) return;
+      setState(() => _deleted = true);
+      widget.onChanged?.call();
+    } catch (e) {
+      if (mounted) notifyError(e);
+    } finally {
+      if (mounted) setState(() => _deleting = false);
+    }
+  }
 
-        final comment = TextEditingController();
+  @override
+  Widget build(BuildContext context) {
+    if (_deleted) return const SizedBox.shrink();
+    final user = context.watch<AuthController>().user;
+    // সার্ভারের নিয়মেই: অ্যাডমিন ও মডারেটর যেকোনো পোস্ট সরাতে পারেন
+    final canDelete = widget.canDelete || const ['admin', 'moderator'].contains(user?.role) || user != null && post['email'] == user.email;
+    final liked = user != null && _likes.contains(user.email);
+    final written = postText(post['post']), image = str(post['image']).trim(), link = firstLink(written);
+    final text = link == null ? written : withoutCardLink(written), short = shortPost(text);
+    final long = !widget.whole && short.length < text.length - 20;
+    final name = str(post['creatorName']).isEmpty ? 'সদস্য' : str(post['creatorName']);
 
-        @override
-        void initState() {
-        super.initState();
-        post = Map<String, dynamic>.from(widget.post);
-          }
+    return box(
+      vs([
+        Padding(
+          padding: po(l: 14, r: canDelete ? 4 : 14, t: 12),
+          child: hs([
+            TapPhoto(bigPhoto(post['creatorImage']), child: AppNetworkAvatar(url: str(post['creatorImage']), size: 42)),
+            ex(vs([
+              T(name, s: 15, lh: 21, w: 600, max: 1),
+              T(ago(post['date']), s: 13, lh: 18, c: C.muted),
+            ])),
+            if (canDelete)
+              PopupMenuButton<int>(
+                enabled: !_deleting,
+                tooltip: 'আরও',
+                color: C.surface,
+                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10), side: BorderSide(color: C.line)),
+                icon: Icon(Icons.more_horiz_rounded, color: C.muted),
+                onSelected: (_) => _delete(),
+                itemBuilder: (_) => [PopupMenuItem(value: 0, child: hs([Ic('trash', size: 18, c: C.danger), T('পোস্ট মুছুন', s: 15, c: C.danger)], gap: 10, min: true))],
+              ),
+          ], gap: 10),
+        ),
+        if (text.isNotEmpty)
+          Padding(
+            padding: po(l: 14, r: 14, t: 10),
+            child: vs([
+              LinkText(long && !_open ? '$short…' : text, style: ts(16, lh: 24.5)),
+              if (long) Tap(onTap: () => setState(() => _open = !_open), child: Padding(padding: pd(0, 4), child: T(_open ? 'কম দেখুন' : 'আরও পড়ুন', s: 14, lh: 20, w: 600, c: C.muted))),
+            ], x: left),
+          ),
+        // পোল ও কুইজ এখানে বসে
+        if (image.isNotEmpty) Padding(padding: po(t: 12), child: WholePhoto(image)),
+        if (link != null) Padding(padding: po(l: 14, r: 14, t: 12), child: LinkCard(link, small: image.isNotEmpty)),
+        if (_likes.isNotEmpty || _comments > 0)
+          Padding(
+            padding: po(l: 14, r: 14, t: 10),
+            child: hs([
+              ex(T(_likes.isEmpty ? '' : '${bn(_likes.length)} জন লাইক করেছেন', s: 13, lh: 20, c: C.muted)),
+              if (_comments > 0) Tap(onTap: _showComments, child: T('${bn(_comments)}টি কমেন্ট', s: 13, lh: 20, c: C.muted)),
+            ], gap: 12),
+          ),
+        box(
+          hs([
+            _act(liked ? Icons.thumb_up_alt_rounded : Icons.thumb_up_alt_outlined, 'লাইক', _like, on: liked),
+            _act(Icons.chat_bubble_outline_rounded, 'কমেন্ট', _showComments),
+            _act(Icons.share_outlined, 'শেয়ার', _share),
+          ]),
+          mg: po(l: 14, r: 14, t: 10),
+          p: pd(0, 2),
+          border: topLine(),
+        ),
+      ]),
+      mg: po(b: 12),
+      bg: RbcColors.sheet,
+      bd: C.line,
+      r: 12,
+      clip: true,
+    );
+  }
 
-          @override
-          void didUpdateWidget(covariant PostCard oldWidget) {
-          super.didUpdateWidget(oldWidget);
-
-          if (oldWidget.post['_id'] != widget.post['_id']) {
-          post = Map<String, dynamic>.from(widget.post);
-            expanded = false;
-            showComment = false;
-            busy = false;
-            deleted = false;
-            }
-            }
-
-            @override
-            void dispose() {
-            comment.dispose();
-            super.dispose();
-            }
-
-            List<dynamic> get comments {
-              return post['comments'] is List ? List<dynamic>.from(post['comments']) : [];
-                }
-
-                List<dynamic> get likes {
-                  return post['likes'] is List ? List<dynamic>.from(post['likes']) : [];
-                    }
-
-                    @override
-                    Widget build(BuildContext context) {
-                    if (deleted) return const SizedBox.shrink();
-
-                    final auth = context.watch<AuthController>();
-                      final user = auth.user;
-                      // সার্ভারের নিয়মেই: অ্যাডমিন ও মডারেটর যেকোনো পোস্ট সরাতে পারেন
-                      final canDelete = widget.canDelete || const ['admin', 'moderator'].contains(user?.role);
-
-                      final currentComments = comments;
-                      final currentLikes = likes;
-                      final liked = currentLikes.contains(user?.email);
-                      final text = '${post['post'] ?? ''}'.replaceAll(r'\n', '\n');
-
-                      // Facebook Style Text Logic
-                      final isLongText = text.length > 150 || '\n'.allMatches(text).length > 3;
-                      final displayText = (isLongText && !expanded)
-                      ? '${shortPost(text)}...'
-                      : text;
-
-                      return Padding(
-                      padding: const EdgeInsets.only(bottom: 12),
-                      child: ProCard(
-                      // ProCard এর ভেতরে ডিফল্ট প্যাডিং থাকলে তা রিমুভ করে নিজের মতো সাজাতে পারেন,
-                      // আপাতত স্ট্যান্ডার্ড গ্যাপ রাখা হলো।
-                      child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                      // --- HEADER (Profile Info) ---
-                      Row(
-                      crossAxisAlignment: CrossAxisAlignment.center,
-                      children: [
-                      AppNetworkAvatar(
-                      url: '${post['creatorImage'] ?? ''}',
-                      size: 44,
-                      ),
-                      const SizedBox(width: 10),
-                      Expanded(
-                      child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                      Text(
-                      '${post['creatorName'] ?? ''}',
-                      style: TextStyle(
-                      color: RbcColors.primary,
-                      fontSize: 16,
-                      fontWeight: FontWeight.bold,
-                      ),
-                      ),
-                      const SizedBox(height: 2),
-                      Row(
-                      children: [
-                      Text(
-                      DateFormatter.bdt(post['date']),
-                      style: TextStyle(
-                      color: RbcColors.primary.withOpacity(.6),
-                      fontSize: 12,
-                      ),
-                      ),
-                      const SizedBox(width: 4),
-                      Icon(
-                      Icons.public,
-                      size: 12,
-                      color: RbcColors.primary.withOpacity(.6),
-                      ),
-                      ],
-                      ),
-                      ],
-                      ),
-                      ),
-                      if (canDelete)
-                      IconButton(
-                      onPressed: busy ? null : () => _delete(context),
-                      icon: Icon(
-                      Icons.more_horiz_rounded, // Facebook style 3-dots
-                      color: RbcColors.primary.withOpacity(.7),
-                      ),
-                      ),
-                      ],
-                      ),
-
-                      const SizedBox(height: 12),
-
-                      // --- POST CAPTION ---
-                      if (text.isNotEmpty) ...[
-                      Text(
-                      displayText,
-                      textAlign: TextAlign.start,
-                      style: TextStyle(
-                      color: RbcColors.primary,
-                      fontSize: 15,
-                      height: 1.4,
-                      ),
-                      ),
-                      if (isLongText)
-                GestureDetector(
-                  onTap: () => setState(() => expanded = !expanded),
-                  child: Padding(
-                    padding: const EdgeInsets.only(top: 2),
-                    child: Text(
-                      expanded ? 'সংক্ষিপ্ত করুন' : 'আরও পড়ুন',
-                      style: const TextStyle(
-                        color: Color(0xFF0866FF), // ফেসবুকের অরিজিনাল ব্লু (Blue) কালার
-                        fontWeight: FontWeight.w600, // সেমি-বোল্ড, যাতে একটু হাইলাইট হয়
-                        fontSize: 15,
-                      ),
-                    ),
-                  ),
-                ),
-                      const SizedBox(height: 12),
-                      ],
-
-                      // --- POST IMAGE ---
-                      if ('${post['image'] ?? ''}'.isNotEmpty) ...[
-                      AppNetworkImage(
-                      url: '${post['image']}',
-                      height: 250, // একটু বড় করা হয়েছে প্রফেশনাল লুকের জন্য
-                      width: double.infinity,
-                      radius: 8, // Facebook এর ছবিগুলো সাধারণত চারকোনা বা সামান্য রাউন্ড হয়
-                      ),
-                      const SizedBox(height: 12),
-                      ],
-
-                      // --- LIKES & COMMENTS COUNTER ---
-                      if (currentLikes.isNotEmpty || currentComments.isNotEmpty) ...[
-                      Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                      if (currentLikes.isNotEmpty)
-                      Row(
-                      children: [
-                      Container(
-                      padding: const EdgeInsets.all(4),
-                      decoration: const BoxDecoration(
-                      color: RbcColors.accent,
-                      shape: BoxShape.circle,
-                      ),
-                      child: const Icon(
-                      Icons.thumb_up_rounded,
-                      size: 12,
-                      color: Colors.white,
-                      ),
-                      ),
-                      const SizedBox(width: 6),
-                      Text(
-                      '${currentLikes.length}',
-                      style: TextStyle(
-                      color: RbcColors.primary.withOpacity(.7),
-                      fontSize: 14,
-                      ),
-                      ),
-                      ],
-                      )
-                      else
-                      const SizedBox.shrink(),
-                      if (currentComments.isNotEmpty)
-                      Text(
-                      '${currentComments.length} কমেন্ট',
-                      style: TextStyle(
-                      color: RbcColors.primary.withOpacity(.7),
-                      fontSize: 14,
-                      ),
-                      ),
-                      ],
-                      ),
-                      const SizedBox(height: 8),
-                      Divider(height: 1, color: RbcColors.primary.withOpacity(.1)),
-                      ],
-
-                      // --- ACTION BUTTONS (LIKE / COMMENT) ---
-                      Padding(
-                      padding: const EdgeInsets.symmetric(vertical: 4),
-                      child: Row(
-                      children: [
-                      Expanded(
-                      child: InkWell(
-                      onTap: busy ? null : () => _react(context),
-                      borderRadius: BorderRadius.circular(8),
-                      child: Padding(
-                      padding: const EdgeInsets.symmetric(vertical: 8),
-                      child: Row(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                      Icon(
-                      liked
-                      ? Icons.thumb_up_alt_rounded
-                      : Icons.thumb_up_alt_outlined,
-                      color: liked ? RbcColors.accent : RbcColors.primary.withOpacity(.7),
-                      size: 20,
-                      ),
-                      const SizedBox(width: 6),
-                      Text(
-                      'লাইক',
-                      style: TextStyle(
-                      color: liked ? RbcColors.accent : RbcColors.primary.withOpacity(.7),
-                      fontWeight: FontWeight.bold,
-                      fontSize: 14,
-                      ),
-                      ),
-                      ],
-                      ),
-                      ),
-                      ),
-                      ),
-                      Expanded(
-                      child: InkWell(
-                      onTap: () => setState(() => showComment = !showComment),
-                      borderRadius: BorderRadius.circular(8),
-                      child: Padding(
-                      padding: const EdgeInsets.symmetric(vertical: 8),
-                      child: Row(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                      Icon(
-                      Icons.mode_comment_outlined,
-                      color: RbcColors.primary.withOpacity(.7),
-                      size: 20,
-                      ),
-                      const SizedBox(width: 6),
-                      Text(
-                      'কমেন্ট',
-                      style: TextStyle(
-                      color: RbcColors.primary.withOpacity(.7),
-                      fontWeight: FontWeight.bold,
-                      fontSize: 14,
-                      ),
-                      ),
-                      ],
-                      ),
-                      ),
-                      ),
-                      ),
-                      ],
-                      ),
-                      ),
-
-                      if (currentLikes.isNotEmpty || currentComments.isNotEmpty)
-                      Divider(height: 1, color: RbcColors.primary.withOpacity(.1)),
-
-                      // --- COMMENTS SECTION ---
-                      if (showComment) ...[
-                      const SizedBox(height: 12),
-                      for (final c in currentComments.take(5))
-                      Padding(
-                      padding: const EdgeInsets.only(bottom: 12),
-                      child: Row(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                      AppNetworkAvatar(
-                      url: '${c['photo'] ?? ''}',
-                      size: 34,
-                      ),
-                      const SizedBox(width: 8),
-                      Expanded(
-                      child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                      Container(
-                      padding: const EdgeInsets.symmetric(
-                      horizontal: 12,
-                      vertical: 8,
-                      ),
-                      decoration: BoxDecoration(
-                      color: RbcColors.primary.withOpacity(.06),
-                      borderRadius: BorderRadius.circular(16),
-                      ),
-                      child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                      Text(
-                      '${c['name'] ?? ''}',
-                      style: const TextStyle(
-                      fontWeight: FontWeight.bold,
-                      fontSize: 13,
-                      ),
-                      ),
-                      const SizedBox(height: 2),
-                      Text(
-                      '${c['comments'] ?? ''}'.replaceAll(
-                      r'\n',
-                      '\n',
-                      ),
-                      style: const TextStyle(fontSize: 14),
-                      ),
-                      ],
-                      ),
-                      ),
-                      ],
-                      ),
-                      ),
-                      ],
-                      ),
-                      ),
-
-                      // Comment Input Field
-                      Row(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                      AppNetworkAvatar(
-                      url: user?.photo ?? '',
-                      size: 36,
-                      ),
-                      const SizedBox(width: 8),
-                      Expanded(
-                      child: TextField(
-                      controller: comment,
-                      minLines: 1,
-                      maxLines: 4,
-                      decoration: InputDecoration(
-                      hintText: 'আপনার মন্তব্য লিখুন...',
-                      hintStyle: TextStyle(fontSize: 14, color: RbcColors.primary.withOpacity(.5)),
-                      contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
-                      filled: true,
-                      fillColor: RbcColors.primary.withOpacity(.05),
-                      border: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(20),
-                      borderSide: BorderSide.none,
-                      ),
-                      ),
-                      ),
-                      ),
-                      const SizedBox(width: 8),
-                      IconButton(
-                      style: IconButton.styleFrom(
-                      backgroundColor: RbcColors.primary.withOpacity(.05),
-                      ),
-                      onPressed: busy ? null : () => _comment(context),
-                      icon: Icon(
-                      Icons.send_rounded,
-                      color: RbcColors.primary,
-                      size: 20,
-                      ),
-                      ),
-                      ],
-                      ),
-                      ],
-                      ],
-                      ),
-                      ),
-                      );
-                      }
-
-                      // --- API Functions (_react, _comment, _delete) remain unchanged ---
-                      // (আপনার আগের কোডের ফাংশনগুলো হুবহু এখানে থাকবে)
-
-                      Future<void> _react(BuildContext context) async {
-                        final user = context.read<AuthController>().user;
-                          if (user == null || busy) return;
-
-                          final oldLikes = likes;
-                          final newLikes = List<dynamic>.from(oldLikes);
-
-                            if (newLikes.contains(user.email)) {
-                            newLikes.remove(user.email);
-                            } else {
-                            newLikes.add(user.email);
-                            }
-
-                            setState(() {
-                            post['likes'] = newLikes;
-                            busy = true;
-                            });
-
-                            try {
-                            await PostApi(ApiClient.instance).reaction({
-                            'postId': post['_id'],
-                            'email': user.email,
-                            }, user.token);
-
-                            widget.onChanged?.call();
-                            } catch (e) {
-                            if (!mounted) return;
-                            setState(() {
-                            post['likes'] = oldLikes;
-                            });
-                            ScaffoldMessenger.of(context).showSnackBar(
-                            SnackBar(content: Text(ApiClient.messageFrom(e))),
-                            );
-                            } finally {
-                            if (mounted) {
-                            setState(() => busy = false);
-                            }
-                            }
-                            }
-
-                            Future<void> _comment(BuildContext context) async {
-                              final user = context.read<AuthController>().user;
-                                final text = comment.text.trim();
-
-                                if (user == null || text.isEmpty || busy) return;
-
-                                final oldComments = comments;
-
-                                final newComment = {
-                                'comments': text.replaceAll('\n', r'\n'),
-                                'email': user.email,
-                                'name': user.name,
-                                'photo': user.photo,
-                                };
-
-                                final newComments = [
-                                newComment,
-                                ...oldComments,
-                                ];
-
-                                comment.clear();
-
-                                setState(() {
-                                post['comments'] = newComments;
-                                busy = true;
-                                showComment = true;
-                                });
-
-                                try {
-                                await PostApi(ApiClient.instance).comment({
-                                'postId': post['_id'],
-                                'comments': text.replaceAll('\n', r'\n'),
-                                'email': user.email,
-                                'name': user.name,
-                                'photo': user.photo,
-                                }, user.token);
-
-                                widget.onChanged?.call();
-                                } catch (e) {
-                                if (!mounted) return;
-                                setState(() {
-                                post['comments'] = oldComments;
-                                });
-                                ScaffoldMessenger.of(context).showSnackBar(
-                                SnackBar(content: Text(ApiClient.messageFrom(e))),
-                                );
-                                } finally {
-                                if (mounted) {
-                                setState(() => busy = false);
-                                }
-                                }
-                                }
-
-                                Future<void> _delete(BuildContext context) async {
-                                  final user = context.read<AuthController>().user;
-                                    if (user == null || busy) return;
-
-                                    final yes = await showDialog<bool>(
-                                      context: context,
-                                      builder: (_) => AlertDialog(
-                                      title: const Text('আপনি কি নিশ্চিত?'),
-                                      content: const Text('এই পোস্টটি মুছে ফেলতে চান?'),
-                                      actions: [
-                                      TextButton(
-                                      onPressed: () => Navigator.pop(context, false),
-                                      child: const Text('না'),
-                                      ),
-                                      FilledButton(
-                                      onPressed: () => Navigator.pop(context, true),
-                                      child: const Text('হ্যাঁ'),
-                                      ),
-                                      ],
-                                      ),
-                                      );
-
-                                      if (yes != true) return;
-
-                                      setState(() => busy = true);
-
-                                      try {
-                                      await PostApi(ApiClient.instance).deletePost(
-                                      '${post['_id']}',
-                                      user.token,
-                                      );
-
-                                      if (!mounted) return;
-
-                                      setState(() {
-                                      deleted = true;
-                                      });
-
-                                      widget.onChanged?.call();
-                                      } catch (e) {
-                                      if (!mounted) return;
-                                      ScaffoldMessenger.of(context).showSnackBar(
-                                      SnackBar(content: Text(ApiClient.messageFrom(e))),
-                                      );
-                                      } finally {
-                                      if (mounted && !deleted) {
-                                      setState(() => busy = false);
-                                      }
-                                      }
-                                      }
-                                      }
+  Widget _act(IconData icon, String label, VoidCallback onTap, {bool on = false}) => ex(Tap(
+        onTap: onTap,
+        label: label,
+        child: SizedBox(
+          height: 44,
+          child: hs([
+            Icon(icon, size: 20, color: on ? C.brand : C.muted),
+            T(label, s: 14, lh: 20, w: on ? 600 : 500, c: on ? C.brand : C.muted),
+          ], gap: 7, m: MainAxisAlignment.center),
+        ),
+      ));
+}

@@ -7,14 +7,16 @@ class PostApi {
   PostApi(this._api);
   final ApiClient _api;
 
-  Future<List<dynamic>> posts() async {
+  static List<Map<String, dynamic>> _list(Object? v) => [if (v is List) for (final x in v) if (x is Map) Map<String, dynamic>.from(x)];
+
+  Future<List<Map<String, dynamic>>> posts() async {
     final res = await _api.get('/api/v1/app-posts');
-    return res.data is List ? res.data : [];
+    return _list(res.data);
   }
 
-  Future<List<dynamic>> userPosts(String token) async {
+  Future<List<Map<String, dynamic>>> userPosts(String token) async {
     final res = await _api.get('/api/v1/app-posts/user/posts', token: token);
-    return res.data is List ? res.data : [];
+    return _list(res.data);
   }
 
   Future<void> createPost(Map<String, dynamic> payload, String token) async {
@@ -25,8 +27,20 @@ class PostApi {
     await _api.delete('/api/v1/app-posts/$id', token: token);
   }
 
-  Future<void> comment(Map<String, dynamic> payload, String token) async {
-    await _api.post('/api/v1/app-comment/create-comment', data: payload, token: token);
+  Future<Map<String, dynamic>> post(String id) async {
+    final res = await _api.get('/api/v1/app-posts/$id');
+    return Map<String, dynamic>.from(res.data as Map);
+  }
+
+  /// সার্ভারে রাখা কমেন্টটি ফেরত দেয় (সময় ও id সহ)
+  Future<Map<String, dynamic>?> comment(Map<String, dynamic> payload, String token) async {
+    final res = await _api.post('/api/v1/app-comment/create-comment', data: payload, token: token);
+    final saved = res.data is Map ? (res.data as Map)['comment'] : null;
+    return saved is Map ? Map<String, dynamic>.from(saved) : null;
+  }
+
+  Future<void> deleteComment(String postId, String id, String token) async {
+    await _api.delete('/api/v1/app-comment/$postId/$id', token: token);
   }
 
   Future<void> reaction(Map<String, dynamic> payload, String token) async {

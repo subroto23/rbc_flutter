@@ -4,6 +4,7 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:image_picker/image_picker.dart';
+import 'package:rbc_flutter_professional/ui/photo.dart';
 import 'package:rbc_flutter_professional/core/services/api_client.dart';
 import 'package:rbc_flutter_professional/features/dash/kit.dart';
 import 'package:rbc_flutter_professional/features/posts/post_api.dart';
@@ -155,7 +156,7 @@ class _BannersTabState extends State<BannersTab> {
           for (final x in list)
             box(
               vs([
-                _frame(FitImage(x['url'])),
+                TapPhoto(x['url'], child: _frame(FitImage(x['url']))),
                 Padding(
                   padding: po(l: 14, r: 6, t: 4, b: 4),
                   child: hs([ex(T(truthy(x['title']) ? str(x['title']) : 'শিরোনামহীন', s: 14, w: 600, max: 1)), IconBtn(onTap: () => _remove(x), icon: 'trash', iconSize: 16, size: 42, c: C.danger, label: 'ব্যানার মুছুন')]),

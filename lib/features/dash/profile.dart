@@ -2,6 +2,8 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'package:rbc_flutter_professional/shared/widgets/app_network_image.dart';
+import 'package:rbc_flutter_professional/ui/photo.dart';
 import 'package:rbc_flutter_professional/features/auth/auth_controller.dart';
 import 'package:rbc_flutter_professional/features/dash/dues.dart' show dueMonthsOf;
 import 'package:rbc_flutter_professional/features/dash/kit.dart';
@@ -131,7 +133,7 @@ class _DashProfileState extends State<DashProfile> {
             child: Container(
               padding: pa(4),
               decoration: BoxDecoration(shape: BoxShape.circle, color: C.brandA(.15)),
-              child: photo.isEmpty ? avatar(name, size: 108, s: 40) : ClipOval(child: SizedBox(width: 108, height: 108, child: FitImage(photo))),
+              child: photo.isEmpty ? avatar(name, size: 108, s: 40) : TapPhoto(bigPhoto(photo), child: ClipOval(child: SizedBox(width: 108, height: 108, child: FitImage(photo)))),
             ),
           ),
           gapH(4),

@@ -9,6 +9,9 @@ import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:rbc_flutter_professional/core/services/app_action_service.dart';
 import 'package:rbc_flutter_professional/features/events/upcoming_page.dart';
 import 'package:rbc_flutter_professional/features/posts/posts_screen.dart';
+import 'package:rbc_flutter_professional/core/config/site_links.dart';
+import 'package:rbc_flutter_professional/features/posts/post_page.dart';
+import 'package:rbc_flutter_professional/features/site/open_link.dart';
 import 'package:rbc_flutter_professional/features/services/link_tools_screen.dart';
 import 'package:rbc_flutter_professional/features/services/panchika_screen.dart';
 import 'package:rbc_flutter_professional/firebase_options.dart';
@@ -282,8 +285,14 @@ class RbcFirebaseNotificationService {
       return;
     }
 
-    // পোস্ট বা কমেন্টের খবরে চাপলে পোস্টগুলোই খোলে
-    if (RegExp(r'(পোস্ট|কমেন্ট) করেছেন$').hasMatch(_readString(data, ['title']))) {
+    // কোন পোস্টের খবর তা জানা থাকলে সেই পোস্টটিই
+    if (isOwnSite(deepLink) && nativeScreen(deepLink) is PostScreen) {
+      openLink(context, deepLink);
+      return;
+    }
+
+    // পোস্ট, পোল, কুইজ বা কমেন্টের খবরে চাপলে পোস্টগুলোই খোলে
+    if (RegExp(r'((পোস্ট|কমেন্ট) করেছেন|(পোল|কুইজ) দিয়েছেন)$').hasMatch(_readString(data, ['title']))) {
       navigator.push(MaterialPageRoute<void>(builder: (_) => const PostsScreen()));
       return;
     }

@@ -5,6 +5,7 @@ import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:rbc_flutter_professional/core/theme/app_colors.dart';
 import 'package:rbc_flutter_professional/shared/widgets/loading_view.dart';
+import 'package:rbc_flutter_professional/ui/photo.dart';
 
 class BannerCarousel extends StatefulWidget {
   const BannerCarousel({
@@ -151,9 +152,10 @@ class _BannerCarouselState extends State<BannerCarousel> {
                       return const _EmptyImageView();
                     }
 
-                    return _ProfessionalBannerImage(
-                      url: url,
-                      height: sliderHeight,
+                    final urls = [for (final x in data) if (Photos.valid(_imageUrl(x))) _imageUrl(x)];
+                    return GestureDetector(
+                      onTap: urls.contains(url) ? () => openPhotos(context, urls, urls.indexOf(url)) : null,
+                      child: _ProfessionalBannerImage(url: url, height: sliderHeight),
                     );
                   },
                 ),
@@ -237,7 +239,7 @@ class _ProfessionalBannerImage extends StatelessWidget {
             height: height,
             width: double.infinity,
             fit: BoxFit.contain,
-            placeholder: (_, __) => const Center(child: LoadingView()),
+            placeholder: (_, __) => ClipRRect(borderRadius: BorderRadius.circular(14), child: const PhotoSkeleton()),
             errorWidget: (_, __, ___) => const _EmptyImageView(),
           ),
         ),

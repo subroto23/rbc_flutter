@@ -6,6 +6,7 @@ import 'package:rbc_flutter_professional/features/fund/common.dart';
 import 'package:rbc_flutter_professional/features/fund/shell.dart';
 import 'package:rbc_flutter_professional/features/news/html_fit.dart';
 import 'package:rbc_flutter_professional/features/site/open_link.dart';
+import 'package:rbc_flutter_professional/ui/photo.dart';
 
 /// সংবাদের সাজানো লেখা (.rich-content)। স্ক্রিপ্ট চলে না; লিংক অ্যাপের ভেতরে বা বাইরে খোলে।
 class RichHtml extends StatelessWidget {
@@ -82,7 +83,12 @@ class _Factory extends WidgetFactory {
   Widget? buildImageWidget(BuildTree tree, ImageSource src) {
     final url = src.url;
     if (!url.startsWith('http')) return super.buildImageWidget(tree, src);
-    return ClipRRect(borderRadius: BorderRadius.circular(12), child: CachedNetworkImage(imageUrl: url, fit: BoxFit.contain, errorWidget: (_, __, ___) => const SizedBox()));
+    final photo = ClipRRect(borderRadius: BorderRadius.circular(12), child: CachedNetworkImage(imageUrl: url, fit: BoxFit.contain, placeholder: (_, __) => const AspectRatio(aspectRatio: 1.6, child: PhotoSkeleton()), errorWidget: (_, __, ___) => const SizedBox()));
+    // লিংকের ভেতরের ছবি চাপলে লিংকটিই খোলে
+    for (var e = tree.element.parent; e != null; e = e.parent) {
+      if (e.localName == 'a') return photo;
+    }
+    return TapPhoto(url, child: photo);
   }
 }
 
