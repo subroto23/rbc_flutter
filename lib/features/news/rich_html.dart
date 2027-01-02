@@ -83,7 +83,7 @@ class _Factory extends WidgetFactory {
   Widget? buildImageWidget(BuildTree tree, ImageSource src) {
     final url = src.url;
     if (!url.startsWith('http')) return super.buildImageWidget(tree, src);
-    final photo = ClipRRect(borderRadius: BorderRadius.circular(12), child: CachedNetworkImage(imageUrl: url, fit: BoxFit.contain, placeholder: (_, __) => const AspectRatio(aspectRatio: 1.6, child: PhotoSkeleton()), errorWidget: (_, __, ___) => const SizedBox()));
+    final photo = ClipRRect(borderRadius: BorderRadius.circular(12), child: CachedNetworkImage(imageUrl: url, fit: BoxFit.contain, placeholder: (_, __) => const AspectRatio(aspectRatio: 1.6, child: PhotoSkeleton()), errorWidget: (_, __, ___) => const AspectRatio(aspectRatio: 1.6, child: DefaultPhoto())));
     // লিংকের ভেতরের ছবি চাপলে লিংকটিই খোলে
     for (var e = tree.element.parent; e != null; e = e.parent) {
       if (e.localName == 'a') return photo;

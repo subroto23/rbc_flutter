@@ -34,7 +34,7 @@ class AppNetworkImage extends StatelessWidget {
         width: width,
         fit: fit,
         placeholder: (_, __) => SizedBox(height: height, width: width, child: const PhotoSkeleton()),
-        errorWidget: (_, __, ___) => _placeholder(),
+        errorWidget: (_, __, ___) => empty != null ? _placeholder() : SizedBox(height: height, width: width, child: const DefaultPhoto()),
       ),
     );
   }

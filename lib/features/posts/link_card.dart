@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 
 import 'package:dio/dio.dart';
@@ -199,10 +200,13 @@ class LinkInfo {
 
 /// লিংকের কার্ড। পোস্টে নিজের ছবি থাকলে [small]: এক সারিতে ছোট।
 class LinkCard extends StatefulWidget {
-  const LinkCard(this.url, {super.key, this.small = false});
+  const LinkCard(this.url, {super.key, this.small = false, this.typing = false});
 
   final String url;
   final bool small;
+
+  /// লেখার সময়: ঠিকানাটি লেখা শেষ হওয়ার আগে আনা হয় না
+  final bool typing;
 
   @override
   State<LinkCard> createState() => _LinkCardState();
@@ -210,6 +214,7 @@ class LinkCard extends StatefulWidget {
 
 class _LinkCardState extends State<LinkCard> {
   LinkInfo? _info;
+  Timer? _wait;
 
   @override
   void initState() {
@@ -218,15 +223,26 @@ class _LinkCardState extends State<LinkCard> {
   }
 
   @override
+  void dispose() {
+    _wait?.cancel();
+    super.dispose();
+  }
+
+  @override
   void didUpdateWidget(LinkCard old) {
     super.didUpdateWidget(old);
     if (old.url != widget.url) _load();
   }
 
-  Future<void> _load() async {
-    final url = widget.url;
-    _info = LinkInfo.ready(url);
+  void _load() {
+    _wait?.cancel();
+    _info = LinkInfo.ready(widget.url);
     if (_info != null) return;
+    widget.typing ? _wait = Timer(const Duration(milliseconds: 800), _fetch) : _fetch();
+  }
+
+  Future<void> _fetch() async {
+    final url = widget.url;
     final v = await LinkInfo.of(url);
     if (mounted && url == widget.url) setState(() => _info = v);
   }

@@ -240,7 +240,7 @@ class _ProfessionalBannerImage extends StatelessWidget {
             width: double.infinity,
             fit: BoxFit.contain,
             placeholder: (_, __) => ClipRRect(borderRadius: BorderRadius.circular(14), child: const PhotoSkeleton()),
-            errorWidget: (_, __, ___) => const _EmptyImageView(),
+            errorWidget: (_, __, ___) => const DefaultPhoto(),
           ),
         ),
       ],
@@ -252,17 +252,7 @@ class _EmptyImageView extends StatelessWidget {
   const _EmptyImageView();
 
   @override
-  Widget build(BuildContext context) {
-    return Container(
-      color: Colors.black,
-      alignment: Alignment.center,
-      child: const Icon(
-        Icons.image_not_supported_outlined,
-        color: Colors.white54,
-        size: 42,
-      ),
-    );
-  }
+  Widget build(BuildContext context) => const DefaultPhoto();
 }
 
 class _ErrorSlider extends StatelessWidget {

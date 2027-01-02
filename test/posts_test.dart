@@ -205,6 +205,18 @@ void main() {
     expect(find.byType(PhotoSkeleton), findsNothing);
   });
 
+  testWidgets('ছবি না এলে ডিফল্ট ছবি, চাপ দিলে আবার চেষ্টা', (t) async {
+    await show(t, ListView(children: const [WholePhoto('https://x.com/gone.png')]));
+    expect(find.byType(DefaultPhoto), findsOneWidget);
+    await shot(t, 'default');
+    Photos.fake = (u) => pictures['ok']!;
+    pictures['ok'] = await paint(t, 900, 600);
+    await t.tap(find.byType(WholePhoto));
+    await settle(t);
+    expect(find.byType(DefaultPhoto), findsNothing);
+    expect(find.byType(PhotoViewer), findsNothing);
+  });
+
   testWidgets('পোস্ট: ছবি, লিংক, লাইক, কমেন্ট, শেয়ার', (t) async {
     pictures['https://x.com/wide.png'] = await paint(t, 1200, 640);
     pictures['https://x.com/p.png'] = await paint(t, 1000, 750);
@@ -216,11 +228,12 @@ void main() {
     Widget list() => ListView(padding: const EdgeInsets.all(12), children: [
           PostCard(post: sample(image: 'https://x.com/p.png', text: 'কালী পূজা ২০২৬ সুষ্ঠু ও সুন্দরভাবে সম্পন্ন হয়েছে। পঞ্জিকা দেখুন:\\nhttps://rbcweb.site/panjika', comments: comments)),
           PostCard(post: sample(text: 'পূজার ভিডিও\\nhttps://youtu.be/abcdefghijk')),
+          PostCard(post: sample(text: 'কোন দিন বনভোজন হবে?')..['poll'] = {'question': 'কোন দিন সুবিধা?', 'options': [{'text': 'শুক্রবার', 'votes': 3}, {'text': 'শনিবার', 'votes': 1}], 'total': 4, 'mine': null}),
           PostCard(post: sample(text: 'https://none.example.com/a')..['likes'] = [], canDelete: true),
         ]);
     for (final night in [false, true]) {
       C.pick(night);
-      await show(t, list(), size: const Size(390, 1250));
+      await show(t, list(), size: const Size(390, 1600));
       await shot(t, night ? 'posts-dark' : 'posts');
     }
     C.pick(false);

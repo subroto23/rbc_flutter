@@ -7,6 +7,7 @@ import 'package:rbc_flutter_professional/features/auth/auth_controller.dart';
 import 'package:rbc_flutter_professional/features/posts/comments_sheet.dart';
 import 'package:rbc_flutter_professional/features/posts/link_card.dart';
 import 'package:rbc_flutter_professional/features/posts/post_api.dart';
+import 'package:rbc_flutter_professional/features/posts/post_poll.dart';
 import 'package:rbc_flutter_professional/shared/widgets/app_network_image.dart';
 import 'package:rbc_flutter_professional/ui/photo.dart';
 import 'package:rbc_flutter_professional/features/fund/common.dart';
@@ -145,7 +146,7 @@ class _PostCardState extends State<PostCard> {
               if (long) Tap(onTap: () => setState(() => _open = !_open), child: Padding(padding: pd(0, 4), child: T(_open ? 'কম দেখুন' : 'আরও পড়ুন', s: 14, lh: 20, w: 600, c: C.muted))),
             ], x: left),
           ),
-        // পোল ও কুইজ এখানে বসে
+        if (post['poll'] is Map || post['quiz'] is Map) Padding(padding: po(l: 14, r: 14, t: 12), child: PostPoll(post: post)),
         if (image.isNotEmpty) Padding(padding: po(t: 12), child: WholePhoto(image)),
         if (link != null) Padding(padding: po(l: 14, r: 14, t: 12), child: LinkCard(link, small: image.isNotEmpty)),
         if (_likes.isNotEmpty || _comments > 0)

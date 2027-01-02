@@ -222,16 +222,14 @@ class PersonDetailsScreen extends StatelessWidget {
                 child: CircleAvatar(
                   radius: 56,
                   backgroundColor: Colors.white,
-                  backgroundImage: (person.profileImage != null && person.profileImage!.isNotEmpty)
+                  foregroundImage: (person.profileImage != null && person.profileImage!.isNotEmpty)
                       ? CachedNetworkImageProvider(person.profileImage!)
                       : null,
-                  child: (person.profileImage == null || person.profileImage!.isEmpty)
-                      ? Icon(
+                  child: Icon(
                           person.gender == 'Female' ? Icons.face_3 : Icons.person,
                           size: 60,
                           color: Colors.grey.shade400,
-                        )
-                      : null,
+                        ),
                 ),
               )),
               if (person.bloodGroup != null && person.bloodGroup!.isNotEmpty)

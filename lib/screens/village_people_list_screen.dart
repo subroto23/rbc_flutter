@@ -180,12 +180,10 @@ class _VillagePeopleListScreenState extends State<VillagePeopleListScreen> {
           child: CircleAvatar(
             radius: 28,
             backgroundColor: RbcColors.primary.withOpacity(0.1),
-            backgroundImage: (person.profileImage != null && person.profileImage!.isNotEmpty)
+            foregroundImage: (person.profileImage != null && person.profileImage!.isNotEmpty)
                 ? CachedNetworkImageProvider(person.profileImage!)
                 : null,
-            child: (person.profileImage == null || person.profileImage!.isEmpty)
-                ? Icon(Icons.person, color: RbcColors.primary, size: 30)
-                : null,
+            child: Icon(Icons.person, color: RbcColors.primary, size: 30),
           ),
         ),
         title: Text(

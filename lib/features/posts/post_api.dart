@@ -29,18 +29,13 @@ class PostApi {
     return Map<String, dynamic>.from(res.data as Map);
   }
 
-  Future<Map<String, dynamic>> post(String id, String token) async {
+  Future<Map<String, dynamic>> post(String id, [String? token]) async {
     final res = await _api.get('/api/v1/app-posts/$id', token: token);
     return Map<String, dynamic>.from(res.data as Map);
   }
 
   Future<void> deletePost(String id, String token) async {
     await _api.delete('/api/v1/app-posts/$id', token: token);
-  }
-
-  Future<Map<String, dynamic>> post(String id) async {
-    final res = await _api.get('/api/v1/app-posts/$id');
-    return Map<String, dynamic>.from(res.data as Map);
   }
 
   /// সার্ভারে রাখা কমেন্টটি ফেরত দেয় (সময় ও id সহ)

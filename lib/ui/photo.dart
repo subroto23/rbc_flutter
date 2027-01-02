@@ -79,7 +79,23 @@ class _Wave extends CustomPainter {
   bool shouldRepaint(_Wave old) => old.base != base || old.light != light;
 }
 
-Widget _noPhoto(Color c) => Center(child: Icon(Icons.image_not_supported_outlined, size: 30, color: c));
+/// ছবি আনা না গেলে: ক্লাবের লোগো দেওয়া ডিফল্ট ছবি
+class DefaultPhoto extends StatelessWidget {
+  const DefaultPhoto({super.key, this.bg});
+
+  final Color? bg;
+
+  @override
+  Widget build(BuildContext context) => ColoredBox(
+        color: bg ?? C.surface2,
+        child: LayoutBuilder(builder: (_, c) {
+          final size = (math.min(c.maxWidth, c.maxHeight) * .5).clamp(16.0, 96.0);
+          return Center(
+            child: ClipRRect(borderRadius: BorderRadius.circular(size * .18), child: Image.asset('assets/images/club_logo.jpg', width: size, height: size, fit: BoxFit.contain, semanticLabel: 'ছবিটি আনা যায়নি')),
+          );
+        }),
+      );
+}
 
 /// নিজের আসল অনুপাতে পুরো চওড়া ছবি; কোনো অংশ কাটে না। খুব লম্বা ছবি [tallest] গুণ উচ্চতায় পুরোটাই ধরে।
 class WholePhoto extends StatefulWidget {
@@ -128,6 +144,12 @@ class _WholePhotoState extends State<WholePhoto> {
     }
   }
 
+  void _again() => setState(() {
+        _failed = false;
+        _image = null;
+        _load();
+      });
+
   void _load() {
     if (_image != null) return;
     // পর্দার চেয়ে বড় মাপে খুললে শুধু মেমোরি যায়; বড় করে দেখার সময় আসলটিই খোলে
@@ -147,7 +169,7 @@ class _WholePhotoState extends State<WholePhoto> {
   @override
   Widget build(BuildContext context) => LayoutBuilder(builder: (context, limits) {
         final w = limits.maxWidth, ratio = _ratios[widget.url];
-        final h = ratio == null ? w * (_failed ? .4 : .66) : math.min(w / ratio, w * widget.tallest);
+        final h = ratio == null ? w * (_failed ? .56 : .66) : math.min(w / ratio, w * widget.tallest);
         final photo = AnimatedSize(
           duration: const Duration(milliseconds: 220),
           curve: Curves.easeOut,
@@ -156,14 +178,16 @@ class _WholePhotoState extends State<WholePhoto> {
             width: w,
             height: h,
             child: _failed
-                ? ColoredBox(color: C.surface2, child: _noPhoto(C.muted))
+                ? const DefaultPhoto()
                 : Stack(fit: StackFit.expand, children: [
                     if (ratio != null && h < w / ratio - 1) ColoredBox(color: C.surface2),
                     _Arrive(image: _image!),
                   ]),
           ),
         );
-        return widget.zoom && !_failed ? TapPhoto(widget.url, child: photo) : photo;
+        // নেট ফিরলে চাপ দিয়ে আবার আনা যায়
+        if (_failed && widget.zoom) return Tap(onTap: _again, label: 'আবার চেষ্টা করুন', child: photo);
+        return widget.zoom ? TapPhoto(widget.url, child: photo) : photo;
       });
 }
 
@@ -193,7 +217,7 @@ class _Arrive extends StatelessWidget {
                 ),
                 AnimatedOpacity(opacity: frame == null ? 0 : 1, duration: const Duration(milliseconds: 260), curve: Curves.easeOut, child: child),
               ]),
-        errorBuilder: (_, __, ___) => _noPhoto(light ? Colors.white54 : C.muted),
+        errorBuilder: (_, __, ___) => light ? const DefaultPhoto(bg: Colors.black) : const DefaultPhoto(),
       );
 }
 
@@ -247,7 +271,10 @@ class _PhotoViewerState extends State<PhotoViewer> {
   /// বড় করা অবস্থায় বা দুই আঙুলে ধরলে পাতা সরে না, বন্ধও হয় না
   bool get _free => !_zoomed && _fingers.length < 2;
 
-  void _touch(int pointer, bool down) => setState(() => down ? _fingers.add(pointer) : _fingers.remove(pointer));
+  void _touch(int pointer, bool down) => setState(() {
+        down ? _fingers.add(pointer) : _fingers.remove(pointer);
+        if (_fingers.length > 1) _drag = 0; // টানতে টানতে দ্বিতীয় আঙুল বসালে
+      });
 
   void _dragEnd(DragEndDetails d) {
     if (_drag.abs() > 110 || d.velocity.pixelsPerSecond.dy.abs() > 900) {
@@ -309,7 +336,6 @@ class _PhotoViewerState extends State<PhotoViewer> {
               child: GestureDetector(
                 onVerticalDragUpdate: _free ? (d) => setState(() => _drag += d.delta.dy) : null,
                 onVerticalDragEnd: _free ? _dragEnd : null,
-                onVerticalDragCancel: _free ? () => setState(() => _drag = 0) : null,
                 child: Transform.translate(
                   offset: Offset(0, _free ? _drag : 0),
                   child: PageView.builder(

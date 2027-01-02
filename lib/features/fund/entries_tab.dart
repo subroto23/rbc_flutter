@@ -429,7 +429,7 @@ class _EntryDetailState extends State<EntryDetail> {
           Tap(
             onTap: () => openPhotos(context, [str(e['receipt'])]),
             child: box(
-              ConstrainedBox(constraints: const BoxConstraints(maxHeight: 288), child: CachedNetworkImage(imageUrl: str(e['receipt']), fit: BoxFit.contain, placeholder: (_, __) => const SizedBox(height: 200, child: PhotoSkeleton()), errorWidget: (_, __, ___) => const Empty('রশিদের ছবি আনা যায়নি'))),
+              ConstrainedBox(constraints: const BoxConstraints(maxHeight: 288), child: CachedNetworkImage(imageUrl: str(e['receipt']), fit: BoxFit.contain, placeholder: (_, __) => const SizedBox(height: 200, child: PhotoSkeleton()), errorWidget: (_, __, ___) => const SizedBox(height: 200, child: DefaultPhoto()))),
               mg: po(t: 12),
               bd: C.line,
               r: 8,

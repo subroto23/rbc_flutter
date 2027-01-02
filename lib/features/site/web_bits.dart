@@ -112,7 +112,7 @@ class FitImage extends StatelessWidget {
           ),
         ),
       ),
-      CachedNetworkImage(imageUrl: url, fit: BoxFit.contain, fadeInDuration: const Duration(milliseconds: 260), placeholder: (_, __) => const PhotoSkeleton(), errorWidget: (_, __, ___) => none),
+      CachedNetworkImage(imageUrl: url, fit: BoxFit.contain, fadeInDuration: const Duration(milliseconds: 260), placeholder: (_, __) => const PhotoSkeleton(), errorWidget: (_, __, ___) => const DefaultPhoto()),
     ]);
   }
 }

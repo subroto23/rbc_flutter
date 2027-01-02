@@ -10,6 +10,7 @@ import 'package:rbc_flutter_professional/features/auth/auth_controller.dart';
 import 'package:rbc_flutter_professional/features/home/home_api.dart';
 import 'package:rbc_flutter_professional/features/home/widgets/banner_carousel.dart';
 import 'package:rbc_flutter_professional/features/posts/ask_editor.dart';
+import 'package:rbc_flutter_professional/features/posts/link_card.dart';
 import 'package:rbc_flutter_professional/features/posts/post_api.dart';
 import 'package:rbc_flutter_professional/shared/widgets/app_network_image.dart';
 
@@ -171,6 +172,12 @@ class _AddPostScreenState extends State<AddPostScreen> {
                       ),
                     ),
                   ),
+
+                  if (firstLink(text.text) case final link?)
+                    Padding(
+                      padding: const EdgeInsets.fromLTRB(14, 0, 14, 14),
+                      child: LinkCard(link, small: true, typing: true),
+                    ),
 
                   if (image != null)
                     Padding(
