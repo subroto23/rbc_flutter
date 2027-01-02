@@ -48,7 +48,7 @@ jobs:
       matrix:
         include:
           - { api: 34, old: '3020' }
-          - { api: 33, old: '3021' }
+          - { api: 36, old: '3021' }
     steps:
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
