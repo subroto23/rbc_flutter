@@ -17,7 +17,9 @@ class AuthController extends ChangeNotifier {
         _storage = storage ?? TokenStorage(),
         _api = api ?? ApiClient.instance,
         _register = register ?? NotificationService.instance.registerDevice {
-    _api.tokenProvider = freshToken;
+    _api
+      ..tokenProvider = freshToken
+      ..signedIn = () => isAuthenticated;
   }
 
   final Identity _identity;
@@ -62,7 +64,7 @@ class AuthController extends ChangeNotifier {
   }
 
   /// সার্ভারের টোকেন; মেয়াদ কাছে এলে বা [force] দিলে নতুনটি। লগইন না থাকলে null।
-  Future<String?> freshToken({bool force = false}) async {
+  Future<String?> freshToken({bool force = false, bool again = true}) async {
     final current = user;
     if (_identity.uid == null) return null;
     if (!force && current != null && _secondsLeft(current.token) > 300) return current.token;
@@ -72,7 +74,13 @@ class AuthController extends ChangeNotifier {
       // সার্ভার নিজে জানালে যে অ্যাকাউন্ট বন্ধ (403 ও কারণ), তবেই লগআউট।
       // 401 মানে সার্ভার এখন প্রমাণ যাচাই করতে পারেনি; প্রমাণটি Firebase এইমাত্র দিয়েছে, তাই লগইন থাকে।
       final data = e.response?.data;
-      if (e.response?.statusCode == 403 && data is Map && data['message'] != null) await logout();
+      final status = e.response?.statusCode ?? 0;
+      if (status == 403 && data is Map && data['message'] != null) await logout();
+      // সার্ভার সবে জাগছে বা এক মুহূর্তের সমস্যা: একবার নিজে থেকে আবার
+      if (again && (status == 401 || status >= 500)) {
+        await Future<void>.delayed(const Duration(milliseconds: 1200));
+        return freshToken(force: force, again: false);
+      }
       return null;
     } catch (e) {
       debugPrint('token: $e');

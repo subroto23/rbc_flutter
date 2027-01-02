@@ -14,7 +14,7 @@ import 'package:rbc_flutter_professional/features/fund/fund_page.dart';
 import 'package:rbc_flutter_professional/features/site/open_link.dart';
 import 'package:rbc_flutter_professional/ui/ui.dart';
 
-import 'auth_test.dart' show FakeIdentity, MemoryStorage;
+import 'auth_test.dart' show FakeIdentity, MemoryStorage, jwt;
 
 class _Server implements HttpClientAdapter {
   _Server(this.reply);
@@ -41,7 +41,7 @@ void main() {
     addTearDown(t.view.reset);
     ApiClient.instance.dio.httpClientAdapter = _Server(reply);
     final auth = AuthController(identity: FakeIdentity()..uid = role, storage: MemoryStorage(), register: (_) async {})
-      ..user = AppUser(email: 'a@b.c', name: 'A', photo: '', token: 't', role: role);
+      ..user = AppUser(email: 'a@b.c', name: 'A', photo: '', token: jwt(role), role: role);
     await t.pumpWidget(ChangeNotifierProvider.value(value: auth, child: MaterialApp(navigatorKey: RbcFirebaseNotificationService.navigatorKey, home: FundPage(id: role))));
     for (var i = 0; i < 6; i++) {
       await t.pump(const Duration(milliseconds: 100));

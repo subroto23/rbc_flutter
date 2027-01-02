@@ -6,12 +6,26 @@ import 'package:rbc_flutter_professional/core/services/rbc_firebase_notification
 import 'package:rbc_flutter_professional/features/auth/auth_controller.dart';
 import 'package:rbc_flutter_professional/features/auth/user_model.dart';
 import 'package:rbc_flutter_professional/features/fund/shell.dart';
+import 'package:rbc_flutter_professional/features/auth/sign_in_screen.dart';
 import 'package:rbc_flutter_professional/features/shell/app_drawer.dart';
+import 'package:rbc_flutter_professional/features/site/open_link.dart';
+import 'package:rbc_flutter_professional/features/videos/system_page.dart';
 import 'package:rbc_flutter_professional/ui/feedback.dart';
 
 import 'auth_test.dart' show FakeIdentity, MemoryStorage;
 
 void main() {
+  testWidgets('a login link never asks a signed-in person to log in again', (tester) async {
+    final auth = AuthController(identity: FakeIdentity(), storage: MemoryStorage(), api: ApiClient(), register: (_) async {})
+      ..user = AppUser(email: 'a@b.c', name: 'A', photo: '', token: 't', role: 'user');
+    await tester.pumpWidget(ChangeNotifierProvider.value(value: auth, child: MaterialApp(home: nativeScreen('/login?next=/system'))));
+    expect(find.byType(SystemPage), findsOneWidget);
+    expect(find.byType(SignInScreen), findsNothing);
+    auth.user = null;
+    await tester.pumpWidget(ChangeNotifierProvider.value(value: auth, child: MaterialApp(key: UniqueKey(), home: nativeScreen('/login'))));
+    expect(find.byType(SignInScreen), findsOneWidget);
+  });
+
   final menus = {
     'main menu': (bool _) => const AppDrawer(),
     'fund menu': (bool open) => SideDrawer(open: open, onClose: () {}, heading: 'তহবিল', sections: const []),

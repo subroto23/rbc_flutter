@@ -16,7 +16,12 @@ class ApiClient {
         onRequest: (options, handler) async {
           if (_wantsSession(options)) {
             final token = await tokenProvider!();
-            if (token != null) options.headers['authorization'] = 'Bearer $token';
+            if (token != null) {
+              options.headers['authorization'] = 'Bearer $token';
+            } else if (_signedIn && _membersOnly(options)) {
+              // লগইন আছে, শুধু টোকেন এখন আনা যায়নি। অতিথি হিসেবে গেলে খালি তালিকা বা "লগইন করুন" আসত
+              return handler.reject(_busy(options));
+            }
           }
           handler.next(options);
         },
@@ -51,7 +56,8 @@ class ApiClient {
               }
             }
           }
-          handler.next(error);
+          final refused = error.response?.statusCode == 401 && _wantsSession(options) && _signedIn;
+          handler.next(refused ? _busy(options) : error);
         },
       ),
     );
@@ -78,6 +84,20 @@ class ApiClient {
 
   /// লগইন করা থাকলে প্রতিটি অনুরোধে চলতি টোকেন যায় (AuthController বসায়)।
   Future<String?> Function({bool force})? tokenProvider;
+
+  /// অ্যাপে কেউ লগইন করা আছে কি না (AuthController বসায়)।
+  bool Function()? signedIn;
+  bool get _signedIn => signedIn?.call() ?? false;
+
+  /// তহবিলের হিসাব: লগইন ছাড়া সার্ভার ভুল না জানিয়ে খালি তালিকা দেয়। খোলা পাতাগুলো এর বাইরে।
+  static bool _membersOnly(RequestOptions o) => o.path.startsWith('/api/v1/funds') && !o.path.contains('/public');
+
+  /// অ্যাপে একবার লগইন করা মানুষকে আবার লগইন করতে বলা হয় না।
+  static DioException _busy(RequestOptions o) => DioException(
+        requestOptions: o,
+        type: DioExceptionType.badResponse,
+        response: Response(requestOptions: o, statusCode: 503, data: {'message': 'সার্ভারের সঙ্গে সংযোগ হয়নি। একটু পরে আবার চেষ্টা করুন।'}),
+      );
 
   // লগইনের নিজের অনুরোধ Firebase-এর প্রমাণ নিয়ে যায়, সার্ভারের টোকেন নয়
   bool _wantsSession(RequestOptions o) =>
