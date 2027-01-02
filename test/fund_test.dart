@@ -35,14 +35,14 @@ void main() {
   // নকল সার্ভার থেকে নেওয়া নমুনা: একই তহবিল ম্যানেজার ও গ্রামবাসীর চোখে
   final fund = jsonDecode(File('test/fixtures/fund.json').readAsStringSync()) as Map;
 
-  Future<void> open(WidgetTester t, (int, Object?) Function(RequestOptions) reply, String role) async {
+  Future<void> open(WidgetTester t, (int, Object?) Function(RequestOptions) reply, String role, [Widget? page]) async {
     t.view.devicePixelRatio = 1;
     t.view.physicalSize = const Size(360, 2400);
     addTearDown(t.view.reset);
     ApiClient.instance.dio.httpClientAdapter = _Server(reply);
     final auth = AuthController(identity: FakeIdentity()..uid = role, storage: MemoryStorage(), register: (_) async {})
       ..user = AppUser(email: 'a@b.c', name: 'A', photo: '', token: jwt(role), role: role);
-    await t.pumpWidget(ChangeNotifierProvider.value(value: auth, child: MaterialApp(navigatorKey: RbcFirebaseNotificationService.navigatorKey, home: FundPage(id: role))));
+    await t.pumpWidget(ChangeNotifierProvider.value(value: auth, child: MaterialApp(navigatorKey: RbcFirebaseNotificationService.navigatorKey, home: page ?? FundPage(id: role))));
     for (var i = 0; i < 6; i++) {
       await t.pump(const Duration(milliseconds: 100));
     }
@@ -264,6 +264,13 @@ void main() {
     expect(sent.last.$2, 'questions/q1/messages');
     expect(sent.last.$3, {'text': 'দেখে ঠিক করছি'});
     expect(find.text('রিপন দাস · ম্যানেজার'), findsOneWidget);
+    await close(t);
+
+    // নোটিফিকেশনে চাপলে সোজা ওই প্রশ্নটিই খোলে
+    ApiClient.instance.cache.clear();
+    await open(t, server('vill'), 'villagers', nativeScreen('https://rbcweb.site/fund/vill?question=q1#questions'));
+    expect(find.text('আপনি (নাম গোপন)'), findsOneWidget);
+    expect(find.text('দেখে ঠিক করছি'), findsWidgets);
     await close(t);
   });
 

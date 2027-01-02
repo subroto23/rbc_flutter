@@ -4,6 +4,7 @@ import 'package:device_calendar/device_calendar.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:rbc_flutter_professional/core/services/api_client.dart';
@@ -20,11 +21,12 @@ Calendar cal(String id, String type, {bool main = false, bool readOnly = false, 
 class FakeApi extends ApiClient {
   FakeApi(this.failures) : super(Dio());
   int failures;
-  final sent = <Object?>[];
+  final sent = <Object?>[], paths = <String>[];
   @override
   Future<Response<dynamic>> post(String path, {Object? data, String? token, Options? options}) async {
     if (failures-- > 0) throw DioException(requestOptions: RequestOptions(path: path));
     sent.add(data);
+    paths.add(path);
     return Response(requestOptions: RequestOptions(path: path), statusCode: 201);
   }
 }
@@ -102,6 +104,27 @@ void main() {
     await pumpEventQueue();
     expect((api.sent.last as Map)['token'], 't2');
     await tokens.close();
+  });
+
+  test('after logout the phone is released once, offline or not, and the next person gets their own', () async {
+    TestWidgetsFlutterBinding.ensureInitialized();
+    FlutterSecureStorage.setMockInitialValues({});
+    final api = FakeApi(0), service = NotificationService(getToken: () async => 't1', newTokens: const Stream.empty(), api: api, retryAfter: const []);
+    await service.releaseDevice();
+    expect(api.sent, isEmpty, reason: 'never registered');
+    await service.registerDevice(AppUser.fromJson({'email': 'a@b.c', 'name': 'ক'}));
+    api.failures = 1;
+    await service.releaseDevice();
+    expect(api.paths, ['/api/v1/notification']);
+    // নেট ফিরলে, অ্যাপ আবার খোলায়; সাথে সাথে আরেকজন লগইন করলেও ক্রম ঠিক থাকে
+    final released = service.releaseDevice();
+    await service.registerDevice(AppUser.fromJson({'email': 'b@b.c', 'name': 'খ'}));
+    await released;
+    expect(api.paths.skip(1), ['/api/v1/notification/release', '/api/v1/notification']);
+    expect((api.sent.last! as Map)['email'], 'b@b.c');
+    await service.releaseDevice();
+    await service.releaseDevice();
+    expect(api.paths.where((p) => p.endsWith('/release')), hasLength(2));
   });
 
   testWidgets('help screen fits a small phone', (tester) async {
