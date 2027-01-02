@@ -8,6 +8,7 @@ on:
     inputs:
       api: { type: string, default: '', description: Only this API level }
       build_run: { type: string, default: '', description: Use the x64 build of this earlier run }
+      script: { type: string, default: emulator_check.sh, description: Script in tool/ to run }
   push:
     branches: ['emulators/**']
 
@@ -70,7 +71,7 @@ jobs:
           ram-size: ${{ matrix.ram || '2048M' }}
           disable-animations: false
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
-          script: bash tool/emulator_check.sh app-release.apk out
+          script: bash tool/${{ inputs.script || 'emulator_check.sh' }} app-release.apk out
       - uses: actions/upload-artifact@v4
         if: always()
         with: { name: 'android-${{ matrix.api }}-${{ matrix.target }}', path: out, retention-days: 5 }
