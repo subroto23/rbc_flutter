@@ -3,7 +3,9 @@
   <base-config cleartextTrafficPermitted="true">
     <trust-anchors>
       <certificates src="system" />
-      <certificates src="user" />
+      <!-- Let's Encrypt roots, which our server and website use and Android 7.0 does not know -->
+      <certificates src="@raw/isrg_root_x1" />
+      <certificates src="@raw/isrg_root_x2" />
     </trust-anchors>
   </base-config>
 </network-security-config>
