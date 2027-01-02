@@ -18,7 +18,7 @@ concurrency:
 env:
   # test: a signed build on a pre-release page, for trying on a phone. Only installed test builds are offered it.
   # live: published to everyone, and older apps must update.
-  RELEASE_MODE: test
+  RELEASE_MODE: live
   GH_TOKEN: ${{ github.token }}
   GH_REPO: ${{ github.repository }}
 

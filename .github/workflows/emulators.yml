@@ -69,3 +69,27 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with: { name: 'android-${{ matrix.api }}', path: out, retention-days: 5 }
+
+  # The signed file people get, installed over the first app they may already have (2.0.0), on an ARM-capable emulator
+  over-old:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          curl -fsSL -o old.apk ""
+          tag=$(gh release list --limit 100 --json tagName,createdAt --jq '[.[]|select(.tagName|test("^(build|test)-"))]|sort_by(.createdAt)|last.tagName')
+          echo "newest signed build: $tag"; gh release download "$tag" -p '*arm64-v8a.apk' -O new.apk; ls -l *.apk
+      - run: echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules && sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+      - uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          target: google_apis
+          arch: x86_64
+          profile: pixel
+          ram-size: 3072M
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
+          script: adb install old.apk && adb shell dumpsys package com.rbc15.rbc | grep versionCode && bash tool/emulator_check.sh new.apk out && adb shell dumpsys package com.rbc15.rbc | grep versionCode
