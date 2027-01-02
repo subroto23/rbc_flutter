@@ -21,6 +21,7 @@ import 'package:rbc_flutter_professional/features/services/village_services_scre
 import 'package:rbc_flutter_professional/features/site/open_link.dart';
 import 'package:rbc_flutter_professional/features/update/app_version.dart';
 import 'package:rbc_flutter_professional/shared/widgets/app_network_image.dart';
+import 'package:rbc_flutter_professional/ui/feedback.dart' show confirmLogout, logoutPink;
 
 class AppDrawer extends StatelessWidget {
   const AppDrawer({super.key});
@@ -108,13 +109,22 @@ class AppDrawer extends StatelessWidget {
             if (see('', members)) _tile(context, Icons.account_balance_wallet_rounded, 'মাসিক চাঁদা', const MonthCadaScreen()),
             if (see('pronami:read', const [...members, 'villagers'])) _tile(context, Icons.menu_book_rounded, 'পূজার প্রণামী', const PujaPronamiScreen()),
             const Divider(color: RbcColors.primary),
-            ListTile(
-              leading: const Icon(Icons.logout_rounded, color: RbcColors.primary),
-              title: const Text('লগ আউট', style: TextStyle(fontWeight: FontWeight.w800)),
-              onTap: () async {
-                Navigator.pop(context);
-                await context.read<AuthController>().logout();
-              },
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 8, 16, 4),
+              child: FilledButton.icon(
+                style: FilledButton.styleFrom(
+                  backgroundColor: logoutPink,
+                  foregroundColor: Colors.white,
+                  minimumSize: const Size.fromHeight(50),
+                ),
+                icon: const Icon(Icons.logout_rounded),
+                label: const Text('লগ আউট', style: TextStyle(fontWeight: FontWeight.w800)),
+                onPressed: () async {
+                  if (!await confirmLogout()) return;
+                  if (context.mounted) Navigator.pop(context);
+                  await auth.logout();
+                },
+              ),
             ),
             Padding(
               padding: const EdgeInsets.fromLTRB(16, 8, 16, 20),
