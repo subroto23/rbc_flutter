@@ -14,7 +14,7 @@ jobs:
       matrix:
         include:
           # the versions people have, built again from their own commits
-          - { name: '3020', ref: c465401a6e802b4d9f690f1d031e504d63068be8 }
+          - { name: '3023', ref: 7734d3fa964e2a66e8d4888b9714483217b452e8 }
           - { name: '3021', ref: 2408a4df3869bb53d757e791863c65c1e7942101 }
     steps:
       - uses: actions/checkout@v4
