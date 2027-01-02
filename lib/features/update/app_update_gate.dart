@@ -18,8 +18,6 @@ class AppUpdateGate extends StatefulWidget {
   State<AppUpdateGate> createState() => _AppUpdateGateState();
 }
 
-String _bangla(String s) => s.replaceAllMapped(RegExp('[0-9]'), (m) => '০১২৩৪৫৬৭৮৯'[int.parse(m[0]!)]);
-
 enum _Step { ready, downloading, needsPermission, failed }
 
 class _AppUpdateGateState extends State<AppUpdateGate> with WidgetsBindingObserver {
@@ -149,7 +147,7 @@ class _AppUpdateGateState extends State<AppUpdateGate> with WidgetsBindingObserv
   }
 
   Widget _screen(AppRelease release) {
-    final mb = _bangla((release.size / 1048576).toStringAsFixed(0));
+    final mb = banglaDigits((release.size / 1048576).toStringAsFixed(0));
     final text = switch (_step) {
       _Step.ready => 'অ্যাপের নতুন সংস্করণ এসেছে। চালিয়ে যেতে আপডেট করে নিন।',
       _Step.downloading => 'নতুন সংস্করণ নামছে, একটু অপেক্ষা করুন।',
@@ -172,7 +170,7 @@ class _AppUpdateGateState extends State<AppUpdateGate> with WidgetsBindingObserv
                 Text(text, textAlign: TextAlign.center, style: const TextStyle(color: RbcColors.surface, fontSize: 16, height: 1.5)),
                 const SizedBox(height: 8),
                 Text(
-                  'সংস্করণ ${_bangla(release.versionName)} • $mb এমবি',
+                  'সংস্করণ ${banglaDigits(release.versionName)} • $mb এমবি',
                   style: TextStyle(color: RbcColors.surface.withValues(alpha: .7)),
                 ),
                 const SizedBox(height: 28),
@@ -185,7 +183,7 @@ class _AppUpdateGateState extends State<AppUpdateGate> with WidgetsBindingObserv
                     backgroundColor: RbcColors.surface.withValues(alpha: .2),
                   ),
                   const SizedBox(height: 10),
-                  Text('${_bangla((_progress * 100).toStringAsFixed(0))}%', style: const TextStyle(color: RbcColors.surface)),
+                  Text('${banglaDigits((_progress * 100).toStringAsFixed(0))}%', style: const TextStyle(color: RbcColors.surface)),
                 ] else
                   FilledButton(
                     style: FilledButton.styleFrom(

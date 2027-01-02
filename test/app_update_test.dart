@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:rbc_flutter_professional/features/update/app_update_gate.dart';
 import 'package:rbc_flutter_professional/features/update/app_update_service.dart';
+import 'package:rbc_flutter_professional/features/update/app_version.dart';
 
 const _json = {
   'versionName': '2.2.0',
@@ -51,6 +53,16 @@ void main() {
   test('each phone gets the file for its processor', () {
     expect(_release.url, 'https://x/64.apk');
     expect(AppRelease.fromJson(_json, ['armeabi-v7a', 'armeabi']).url, 'https://x/32.apk');
+  });
+
+  testWidgets('the installed version is shown in Bangla digits', (tester) async {
+    const channel = MethodChannel('com.rbc15.rbc/update');
+    final messenger = tester.binding.defaultBinaryMessenger;
+    messenger.setMockMethodCallHandler(channel, (_) async => {'versionName': '2.16.0', 'versionCode': 3018});
+    addTearDown(() => messenger.setMockMethodCallHandler(channel, null));
+    await tester.pumpWidget(const MaterialApp(home: AppVersionText(color: Colors.black)));
+    await tester.pumpAndSettle();
+    expect(find.text('ভার্সন ২.১৬.০ (৩০১৮)'), findsOneWidget);
   });
 
   testWidgets('current app is not covered', (tester) async {

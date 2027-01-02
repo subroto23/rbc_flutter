@@ -19,6 +19,7 @@ import 'package:rbc_flutter_professional/features/services/panchika_screen.dart'
 import 'package:rbc_flutter_professional/features/services/services_hub_screen.dart';
 import 'package:rbc_flutter_professional/features/services/village_services_screen.dart';
 import 'package:rbc_flutter_professional/features/site/open_link.dart';
+import 'package:rbc_flutter_professional/features/update/app_version.dart';
 import 'package:rbc_flutter_professional/shared/widgets/app_network_image.dart';
 
 class AppDrawer extends StatelessWidget {
@@ -114,6 +115,10 @@ class AppDrawer extends StatelessWidget {
                 Navigator.pop(context);
                 await context.read<AuthController>().logout();
               },
+            ),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 8, 16, 20),
+              child: AppVersionText(color: RbcColors.primary.withOpacity(.70)),
             ),
           ],
         ),

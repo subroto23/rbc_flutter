@@ -5,6 +5,7 @@ import 'package:rbc_flutter_professional/core/services/app_action_service.dart';
 import 'package:rbc_flutter_professional/core/services/panjika_notify.dart';
 import 'package:rbc_flutter_professional/core/theme/app_colors.dart';
 import 'package:rbc_flutter_professional/features/auth/auth_controller.dart';
+import 'package:rbc_flutter_professional/features/update/app_version.dart';
 import 'package:rbc_flutter_professional/shared/widgets/app_network_image.dart';
 import 'package:rbc_flutter_professional/shared/widgets/pro_card.dart';
 
@@ -98,6 +99,8 @@ class ProfileScreen extends StatelessWidget {
               ],
             ),
           ),
+          const SizedBox(height: 16),
+          AppVersionText(color: RbcColors.primary.withOpacity(.70)),
         ],
       ),
     );

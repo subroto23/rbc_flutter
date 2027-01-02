@@ -35,6 +35,8 @@ class AppRelease {
   final int size;
 }
 
+String banglaDigits(String s) => s.replaceAllMapped(RegExp('[0-9]'), (m) => '০১২৩৪৫৬৭৮৯'[int.parse(m[0]!)]);
+
 enum ApkCheck { ok, broken, otherKey }
 
 class AppUpdateService {
@@ -53,6 +55,11 @@ class AppUpdateService {
 
   final Dio _dio;
   String? _dir;
+
+  static Future<String> installedVersion() async {
+    final info = (await _channel.invokeMapMethod<String, dynamic>('info'))!;
+    return banglaDigits('ভার্সন ${info['versionName']} (${info['versionCode']})');
+  }
 
   /// বাধ্যতামূলক আপডেট থাকলে সেটি, না থাকলে null। জানা না গেলে (যেমন ইন্টারনেট নেই) ত্রুটি দেয়।
   Future<AppRelease?> requiredUpdate() async {

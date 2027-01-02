@@ -5,6 +5,7 @@ import 'package:rbc_flutter_professional/core/config/site_links.dart';
 import 'package:rbc_flutter_professional/features/auth/auth_controller.dart';
 import 'package:rbc_flutter_professional/features/auth/email_login_sheet.dart';
 import 'package:rbc_flutter_professional/features/site/open_link.dart';
+import 'package:rbc_flutter_professional/features/update/app_version.dart';
 
 class SignInScreen extends StatelessWidget {
   const SignInScreen({super.key, this.asPage = false});
@@ -134,6 +135,8 @@ class SignInScreen extends StatelessWidget {
                       const Spacer(),
                       Text('© Created By Subroto Das',
                           style: TextStyle(color: RbcColors.surface.withOpacity(.88), fontWeight: FontWeight.w700)),
+                      const SizedBox(height: 4),
+                      AppVersionText(color: RbcColors.surface.withOpacity(.88)),
                     ],
                   ),
                 ),

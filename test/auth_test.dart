@@ -146,6 +146,26 @@ void main() {
     expect(auth.isAuthenticated, isTrue);
   });
 
+  for (final (status, body) in [(401, {'message': 'যাচাই করা যায়নি'}), (403, 'Forbidden'), (500, 'error')]) {
+    test('a passing server fault ($status) does not sign anyone out', () async {
+      server = (_) => (status, body);
+      identity.uid = 'u1';
+      storage.saved = AppUser(email: 'a@b.c', name: 'A', photo: '', token: jwt('rbc', minutes: -5), role: 'rbc');
+      final auth = make();
+      await auth.bootstrap();
+      expect(await auth.freshToken(force: true), isNull);
+      expect(auth.isAuthenticated, isTrue);
+      expect(storage.saved, isNotNull);
+    });
+  }
+
+  test('a login lasts two years from the last use', () {
+    final made = AppUser(email: 'a@b.c', name: 'A', photo: '', token: 't', role: 'rbc');
+    expect(made.expiresAt.difference(DateTime.now()).inDays, greaterThanOrEqualTo(729));
+    final old = AppUser(email: 'a@b.c', name: 'A', photo: '', token: 't', role: 'rbc', expiresAt: DateTime.now().subtract(const Duration(days: 1)));
+    expect(AppUser.fromJson(old.toJson()).isSessionValid, isFalse);
+  });
+
   test('a disabled account is signed out at the next renewal', () async {
     server = (_) => (403, {'message': 'x'});
     identity.uid = 'u1';

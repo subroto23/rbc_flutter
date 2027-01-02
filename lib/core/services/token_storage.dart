@@ -7,9 +7,9 @@ class TokenStorage {
   static const _storage = FlutterSecureStorage();
 
   Future<AppUser?> readUser() async {
-    final raw = await _storage.read(key: _key);
-    if (raw == null || raw.isEmpty) return null;
     try {
+      final raw = await _storage.read(key: _key);
+      if (raw == null || raw.isEmpty) return null;
       final user = AppUser.fromJson(jsonDecode(raw));
       if (!user.isSessionValid || user.token.isEmpty) {
         await clear();

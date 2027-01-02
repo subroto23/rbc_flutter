@@ -19,7 +19,8 @@ class AppConfig {
   static const String googleClientId = '919632471361-smrg1n1doaomgnfegj8nij0qnirml5si.apps.googleusercontent.com';
   static const String googleServerClientId = '919632471361-smrg1n1doaomgnfegj8nij0qnirml5si.apps.googleusercontent.com';
 
-  static const int sessionYears = 5;
+  /// শেষবার অ্যাপ ব্যবহারের পর এত বছর লগইন থাকে (প্রতিবার টোকেন বদলালে আবার শুরু হয়)।
+  static const int sessionYears = 2;
   static Duration get sessionDuration => const Duration(days: 365 * sessionYears);
 
   /// ভিডিও ও ছবির মতো বড় ফাইল কোথায় রাখা আছে।

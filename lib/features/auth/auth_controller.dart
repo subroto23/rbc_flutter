@@ -69,9 +69,10 @@ class AuthController extends ChangeNotifier {
     try {
       return (await _exchangeToken()).token;
     } on DioException catch (e) {
-      // অ্যাকাউন্ট বন্ধ বা লগইন বাতিল: ভেতরে রাখা যাবে না। নেটওয়ার্ক না থাকলে আগের মতোই থাকে।
-      final status = e.response?.statusCode;
-      if (status == 401 || status == 403) await logout();
+      // সার্ভার নিজে জানালে যে অ্যাকাউন্ট বন্ধ (403 ও কারণ), তবেই লগআউট।
+      // 401 মানে সার্ভার এখন প্রমাণ যাচাই করতে পারেনি; প্রমাণটি Firebase এইমাত্র দিয়েছে, তাই লগইন থাকে।
+      final data = e.response?.data;
+      if (e.response?.statusCode == 403 && data is Map && data['message'] != null) await logout();
       return null;
     } catch (e) {
       debugPrint('token: $e');

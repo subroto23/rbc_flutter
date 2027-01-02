@@ -27,6 +27,7 @@ object AppUpdateChannel {
                     "info" -> result.success(
                         mapOf(
                             "versionCode" to versionCode(activity),
+                            "versionName" to activity.packageManager.getPackageInfo(activity.packageName, 0).versionName,
                             "abis" to Build.SUPPORTED_ABIS.toList(),
                             "dir" to File(activity.cacheDir, DIR).apply { mkdirs() }.path,
                         ),
