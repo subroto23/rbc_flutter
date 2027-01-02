@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="bn"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'nonce-rbc-editor'; style-src 'unsafe-inline'; img-src https: http: data:; font-src file: data: 'self'; frame-src https://www.youtube.com https://www.youtube-nocookie.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'nonce-rbc-editor'; style-src 'unsafe-inline'; img-src https: http: data:; font-src file: data: 'self'; frame-src https://www.youtube.com https://www.youtube-nocookie.com https://player.vimeo.com https://www.facebook.com https://drive.google.com">
 <style>
 @font-face{font-family:Kalpurush;src:url(../fonts/Kalpurush.ttf)}
 :root{--ink:#1c1b2e;--bg:#fff;--line:#e3e1f0;--muted:#8a88a0;--brand:#3a2fc9}
@@ -28,9 +28,91 @@ html,body{margin:0;background:var(--bg);color:var(--ink);-webkit-text-size-adjus
         if (k.indexOf("on") === 0 || k === "srcdoc" || ((k === "href" || k === "src" || k === "action" || k.indexOf(":href") > 0) && /^(javascript|vbscript|data:text)/.test(v))) n.removeAttribute(a.name);
         else if (paste && (k === "class" || k === "id" || k === "style")) n.removeAttribute(a.name);
       });
-      if (n.tagName === "IFRAME" && !/^https:\/\/www\.youtube(-nocookie)?\.com\/embed\//.test(n.getAttribute("src") || "")) n.remove();
+      if (n.tagName === "IFRAME" && !/^https:\/\/(www\.youtube(-nocookie)?\.com\/embed\/|player\.vimeo\.com\/|www\.facebook\.com\/|drive\.google\.com\/)/.test(n.getAttribute("src") || "")) n.remove();
     });
     return d.body.innerHTML;
+  }
+  // সরাসরি দেওয়া HTML কোড (ওয়েবসাইটের src/lib/htmlCode.js-এর মতো)। পুরোনো ফোনের জন্য পুরোনো ধাঁচের JavaScript।
+  function each(list, fn) { Array.prototype.forEach.call(list, fn); }
+  function unfence(t) { return String(t || "").replace(/^\s*```[a-z]*[ \t]*\r?\n/i, "").replace(/\r?\n```\s*$/, ""); }
+  function isCode(t) {
+    t = unfence(t);
+    return /^\s*<(!doctype\s|!--|[a-z][a-z0-9]*(\s[^<>]*)?\/?>)/i.test(t) && /<\/[a-z][a-z0-9]*\s*>|<(img|br|hr)\b[^>]*>/i.test(t);
+  }
+  function fillVars(css, vars) {
+    for (var i = 0; i < 5 && /var\(/.test(css); i++) css = css.replace(/var\(\s*(--[\w-]+)\s*(?:,\s*([^()]*(?:\([^()]*\))?[^()]*))?\)/g, function (_, k, other) { return k in vars ? vars[k] : other || ""; });
+    return css;
+  }
+  function weight(s) {
+    function n(re) { return (s.match(re) || []).length; }
+    return n(/#[\w-]+/g) * 10000 + n(/\.[\w-]+|\[[^\]]*\]/g) * 100 + n(/(^|[\s>+~])[a-z][\w-]*/gi);
+  }
+  // <style>-এর নিয়মগুলো প্রতিটি ট্যাগের নিজের style-এ বসে
+  function inline(d) {
+    var css = "", vars = {}, found = [], order = 0, m, re = /(--[\w-]+)\s*:\s*([^;{}]+)/g;
+    each(d.querySelectorAll("style"), function (s) { css += s.textContent + "\n"; });
+    css = css.replace(/\/\*[\s\S]*?\*\//g, "").replace(/@import[^;]*;?/gi, "");
+    while ((m = re.exec(css))) if (!(m[1] in vars)) vars[m[1]] = m[2].trim();
+    css = fillVars(css.replace(/--[\w-]+\s*:[^;{}]*;?/g, ""), vars);
+    each(d.querySelectorAll("[style]"), function (n) { var v = n.getAttribute("style"); if (/var\(/.test(v)) n.setAttribute("style", fillVars(v, vars)); });
+    if (!css.trim()) return;
+    // আলাদা খালি পাতায়: ব্রাউজার নিয়মগুলো পড়ে দেয়, এই পাতার সাজ বদলায় না (media দিয়ে করলে পুরোনো ফোনে পড়ে না)
+    var side = document.implementation.createHTMLDocument(""), probe = side.createElement("style");
+    probe.textContent = css;
+    side.head.appendChild(probe);
+    each((probe.sheet && probe.sheet.cssRules) || [], function (rule) {
+      if (!rule.selectorText || !rule.style) return;
+      rule.selectorText.split(/,(?![^(]*\))/).forEach(function (part) {
+        var s = part.trim() === ":root" ? "html" : part.trim();
+        if (s.indexOf(":") >= 0) return;
+        var at = weight(s) + ++order / 1e6;
+        try { each(d.querySelectorAll(s), function (n) { found.push({ n: n, at: at, css: rule.style.cssText }); }); } catch (x) {}
+      });
+    });
+    var nodes = [], sheets = [];
+    found.sort(function (a, b) { return a.at - b.at; }).forEach(function (f) {
+      var i = nodes.indexOf(f.n);
+      if (i < 0) { i = nodes.push(f.n) - 1; sheets.push(""); }
+      sheets[i] += f.css + ";";
+    });
+    nodes.forEach(function (n, i) { n.style.cssText = sheets[i] + (n.getAttribute("style") || ""); });
+  }
+  function fromCode(code) {
+    var d = new DOMParser().parseFromString(unfence(code), "text/html"), body = d.body;
+    inline(d);
+    var look = [d.documentElement, body].map(function (n) { return n.getAttribute("style") || ""; }).join(";");
+    if (look !== ";") {
+      var box = d.createElement("div");
+      box.setAttribute("style", look);
+      while (body.firstChild) box.appendChild(body.firstChild);
+      body.appendChild(box);
+    }
+    each(body.querySelectorAll("*"), function (n) {
+      n.removeAttribute("id");
+      if (!/(^|\s)ql-/.test(n.getAttribute("class") || "")) n.removeAttribute("class");
+      if (!n.style) return;
+      // এগুলো সংরক্ষণের সময় সার্ভারও বাদ দেয়; এখানে বাদ দিলে যা দেখা যায় তা-ই প্রকাশ হয়
+      ["position", "top", "right", "bottom", "left", "z-index", "transform", "animation", "transition", "visibility", "min-height", "cursor"].forEach(function (k) { n.style.removeProperty(k); });
+      if (n.style.display === "none") n.style.removeProperty("display");
+      if (/url\(/i.test(n.style.backgroundImage)) n.style.removeProperty("background-image");
+      if (!n.getAttribute("style")) n.removeAttribute("style");
+    });
+    return clean(body.innerHTML).trim();
+  }
+  // insertHTML টেবিলের মাপ ও বর্ডার বদলে দেয়, তাই বড় অংশ কার্সরের অনুচ্ছেদের পরে সরাসরি বসে
+  function put(code) {
+    var t = document.createElement("template"), s = getSelection();
+    t.innerHTML = fromCode(code);
+    if (!t.content.querySelector("div,p,h1,h2,h3,h4,h5,h6,table,ul,ol,section,article,blockquote,figure")) { document.execCommand("insertHTML", false, t.innerHTML); return; }
+    if (s.rangeCount && !s.isCollapsed && e.contains(s.anchorNode)) s.deleteFromDocument();
+    var at = s.rangeCount && e.contains(s.anchorNode) ? s.anchorNode : null;
+    while (at && at !== e && at.parentNode !== e) at = at.parentNode;
+    if (!at || at === e) at = e.childNodes[Math.max(0, s.anchorOffset - 1)] || e.lastChild;
+    var last = t.content.lastChild;
+    e.insertBefore(t.content, at ? at.nextSibling : null);
+    if (at && !at.textContent.trim() && !(at.querySelector && at.querySelector("img,table,hr,iframe,video"))) e.removeChild(at);
+    if (!last.nextSibling) { var p = document.createElement("p"); p.appendChild(document.createElement("br")); e.appendChild(p); }
+    s.collapse(last.nextSibling, 0);
   }
   function normal(h) { return /^\s*(<(p|div)>\s*(<br\s*\/?>)?\s*<\/(p|div)>|<br\s*\/?>)?\s*$/i.test(h) ? "" : h; }
   function html() { return normal(e.innerHTML); }
@@ -55,7 +137,8 @@ html,body{margin:0;background:var(--bg);color:var(--ink);-webkit-text-size-adjus
     var c = v.clipboardData, h = c && c.getData("text/html");
     if (!c) return;
     v.preventDefault();
-    if (h) document.execCommand("insertHTML", false, clean(h, true)); else document.execCommand("insertText", false, c.getData("text/plain"));
+    if (isCode(c.getData("text/plain"))) put(c.getData("text/plain"));
+    else if (h) document.execCommand("insertHTML", false, clean(h, true)); else document.execCommand("insertText", false, c.getData("text/plain"));
     emit();
   });
   window.Editor = {
@@ -81,6 +164,9 @@ html,body{margin:0;background:var(--bg);color:var(--ink);-webkit-text-size-adjus
       } else if (what === "cut") { if (table.rows.length > 1) row.remove(); else table.remove(); }
       emit();
     },
+    // HTML কোডের ঘরে দেখানোর লেখা; আগে কোড লেখা হিসেবে বসে গিয়ে থাকলে সেই কোডটিই
+    code: function () { var t = e.innerText; clearTimeout(timer); post({ type: "code", code: isCode(t) ? t.trim() : html(), literal: isCode(t) }); },
+    fill: function (code) { range = null; e.innerHTML = fromCode(code); mark(); post({ type: "html", html: html(), state: {} }); },
     ask: function () { clearTimeout(timer); post({ type: "done", html: html() }); }
   };
 })();

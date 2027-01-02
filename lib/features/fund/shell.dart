@@ -5,6 +5,7 @@ import 'package:rbc_flutter_professional/core/config/site_links.dart';
 import 'package:rbc_flutter_professional/features/auth/auth_controller.dart';
 import 'package:rbc_flutter_professional/features/fund/common.dart';
 import 'package:rbc_flutter_professional/features/site/open_link.dart';
+import 'package:rbc_flutter_professional/ui/feedback.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 Future<void> openOutside(String url) async {
@@ -117,12 +118,15 @@ class TopBar extends StatelessWidget {
 }
 
 class NavItem {
-  const NavItem(this.key, this.icon, this.label, this.onTap, {this.active = false, this.badge = 0});
+  const NavItem(this.key, this.icon, this.label, this.onTap, {this.active = false, this.badge = 0, this.bg});
 
   final String key, icon, label;
   final VoidCallback onTap;
   final bool active;
   final int badge;
+
+  /// দিলে পুরো সারিটি এই রঙের বোতাম, লেখা সাদা।
+  final Color? bg;
 }
 
 /// ডান দিক থেকে আসা মেনু।
@@ -160,11 +164,11 @@ class _SideDrawerState extends State<SideDrawer> with SingleTickerProviderStateM
         },
         child: box(
           hs([
-            x.icon == 'whatsapp' ? WhatsAppMark(size: 19, c: Color(C.dark ? 0xFF25D366 : 0xFF128C4A)) : Ic(x.icon, size: 19, c: x.active ? C.brand : C.muted),
-            ex(T(x.label, s: 15, w: x.active ? 600 : 400, c: x.active ? C.brand : C.ink, max: 1)),
+            x.icon == 'whatsapp' ? WhatsAppMark(size: 19, c: Color(C.dark ? 0xFF25D366 : 0xFF128C4A)) : Ic(x.icon, size: 19, c: x.bg != null ? Colors.white : x.active ? C.brand : C.muted),
+            ex(T(x.label, s: 15, w: x.active || x.bg != null ? 600 : 400, c: x.bg != null ? Colors.white : x.active ? C.brand : C.ink, max: 1)),
             if (x.badge > 0) badge(bn(x.badge), s: 12, lh: 20, w: 400, r: 99, bg: tw('rose', 500), c: Colors.white, p: pd(8)),
           ], gap: 12),
-          bg: x.active ? C.brandA(.1) : null,
+          bg: x.bg ?? (x.active ? C.brandA(.1) : null),
           r: 8,
           p: pd(12, 10),
         ),
@@ -183,10 +187,11 @@ class _SideDrawerState extends State<SideDrawer> with SingleTickerProviderStateM
       NavItem('home', 'home', 'অ্যাপের হোম', () => nav.popUntil((r) => r.isFirst)),
       NavItem('dashboard', 'grid', 'ড্যাশবোর্ড', () => openLink(context, SiteLinks.dashboard.path)),
       if (user != null)
-        NavItem('logout', 'logout', 'লগআউট', () async {
+        NavItem('logout', 'logout', 'লগ আউট', () async {
+          if (!await confirmLogout()) return;
           nav.popUntil((r) => r.isFirst);
           await auth.logout();
-        }),
+        }, bg: logoutPink),
     ];
     return Layer(
       onBack: widget.open ? widget.onClose : null,

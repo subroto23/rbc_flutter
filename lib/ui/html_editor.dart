@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:convert';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:rbc_flutter_professional/core/services/api_client.dart';
 import 'package:rbc_flutter_professional/features/fund/common.dart';
@@ -15,6 +16,7 @@ import 'package:webview_flutter/webview_flutter.dart';
  * সাজানো লেখার ঘর (পোস্ট, নোটিশ, উৎসব, ই-মেইল)।
  * লেখার অংশটি অ্যাপের ভেতরের নিজস্ব পাতা (assets/editor), ইন্টারনেটের কোনো পাতা নয়; বোতামগুলো নেটিভ।
  * আগের লেখার টেবিল, ছবি, রং সব যেমন আছে তেমনই থাকে।
+ * "HTML কোড" চাপলে একই লেখার কোড দেখা ও সরাসরি কোড বসানো যায়।
  */
 
 bool emptyHtml(String html) => !RegExp(r'<(img|table|iframe)', caseSensitive: false).hasMatch(html) && html.replaceAll(RegExp(r'<[^>]*>'), '').replaceAll('&nbsp;', '').trim().isEmpty;
@@ -100,6 +102,11 @@ class _HtmlEditorState extends State<HtmlEditor> {
   VoidCallback? _unwatch;
   int _restarts = 0;
 
+  /// HTML কোডের ঘর
+  final _code = TextEditingController();
+  bool _coding = false;
+  String _codeWas = '';
+
   @override
   void initState() {
     super.initState();
@@ -133,6 +140,7 @@ class _HtmlEditorState extends State<HtmlEditor> {
   void dispose() {
     _late?.cancel();
     _unwatch?.call();
+    _code.dispose();
     super.dispose();
   }
 
@@ -147,6 +155,12 @@ class _HtmlEditorState extends State<HtmlEditor> {
     if (m['type'] == 'done') return _close();
     setState(() {
       if (m['type'] == 'ready') _ready = true;
+      if (m['type'] == 'code') {
+        _code.text = str(m['code']);
+        // লেখার ভেতরে কোডটিই পড়ে থাকলে ফিরে যাওয়ার সময় তা সাজানো লেখা হয়ে যায়
+        _codeWas = m['literal'] == true ? '' : _code.text;
+        _coding = true;
+      }
       if (m['state'] is Map) _state = mapOf(m['state']);
     });
   }
@@ -159,9 +173,33 @@ class _HtmlEditorState extends State<HtmlEditor> {
 
   void _finish() {
     if (_web == null || !_ready) return _close();
+    _fillCode();
     _run('ask');
     // উত্তর না এলে শেষ জানা লেখাটি রাখা হয়
-    _late ??= Timer(const Duration(seconds: 1), _close);
+    _late ??= Timer(Duration(seconds: _coding ? 3 : 1), _close);
+  }
+
+  void _fillCode() {
+    if (!_coding || _code.text == _codeWas) return;
+    _codeWas = _code.text;
+    _run('fill', _code.text);
+  }
+
+  void _toggleCode() {
+    if (!_ready) return;
+    if (!_coding) return _run('code');
+    FocusManager.instance.primaryFocus?.unfocus();
+    _fillCode();
+    setState(() => _coding = false);
+  }
+
+  Future<void> _pasteCode() async {
+    final text = (await Clipboard.getData(Clipboard.kTextPlain))?.text ?? '';
+    if (!mounted) return;
+    if (text.trim().isEmpty) return notifyError('কপি করা কোনো লেখা নেই');
+    final old = _code.selection.isValid ? _code.selection : TextSelection.collapsed(offset: _code.text.length);
+    _code.value = TextEditingValue(text: old.textBefore(_code.text) + text + old.textAfter(_code.text), selection: TextSelection.collapsed(offset: old.start + text.length));
+    _html = _code.text;
   }
 
   Future<void> _link() async {
@@ -233,6 +271,31 @@ class _HtmlEditorState extends State<HtmlEditor> {
           Tap(onTap: () => _run('grow', k), child: box(T(t, s: 13, w: 600, c: k == 'cut' ? C.danger : C.brand), bg: C.brandA(.08), r: 8, p: pd(12, 7))),
       ], p: pd(10, 6));
 
+  Widget _codeTools() => hs([
+        ex(T('কোড বসিয়ে “লেখা দেখুন” চাপুন', s: 13, c: C.muted)),
+        Tap(onTap: _pasteCode, label: 'কপি করা কোড বসান', child: box(T('পেস্ট করুন', s: 13, w: 600, c: C.brand), bg: C.brandA(.08), r: 8, p: pd(12, 7))),
+      ], gap: 8);
+
+  Widget _codeField() => TextField(
+        controller: _code,
+        expands: true,
+        maxLines: null,
+        minLines: null,
+        keyboardType: TextInputType.multiline,
+        textAlignVertical: TextAlignVertical.top,
+        autocorrect: false,
+        enableSuggestions: false,
+        style: TextStyle(fontFamily: 'monospace', fontFamilyFallback: const ['Kalpurush'], fontSize: 14, height: 1.55, color: C.ink),
+        cursorColor: C.brand,
+        onChanged: (v) => _html = v,
+        decoration: InputDecoration(
+          border: InputBorder.none,
+          contentPadding: pa(16),
+          hintText: 'এখানে HTML কোড পেস্ট করুন',
+          hintStyle: TextStyle(fontFamily: 'Kalpurush', fontSize: 15, color: C.muted),
+        ),
+      );
+
   @override
   Widget build(BuildContext context) => Layer(
         onBack: _finish,
@@ -242,10 +305,21 @@ class _HtmlEditorState extends State<HtmlEditor> {
             padding: po(b: MediaQuery.viewInsetsOf(context).bottom),
             child: Column(children: [
               TopBar(title: widget.title, onBack: _finish, right: [Btn('হয়ে গেছে', onTap: _finish, p: pd(16, 9), s: 14)]),
-              if (_web != null) Container(width: double.infinity, decoration: BoxDecoration(color: C.surface2, border: bottomLine()), child: vs([_tools(), if (_state['table'] == true) _tableTools()])),
+              if (_web != null) Container(width: double.infinity, decoration: BoxDecoration(color: C.surface2, border: bottomLine()), child: vs([
+                  hs([
+                    ex(_coding ? Padding(padding: pd(14, 6), child: _codeTools()) : _tools()),
+                    _gap(),
+                    Tap(
+                      onTap: _toggleCode,
+                      label: _coding ? 'সাজানো লেখায় ফিরুন' : 'সরাসরি HTML কোড দিন',
+                      child: Padding(padding: pd(6, 6), child: box(T(_coding ? 'লেখা দেখুন' : 'HTML কোড', s: 13, w: 700, c: C.brand), bg: C.brandA(_coding ? .16 : .08), r: 8, p: pd(10, 8))),
+                    ),
+                  ]),
+                  if (!_coding && _state['table'] == true) _tableTools(),
+                ])),
               ex(_web == null
                   ? SingleChildScrollView(padding: pa(16), child: Input(value: _html, lines: 12, hint: widget.hint, onChanged: (v) => _html = v))
-                  : Stack(children: [WebViewWidget(controller: _web!), if (!_ready) Center(child: const Spin())])),
+                  : Stack(fit: StackFit.expand, children: [Offstage(offstage: _coding, child: WebViewWidget(controller: _web!)), if (_coding) _codeField(), if (!_ready) Center(child: const Spin())])),
             ]),
           ),
         ),

@@ -103,15 +103,27 @@ Future<void> notifyError(Object error, [String? fallback]) async {
   await _swal<void>(icon: 'error', title: 'সমস্যা হয়েছে', body: (_) => T(text.isEmpty ? fallback ?? 'কাজটি সম্পন্ন হয়নি, আবার চেষ্টা করুন' : text, s: 18, lh: 28, align: TextAlign.center), confirm: 'ঠিক আছে');
 }
 
-Future<bool> confirmAction({required String title, String? text, String confirmText = 'হ্যাঁ, নিশ্চিত', bool danger = true}) async =>
+Future<bool> confirmAction({required String title, String? text, String confirmText = 'হ্যাঁ, নিশ্চিত', bool danger = true, Color? color}) async =>
     await _swal<bool>(
       icon: danger ? 'warning' : 'question',
       title: title,
       body: text == null || text.isEmpty ? null : (_) => T(text, s: 18, lh: 28, align: TextAlign.center),
       confirm: confirmText,
       cancel: 'বাতিল',
+      confirmColor: color,
     ) ??
     false;
+
+/// লগআউটের গোলাপি রং: অ্যাপের সব লগআউট বোতামে ও জিজ্ঞাসার ঘরে একই।
+const logoutPink = Color(0xFFDB2777);
+
+Future<bool> confirmLogout() => confirmAction(
+      title: 'লগ আউট করবেন?',
+      text: 'আবার ঢুকতে নতুন করে লগইন করতে হবে।',
+      confirmText: 'হ্যাঁ, লগ আউট',
+      danger: false,
+      color: logoutPink,
+    );
 
 /// খুব বিপজ্জনক কাজের দ্বিতীয় ধাপ: নির্দিষ্ট শব্দ হুবহু লিখলে তবেই হয়।
 Future<bool> confirmTyped({required String title, String? text, String word = 'delete', String confirmText = 'চিরতরে মুছুন'}) async {
