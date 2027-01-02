@@ -3,7 +3,7 @@ name: Update check
 on:
   workflow_dispatch:
   push:
-    branches: ['claude/project-thread-pw508y']
+    branches: ['emulators/**']
 permissions:
   contents: read
 jobs:
