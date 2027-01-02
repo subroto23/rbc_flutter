@@ -109,8 +109,13 @@ jobs:
         if: env.RELEASE_MODE == 'test'
         run: |
           tag="test-$VERSION_CODE"
-          for old in $(gh release list --limit 100 --json tagName --jq '.[].tagName' | grep -E '^test-[0-9]+$'); do gh release delete "$old" --yes --cleanup-tag; done
-          gh release create "$tag" dist/*.apk --prerelease --latest=false --target "$GITHUB_SHA" --title "পরীক্ষামূলক $VERSION_NAME ($VERSION_CODE)" --notes "শুধু পরীক্ষার জন্য। ওয়েবসাইট ও সবার অ্যাপ এটি ব্যবহার করে না।"
+          for old in $(gh release list --limit 100 --json tagName --jq '.[].tagName' | grep -E '^test-[0-9]+$'); do gh release delete "$old" --yes --cleanup-tag || true; done
+          # GitHub sometimes answers 500, so a second and third try
+          for try in 1 2 3; do
+            gh release delete "$tag" --yes --cleanup-tag 2>/dev/null || true
+            if gh release create "$tag" dist/*.apk --prerelease --latest=false --target "$GITHUB_SHA" --title "পরীক্ষামূলক $VERSION_NAME ($VERSION_CODE)" --notes "শুধু পরীক্ষার জন্য। ওয়েবসাইট ও সবার অ্যাপ এটি ব্যবহার করে না।"; then break; fi
+            [ "$try" -lt 3 ] && sleep 30 || exit 1
+          done
           # Installed test builds look for updates here; builds people have never do.
           python3 tool/version_json.py dist "$VERSION_NAME" "$VERSION_CODE" "https://github.com/$GH_REPO/releases/download/$tag" > dist/version.json
           gh release delete test --yes --cleanup-tag 2>/dev/null || true
