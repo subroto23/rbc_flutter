@@ -121,6 +121,34 @@ void main() {
     expect(sent.map((o) => o.path), ['/x', '/api/auth/create', '/x']);
   });
 
+  test('a signed-in person is never asked to log in again by the fund', () async {
+    server = (o) => o.path == '/api/auth/create' ? (500, 'x') : (200, {'payload': []});
+    identity.uid = 'u1';
+    final auth = make()..user = AppUser(email: 'a@b.c', name: 'A', photo: '', token: jwt('rbc', minutes: -5), role: 'rbc');
+    // তহবিল: অতিথি হিসেবে অনুরোধ যায় না, কারণ জানানো হয়
+    await expectLater(
+      api.get('/api/v1/funds'),
+      throwsA(isA<DioException>().having((e) => (e.response!.data as Map)['message'], 'message', contains('একটু পরে'))),
+    );
+    expect(sent.where((o) => o.path == '/api/v1/funds'), isEmpty);
+    // খোলা পাতা আগের মতোই চলে
+    await api.get('/api/v1/funds/public-list');
+    expect(sent.last.path, '/api/v1/funds/public-list');
+    // সার্ভার ঠিক হলে একই লগইনেই চলে
+    server = (o) => (200, o.path == '/api/auth/create' ? jwt('rbc') : {'payload': []});
+    await api.get('/api/v1/funds');
+    expect(sent.last.headers['authorization'], 'Bearer ${auth.user!.token}');
+  });
+
+  test('one passing server fault is retried without the person noticing', () async {
+    var tries = 0;
+    server = (o) => o.path == '/api/auth/create' ? (++tries == 1 ? (503, 'x') : (200, jwt('rbc'))) : (200, []);
+    identity.uid = 'u1';
+    make().user = AppUser(email: 'a@b.c', name: 'A', photo: '', token: jwt('rbc', minutes: -5), role: 'rbc');
+    await api.get('/api/v1/funds');
+    expect(sent.last.headers['authorization'], isNotNull);
+  });
+
   test('guests send no token', () async {
     server = (_) => (200, []);
     make();
