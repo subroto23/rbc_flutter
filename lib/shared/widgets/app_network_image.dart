@@ -10,7 +10,11 @@ class AppNetworkImage extends StatelessWidget {
     this.width,
     this.radius = 22,
     this.fit = BoxFit.cover,
+    this.empty = const Icon(Icons.image_rounded, color: RbcColors.primary),
   });
+
+  /// ছবি না থাকলে বা না এলে যা দেখায়
+  final Widget empty;
 
   final String url;
   final double? height;
@@ -43,7 +47,7 @@ class AppNetworkImage extends StatelessWidget {
         borderRadius: BorderRadius.circular(radius),
       ),
       alignment: Alignment.center,
-      child: const Icon(Icons.image_rounded, color: RbcColors.primary),
+      child: empty,
     );
   }
 }
@@ -64,7 +68,7 @@ class AppNetworkAvatar extends StatelessWidget {
         border: Border.all(color: RbcColors.accent, width: 2),
       ),
       clipBehavior: Clip.antiAlias,
-      child: AppNetworkImage(url: url, height: size, width: size, radius: size),
+      child: AppNetworkImage(url: url, height: size, width: size, radius: size, empty: Icon(Icons.person_rounded, color: RbcColors.accent, size: size * .6)),
     );
   }
 }
