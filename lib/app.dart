@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 import 'package:rbc_flutter_professional/core/services/rbc_firebase_notification_service.dart';
+import 'package:rbc_flutter_professional/core/theme/app_colors.dart';
 import 'package:rbc_flutter_professional/core/theme/app_theme.dart';
 import 'package:rbc_flutter_professional/features/auth/auth_controller.dart';
 import 'package:rbc_flutter_professional/features/auth/sign_in_screen.dart';
@@ -26,7 +28,11 @@ class RbcApp extends StatelessWidget {
         debugShowCheckedModeBanner: false,
         title: 'RBC',
         theme: AppTheme.light,
-        builder: (context, child) => AppUpdateGate(child: child!),
+        // যে পাতা নিজে ঠিক করে না, সেখানে নিচের বোতামগুলো (Back, Home) গাঢ় পটে সাদা; না হলে আগের পাতার রঙ থেকে যেত
+        builder: (context, child) => AnnotatedRegion<SystemUiOverlayStyle>(
+          value: SystemUiOverlayStyle.light.copyWith(systemNavigationBarColor: RbcColors.primary),
+          child: AppUpdateGate(child: child!),
+        ),
         home: const _AuthGate(),
       ),
     );
