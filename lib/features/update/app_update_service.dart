@@ -75,6 +75,9 @@ class AppUpdateService {
     return banglaDigits('ভার্সন ${info['versionName']} (${info['versionCode']})');
   }
 
+  /// শুধু সংখ্যা, যেমন "2.20.0"
+  static Future<String> versionName() async => '${(await _channel.invokeMapMethod<String, dynamic>('info'))!['versionName']}';
+
   /// বাধ্যতামূলক আপডেট থাকলে সেটি, না থাকলে null। জানা না গেলে (যেমন ইন্টারনেট নেই) ত্রুটি দেয়।
   Future<AppRelease?> requiredUpdate() async {
     final (:release, :installed) = await latest();

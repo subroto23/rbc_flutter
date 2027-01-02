@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:rbc_flutter_professional/app.dart';
 import 'package:rbc_flutter_professional/core/config/server_address.dart';
 import 'package:rbc_flutter_professional/core/services/api_cache.dart';
+import 'package:rbc_flutter_professional/core/services/app_usage.dart';
 import 'package:rbc_flutter_professional/core/services/panjika_notify.dart';
 import 'package:rbc_flutter_professional/core/services/rbc_firebase_notification_service.dart';
 import 'package:rbc_flutter_professional/core/services/rbc_notification_service.dart';
@@ -26,6 +27,7 @@ Future<void> main() async {
   await _step('images', ApiCache.dropOldImages);
   await _step('theme', C.load);
   await _step('server address', ServerAddress.instance.load);
+  await _step('usage', AppUsage().start);
 
   runApp(
     MultiProvider(

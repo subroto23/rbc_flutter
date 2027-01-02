@@ -20,9 +20,9 @@ class ApiCache extends Interceptor {
   static const _keep = Duration(minutes: 10), _money = Duration(seconds: 30);
 
   // লগইন, টিভির রিমোট, কার্যক্রমের ইতিহাস, তহবিলের প্রশ্ন ও জবাব: সব সময় সার্ভার থেকে
-  static final _never = RegExp(r'/api/auth/|/present/(session|tv|pair)|/api/v1/(audit|trash|documents|releases?)|/fcm-token|/funds/[^/]+/questions');
+  static final _never = RegExp(r'/api/auth/|/present/(session|tv|pair)|/api/v1/(app-usage|audit|trash|documents|releases?)|/fcm-token|/funds/[^/]+/questions');
   // এগুলো পাঠালে দেখার তথ্য বদলায় না
-  static final _quiet = RegExp(r'/api/auth/(create|web-session)|/present/|/fcm-token|/api/v1/documents');
+  static final _quiet = RegExp(r'/api/auth/(create|web-session)|/present/|/fcm-token|/api/v1/(app-usage|documents)');
 
   static Duration? lifeOf(String path) => _never.hasMatch(path) ? null : path.contains('/api/v1/funds') ? _money : _keep;
 

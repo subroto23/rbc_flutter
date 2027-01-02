@@ -9,6 +9,7 @@ import 'package:rbc_flutter_professional/core/services/device_files.dart';
 import 'package:rbc_flutter_professional/features/auth/auth_controller.dart';
 import 'package:rbc_flutter_professional/features/cast/screen_cast.dart';
 import 'package:rbc_flutter_professional/features/dash/activity.dart';
+import 'package:rbc_flutter_professional/features/dash/app_usage.dart';
 import 'package:rbc_flutter_professional/features/dash/content.dart';
 import 'package:rbc_flutter_professional/features/dash/dues.dart';
 import 'package:rbc_flutter_professional/features/dash/finance.dart';
@@ -62,6 +63,7 @@ final _tabs = <String, TabBuilder>{
   '/dashboard/activity?all': (_, __, ___) => const ActivityTab(),
   '/dashboard/activity?finance': (_, __, ___) => const ActivityTab(finance: true),
   '/dashboard/activity?trash': (_, __, ___) => const TrashTab(),
+  '/dashboard/activity?app': (_, __, ___) => const AppUsageTab(),
   '/dashboard/settings?banners': (_, __, ___) => const BannersTab(),
   '/dashboard/settings?meet': (_, __, ___) => const MeetTab(),
   '/dashboard/settings?present': (_, __, ___) => const PresentSettingsTab(),
