@@ -33,7 +33,7 @@ jobs:
       - run: flutter pub get --enforce-lockfile
       - run: flutter build apk --release --target-platform android-x64 -P rbcAbi=x86_64 -P disable-abi-filtering=true
       - uses: actions/upload-artifact@v4
-        with: { name: x64, path: build/app/outputs/flutter-apk/app-release.apk, retention-days: 3 }
+        with: { name: x64, path: build/app/outputs/flutter-apk/app-release.apk, retention-days: 1 }
 
   run:
     needs: build
@@ -74,7 +74,7 @@ jobs:
           script: bash tool/emulator_check.sh app-release.apk out
       - uses: actions/upload-artifact@v4
         if: always()
-        with: { name: 'android-${{ matrix.api }}-${{ matrix.target }}', path: out, retention-days: 5 }
+        with: { name: 'android-${{ matrix.api }}-${{ matrix.target }}', path: out, retention-days: 1 }
 
   # The signed file people get, installed over the first app they may already have (2.0.0), on an ARM-capable emulator
   over-old:

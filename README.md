@@ -99,7 +99,7 @@ build/app/outputs/bundle/release/app-release.aab
 
 ## Releases
 
-`pubspec.yaml`-এর `version: 2.1.0+3001` লাইনে সংস্করণ ও + এর পরের সংখ্যা বাড়িয়ে `main`-এ পুশ করলে `.github/workflows/release.yml` নিজে থেকে দুইটি APK (৬৪-বিট ও ৩২-বিট) বানিয়ে GitHub Release-এ প্রকাশ করে এবং আগের বিল্ড মুছে দেয়। ওয়েবসাইটের `/app/download` লিংক ও অ্যাপের আপডেট পাতা সবসময় সর্বশেষ Release থেকে ফাইল নেয়।
+`pubspec.yaml`-এর `version: 2.1.0+3001` লাইনে সংস্করণ ও + এর পরের সংখ্যা বাড়িয়ে `main`-এ পুশ করলে `.github/workflows/release.yml` নিজে থেকে দুইটি APK (৬৪-বিট ও ৩২-বিট) বানিয়ে GitHub Release-এ প্রকাশ করে। সর্বশেষ দুইটি বিল্ড থাকে, তার আগেরগুলো মুছে যায়। ওয়েবসাইটের `/app/download` লিংক ও অ্যাপের আপডেট পাতা সবসময় সর্বশেষ Release থেকে ফাইল নেয়।
 
 `release.yml`-এর `RELEASE_MODE: test` থাকলে বিল্ড শুধু পরীক্ষার জন্য আলাদা pre-release পাতায় যায়, কারও অ্যাপে আপডেট চায় না। `live` করলে সবার কাছে যায়।
 

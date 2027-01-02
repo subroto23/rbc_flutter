@@ -1,6 +1,6 @@
 # Builds the Android app and publishes it when the version line in pubspec.yaml goes up.
 # The website's /app/download and the app's own update screen both read the latest release here,
-# so publishing a release updates both. Older releases are deleted once the new one can be downloaded.
+# so publishing a release updates both. The newest two releases are kept, older ones are deleted.
 name: Build and publish app
 
 on:
@@ -130,13 +130,12 @@ jobs:
             cmp /tmp/check "$f"
           done
 
-      - name: Delete older builds
+      # The one before stays as a spare. Website and app only ever read the latest.
+      - name: Keep the newest two builds, delete the rest
         if: env.RELEASE_MODE == 'live'
         run: |
-          gh release list --limit 100 --json tagName --jq '.[].tagName' | { grep -E '^(build-[0-9]+|test(-[0-9]+)?)$' || true; } | while read -r tag; do
-            case "$tag" in test*) old=true ;; *) [ "${tag#build-}" -lt "$VERSION_CODE" ] && old=true || old=false ;; esac
-            if [ "$old" = true ]; then gh release delete "$tag" --yes --cleanup-tag; fi
-          done
+          old=$(bash tool/old_releases.sh)
+          for tag in $old; do gh release delete "$tag" --yes --cleanup-tag; done
 
       - name: Remove the signing key
         if: always()
