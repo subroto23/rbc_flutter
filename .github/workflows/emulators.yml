@@ -6,7 +6,7 @@ name: Emulators
 on:
   workflow_dispatch:
   push:
-    branches: ['emulators/**', 'claude/project-thread-pw508y']
+    branches: ['emulators/**']
 
 permissions:
   contents: read

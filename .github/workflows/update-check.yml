@@ -1,0 +1,66 @@
+# Installs an earlier signed build on emulators and lets it update itself to the live release.
+name: Update check
+on:
+  workflow_dispatch:
+  push:
+    branches: ['claude/project-thread-pw508y']
+permissions:
+  contents: read
+jobs:
+  old:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    strategy:
+      matrix:
+        include:
+          - { name: '3018', ref: 45c6dc8 }
+          - { name: '3019', ref: c465401 }
+    steps:
+      - uses: actions/checkout@v4
+        with: { ref: '${{ matrix.ref }}', fetch-depth: 0 }
+      - name: Signing key
+        env:
+          KEYSTORE: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          STORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD || 'android' }}
+          KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS || 'androiddebugkey' }}
+          KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD || secrets.ANDROID_KEYSTORE_PASSWORD || 'android' }}
+        run: |
+          echo "$KEYSTORE" | base64 -di > "$RUNNER_TEMP/release.keystore"
+          umask 077
+          printf 'storeFile=%s\nstorePassword=%s\nkeyAlias=%s\nkeyPassword=%s\n' "$RUNNER_TEMP/release.keystore" "$STORE_PASSWORD" "$KEY_ALIAS" "$KEY_PASSWORD" > android/key.properties
+      - uses: actions/setup-java@v5
+        with: { distribution: temurin, java-version: 17, cache: gradle }
+      - uses: subosito/flutter-action@v2
+        with: { channel: stable, flutter-version: 3.41.9, cache: true }
+      - run: flutter pub get --enforce-lockfile
+      - run: flutter build apk --release --target-platform android-arm64 --dart-define=UPDATE_CHANNEL=test -P rbcAbi=arm64-v8a -P disable-abi-filtering=true
+      - if: always()
+        run: rm -f android/key.properties "$RUNNER_TEMP/release.keystore"
+      - uses: actions/upload-artifact@v4
+        with: { name: 'old-${{ matrix.name }}', path: build/app/outputs/flutter-apk/app-release.apk, retention-days: 1 }
+  update:
+    needs: old
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { api: 33, old: '3018' }
+          - { api: 34, old: '3019' }
+          - { api: 35, old: '3018' }
+          - { api: 36, old: '3019' }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { name: 'old-${{ matrix.old }}' }
+      - run: echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules && sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+      - uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: ${{ matrix.api }}
+          target: google_apis
+          arch: x86_64
+          profile: pixel
+          ram-size: 3072M
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
+          script: bash tool/update_check.sh app-release.apk out
