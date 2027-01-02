@@ -4,6 +4,7 @@ import 'package:flutter_widget_from_html_core/flutter_widget_from_html_core.dart
 import 'package:rbc_flutter_professional/core/config/site_links.dart';
 import 'package:rbc_flutter_professional/features/fund/common.dart';
 import 'package:rbc_flutter_professional/features/fund/shell.dart';
+import 'package:rbc_flutter_professional/features/news/html_fit.dart';
 import 'package:rbc_flutter_professional/features/site/open_link.dart';
 
 /// সংবাদের সাজানো লেখা (.rich-content)। স্ক্রিপ্ট চলে না; লিংক অ্যাপের ভেতরে বা বাইরে খোলে।
@@ -20,7 +21,7 @@ class RichHtml extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => HtmlWidget(
-        html,
+        fitHtml(html),
         textStyle: ts(s, lh: s * k, c: paper),
         enableCaching: true,
         factoryBuilder: _Factory.new,
