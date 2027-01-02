@@ -23,7 +23,7 @@ Widget? nativeScreen(String pathOrUrl) {
   final uri = siteUri(pathOrUrl), parts = [for (final s in uri.pathSegments) if (s.isNotEmpty) s];
   return switch (parts) {
     ['fund'] => const FundListPage(),
-    ['fund', final id] => FundPage(id: id, tab: uri.fragment),
+    ['fund', final id] => FundPage(id: id, tab: uri.fragment, question: uri.queryParameters['question'] ?? ''),
     ['suchi'] => const SuchiListPage(),
     ['suchi', final id] => SuchiPage(id: id, part: uri.fragment),
     ['panjika', ...] => PanjikaPage(tab: uri.fragment.replaceFirst('/', '')),

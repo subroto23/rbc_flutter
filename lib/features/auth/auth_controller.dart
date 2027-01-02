@@ -12,11 +12,12 @@ import 'package:rbc_flutter_professional/features/auth/user_model.dart';
 /// লগইনের প্রমাণ Firebase দেয়; সার্ভার সেটি যাচাই করে ১২ ঘণ্টার টোকেন দেয় (ওয়েবের মতোই)।
 /// মেয়াদ শেষ হওয়ার আগে টোকেন নিজে থেকে বদলায়, তাই বারবার লগইন লাগে না।
 class AuthController extends ChangeNotifier {
-  AuthController({Identity? identity, TokenStorage? storage, ApiClient? api, Future<void> Function(AppUser)? register})
+  AuthController({Identity? identity, TokenStorage? storage, ApiClient? api, Future<void> Function(AppUser)? register, Future<void> Function()? release})
       : _identity = identity ?? FirebaseIdentity(),
         _storage = storage ?? TokenStorage(),
         _api = api ?? ApiClient.instance,
-        _register = register ?? NotificationService.instance.registerDevice {
+        _register = register ?? NotificationService.instance.registerDevice,
+        _release = release ?? (register == null ? NotificationService.instance.releaseDevice : () async {}) {
     _api
       ..tokenProvider = freshToken
       ..signedIn = () => isAuthenticated;
@@ -26,6 +27,7 @@ class AuthController extends ChangeNotifier {
   final TokenStorage _storage;
   final ApiClient _api;
   final Future<void> Function(AppUser) _register;
+  final Future<void> Function() _release;
 
   AppUser? user;
   bool isBootstrapping = true;
@@ -60,6 +62,8 @@ class AuthController extends ChangeNotifier {
     if (user != null) {
       unawaited(_register(user!));
       unawaited(_refreshRole());
+    } else {
+      unawaited(_release()); // লগআউটের সময় নেট না থাকলে এখন
     }
   }
 
@@ -209,6 +213,7 @@ class AuthController extends ChangeNotifier {
     _api.cache.forget();
     user = null;
     notifyListeners();
+    unawaited(_release());
   }
 
   static bool _sameEmail(String a, String? b) => a.toLowerCase() == (b ?? '').toLowerCase();

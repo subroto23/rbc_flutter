@@ -39,18 +39,19 @@ const _bottom = {'home', 'entries', 'items', 'pledges'};
 
 /// একটি পূজা বা অনুষ্ঠানের তহবিল: সবাই লাইভ দেখেন, টিম লেখে, ম্যানেজার অনুমোদন দেন।
 class FundPage extends StatelessWidget {
-  const FundPage({super.key, required this.id, this.tab = ''});
+  const FundPage({super.key, required this.id, this.tab = '', this.question = ''});
 
-  final String id, tab;
+  /// [question]: নোটিফিকেশনে চেপে এলে যে প্রশ্নটি খুলবে
+  final String id, tab, question;
 
   @override
-  Widget build(BuildContext context) => WebFrame(child: _FundBody(id: id, tab: tab));
+  Widget build(BuildContext context) => WebFrame(child: _FundBody(id: id, tab: tab, question: question));
 }
 
 class _FundBody extends StatefulWidget {
-  const _FundBody({required this.id, required this.tab});
+  const _FundBody({required this.id, required this.tab, required this.question});
 
-  final String id, tab;
+  final String id, tab, question;
 
   @override
   State<_FundBody> createState() => _FundBodyState();
@@ -68,7 +69,7 @@ class _FundBodyState extends State<_FundBody> with WidgetsBindingObserver {
   (J?, J?)? _sheet; // (entry, preset)
   J? _detail;
   (J?,)? _ask;
-  String? _openQuestion;
+  late String? _openQuestion = widget.question.isEmpty ? null : widget.question;
   PlanStart? _planStart;
   int _tick = 0;
   Timer? _poll;
