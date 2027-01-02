@@ -7,7 +7,7 @@ import 'package:rbc_flutter_professional/features/fund/receipt.dart';
  * তহবিলের "চাঁদা" ট্যাব আর ড্যাশবোর্ডের "পূজার প্রণামী" দুই জায়গাতেই এই একই অংশ; শুধু [PronamiApi] আলাদা।
  */
 class PronamiApi {
-  const PronamiApi({required this.addMany, required this.edit, required this.pay, required this.payments, this.receipt, this.setHolder, this.remove, this.collect});
+  const PronamiApi({required this.addMany, required this.edit, required this.pay, required this.payments, this.receipt, this.setHolder, this.remove, this.collect, this.ask});
 
   /// কতজন আগে থেকেই ছিলেন, তা ফেরত দেয়
   final Future<int> Function(List<J> rows) addMany;
@@ -17,7 +17,7 @@ class PronamiApi {
   final Future<J> Function(String id, String payId)? receipt;
   final Future<void> Function(String id, String payId, String holder)? setHolder;
   final Future<void> Function(String id)? remove;
-  final void Function(J row)? collect;
+  final void Function(J row)? collect, ask;
 }
 
 /// কার হাতে জমা হচ্ছে; [pick] = ম্যানেজার, যে কারো নাম দিতে পারেন
@@ -567,6 +567,13 @@ class _PersonSheetState extends State<_PersonSheet> {
                 api.collect?.call(row);
               },
             ),
+        ],
+        if (api.ask != null) ...[
+          gapH(16),
+          Btn.soft('এটি নিয়ে প্রশ্ন করুন', icon: 'chat', iconSize: 16, full: true, onTap: () {
+            widget.onClose();
+            api.ask!(row);
+          }),
         ],
         gapH(20),
         const T('জমার ইতিহাস', s: 14, w: 700),

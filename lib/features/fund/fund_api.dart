@@ -72,6 +72,12 @@ class FundApi {
   static Future<J> statement(String id, String holder) async => mapOf(await call('GET', '$_root/$id/statement?holder=${_q(holder)}'));
   static Future<J> cashCheck(String id, J body) async => mapOf(await call('POST', '$_root/$id/cash-checks', body));
 
+  // প্রশ্ন ও জবাব (প্রশ্নকারীর পরিচয় সার্ভার কাউকে পাঠায় না)
+  static Future<J> questions(String id) async => mapOf(await call('GET', '$_root/$id/questions'));
+  static Future<J> ask(String id, J body) async => mapOf(await call('POST', '$_root/$id/questions', body));
+  static Future<J> replyQuestion(String id, String qid, String text) async => mapOf(await call('POST', '$_root/$id/questions/$qid/messages', {'text': text}));
+  static Future<J> editQuestion(String id, String qid, J body) async => mapOf(await call('PATCH', '$_root/$id/questions/$qid', body));
+
   // আয়োজন
   static Future<J> plan(String id) async => mapOf(await call('GET', '$_root/$id/plan'));
   static Future<J> addPlan(String id, J body) async => mapOf(await call('POST', '$_root/$id/plan', body));
