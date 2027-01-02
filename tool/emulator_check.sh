@@ -19,7 +19,8 @@ adb shell pm grant $id android.permission.POST_NOTIFICATIONS 2>/dev/null
 open; sleep 25; shot 1-online; alive online
 adb shell svc wifi disable; adb shell svc data disable
 adb shell am force-stop $id; open; sleep 15; shot 2-offline; alive offline
-adb shell monkey -p $id --throttle 150 --pct-syskeys 0 --pct-appswitch 2 --kill-process-after-error -s 7 1500 > "$out/monkey.txt" 2>&1
+timeout 300 adb shell monkey -p $id --throttle 150 --pct-syskeys 0 --pct-appswitch 2 --kill-process-after-error -s 7 1500 > "$out/monkey.txt" 2>&1
+[ $? = 124 ] && { echo "::error::the taps hang"; bad=1; adb shell dumpsys activity activities | grep -iE "resumed|topActivity" | head; adb logcat -d | grep -vE "^-" | tail -60 | cut -c1-220; }
 tail -3 "$out/monkey.txt"; shot 3-after-taps
 # opened again after Android has thrown the process away in the background
 adb shell input keyevent HOME; sleep 3; adb shell am kill $id; sleep 1
