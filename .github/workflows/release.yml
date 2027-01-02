@@ -19,7 +19,7 @@ env:
   # test: a signed build on a pre-release page, for trying on a phone. Only installed test builds are offered it.
   # live: published to everyone, and older apps must update.
   # Stays on test until Subroto has tried the build and said yes. Then: live, and a higher version number than the test build.
-  RELEASE_MODE: test
+  RELEASE_MODE: live
   GH_TOKEN: ${{ github.token }}
   GH_REPO: ${{ github.repository }}
 
