@@ -3,6 +3,7 @@ import 'package:rbc_flutter_professional/core/config/app_config.dart';
 import 'package:rbc_flutter_professional/features/fund/admin_tools.dart';
 import 'package:rbc_flutter_professional/features/fund/common.dart';
 import 'package:rbc_flutter_professional/features/fund/pronami_board.dart';
+import 'package:rbc_flutter_professional/features/fund/unlisted_chada.dart';
 import 'package:rbc_flutter_professional/features/site/open_link.dart';
 import 'package:share_plus/share_plus.dart';
 
@@ -86,6 +87,7 @@ class _PledgesTabState extends State<PledgesTab> {
       emptyText: linked != null ? 'প্রণামীর তালিকায় এখনো কেউ নেই' : 'কার কাছে কত চাঁদা/প্রণামী ধার্য, তা “নাম যোগ” দিয়ে লিখুন',
       before: [
         if (linked != null) _LinkedCard(scope: scope, c: linked) else if (scope.manager && event['status'] != 'closed') _notOpen(),
+        if (linked != null && scope.manager && !scope.locked && !closed) UnlistedChada(scope: scope),
         if (_opening) _OpenPronami(scope: scope, onClose: () => setState(() => _opening = false)),
       ],
     );

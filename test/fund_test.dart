@@ -7,6 +7,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:provider/provider.dart';
 import 'package:rbc_flutter_professional/core/services/api_client.dart';
+import 'package:rbc_flutter_professional/core/services/rbc_firebase_notification_service.dart';
 import 'package:rbc_flutter_professional/features/auth/auth_controller.dart';
 import 'package:rbc_flutter_professional/features/auth/user_model.dart';
 import 'package:rbc_flutter_professional/features/fund/fund_page.dart';
@@ -41,7 +42,7 @@ void main() {
     ApiClient.instance.dio.httpClientAdapter = _Server(reply);
     final auth = AuthController(identity: FakeIdentity()..uid = role, storage: MemoryStorage(), register: (_) async {})
       ..user = AppUser(email: 'a@b.c', name: 'A', photo: '', token: 't', role: role);
-    await t.pumpWidget(ChangeNotifierProvider.value(value: auth, child: MaterialApp(home: FundPage(id: role))));
+    await t.pumpWidget(ChangeNotifierProvider.value(value: auth, child: MaterialApp(navigatorKey: RbcFirebaseNotificationService.navigatorKey, home: FundPage(id: role))));
     for (var i = 0; i < 6; i++) {
       await t.pump(const Duration(milliseconds: 100));
     }
@@ -145,6 +146,39 @@ void main() {
     });
     expect([for (final s in sent) s.$1.split('/').skip(1).join('/')], ['pledges', 'pledges/new1/pay']);
     expect((sent.first.$2 as Map)['pledges'], [{'name': 'নতুন দাতা', 'amount': 300}]);
+  });
+
+  testWidgets('an old free-typed entry is moved onto the list', (t) async {
+    final sent = <(String, Object?)>[];
+    ApiClient.instance.cache.clear();
+    await open(t, (o) {
+      if (o.method != 'GET' && o.path.contains('/funds/')) sent.add((o.path.split('/funds/').last, o.data));
+      if (o.path.endsWith('/unlisted')) {
+        return (200, {'payload': [for (final (id, name) in [('e1', 'রতন  দাস'), ('e2', 'রতন')]) {'_id': id, 'party': name, 'amount': 200, 'date': '2027-01-01', 'source': 'pronami', 'holder': 'মানিক'}]});
+      }
+      return o.path.endsWith('/plan') ? (200, {'payload': {'items': [], 'can': {}}}) : (200, fund['mgr']);
+    }, 'rbc');
+    Future<void> tap(Finder f) async {
+      await t.tap(f);
+      for (var i = 0; i < 5; i++) {
+        await t.pump(const Duration(milliseconds: 200));
+      }
+    }
+
+    // পরীক্ষার ফন্ট আসল ফন্টের চেয়ে অনেক চওড়া, তাই পর্দাও চওড়া
+    t.view.physicalSize = const Size(700, 2400);
+    await t.pump();
+    await tap(find.text('চাঁদা').last);
+    await tap(find.text('মেলান'));
+    // শুধু হুবহু একই নাম নিজে থেকে বসে; অন্যটিতে বোতাম কাজ করে না
+    await tap(find.text('নিন').last);
+    expect(find.textContaining('নামে নেবেন?'), findsNothing);
+    await tap(find.text('নিন').first);
+    expect(find.textContaining('রতন দাস-এর নামে নেবেন?'), findsOneWidget);
+    await tap(find.text('তালিকায় নিন').last);
+    await close(t);
+    expect(sent.single.$1, endsWith('/entries/e1/to-pronami'));
+    expect(sent.single.$2, {'pledgeId': '6b37b2e83d4b19ac3aed2cc0'});
   });
 
   testWidgets('without a name, or with a closed or missing list, nothing is sent', (t) async {

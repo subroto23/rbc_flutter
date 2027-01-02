@@ -60,6 +60,8 @@ class FundApi {
 
   // প্রণামী: তহবিল ও প্রণামীর পাতা একই তালিকা
   static Future<J> payPledge(String id, Object pid, J body) async => mapOf(await call('POST', '$_root/$id/pledges/$pid/pay', body));
+  static Future<List<J>> unlisted(String id) async => maps(await call('GET', '$_root/$id/unlisted'));
+  static Future<J> moveToPronami(String id, Object eid, String pledgeId) async => mapOf(await call('POST', '$_root/$id/entries/$eid/to-pronami', {'pledgeId': pledgeId}));
   static Future<J> pledgeReceipt(String id, Object pid, [Object? pay]) async => mapOf(await call('GET', '$_root/$id/pledges/$pid/receipt${pay == null ? '' : '?pay=$pay'}'));
   static Future<J> pledgePayHolder(String id, Object pid, Object payId, String holder) async => mapOf(await call('PATCH', '$_root/$id/pledges/$pid/payments/$payId', {'holder': holder}));
   static Future<J> openPronami(String id, J body) async => mapOf(await call('POST', '$_root/$id/pronami', body));
