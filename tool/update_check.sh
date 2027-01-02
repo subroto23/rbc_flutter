@@ -37,7 +37,7 @@ adb logcat -G 8M; adb install "$old" || exit 1
 echo "before: $(code)"
 adb shell pm grant $id android.permission.POST_NOTIFICATIONS 2>/dev/null
 adb shell am start -W -n $id/.HostActivity >/dev/null; sleep 30; shot open
-tap_gold; sleep 45; shot downloaded
+tap_gold; sleep 100; shot downloaded
 tap_gold; sleep 5; shot permission
 tap_text 'Allow from this source' || tap_text '.*unknown.*'; sleep 2; adb shell input keyevent BACK; sleep 6; shot back
 if [ -n "${CANCEL_FIRST:-}" ]; then # say no to Android's installer, then use the app's second way

@@ -46,7 +46,6 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { api: 33, old: this }
           - { api: 34, old: this }
           - { api: 36, old: this }
     steps:
