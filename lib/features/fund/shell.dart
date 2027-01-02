@@ -52,7 +52,7 @@ class _WebFrameState extends State<WebFrame> {
 
   @override
   Widget build(BuildContext context) => AnnotatedRegion<SystemUiOverlayStyle>(
-        value: (C.dark ? SystemUiOverlayStyle.light : SystemUiOverlayStyle.dark).copyWith(statusBarColor: Colors.transparent, systemNavigationBarColor: C.surface),
+        value: (C.dark ? SystemUiOverlayStyle.light : SystemUiOverlayStyle.dark).copyWith(statusBarColor: Colors.transparent, systemNavigationBarColor: C.surface, systemNavigationBarIconBrightness: C.dark ? Brightness.light : Brightness.dark),
         child: MediaQuery.withClampedTextScaling(
           minScaleFactor: 1,
           maxScaleFactor: 1.25,
