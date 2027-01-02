@@ -1,3 +1,4 @@
+import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:rbc_flutter_professional/core/config/media.dart';
 import 'package:rbc_flutter_professional/features/events/upcoming_page.dart';
@@ -39,9 +40,9 @@ void main() {
   });
 
   test('ছোট কিন্তু অনেক লাইনের পোস্ট ও যুক্তাক্ষর ঠিকমতো ভাঁজ হয়', () {
-    expect(shortPost('ক\nখ\nগ\nঘ\nঙ'), 'ক\nখ\nগ\nঘ');
-    expect(shortPost('ক্ষ্ম' * 200).length, lessThan(1000));
-    expect('ক্ষ্ম' * 200, startsWith(shortPost('ক্ষ্ম' * 200)));
+    expect(shortPost('ক\nখ\nগ\nঘ\nঙ\nচ'), 'ক\nখ\nগ\nঘ\nঙ');
+    expect(shortPost('ক্ষ্ম' * 300).characters.length, 220);
+    expect('ক্ষ্ম' * 300, startsWith(shortPost('ক্ষ্ম' * 300)));
   });
 
   test('সামনের এক বছরের পূজা-পার্বণ তারিখ ধরে সাজানো', () {
