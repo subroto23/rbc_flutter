@@ -8,6 +8,7 @@ import 'package:rbc_flutter_professional/features/fund/common.dart';
 import 'package:rbc_flutter_professional/features/fund/shell.dart';
 import 'package:rbc_flutter_professional/features/news/rich_html.dart';
 import 'package:rbc_flutter_professional/features/posts/post_api.dart';
+import 'package:rbc_flutter_professional/core/services/web_guard.dart';
 import 'package:webview_flutter/webview_flutter.dart';
 
 /*
@@ -96,26 +97,42 @@ class _HtmlEditorState extends State<HtmlEditor> {
   J _state = const {};
   bool _ready = false, _busy = false, _closing = false;
   Timer? _late;
+  VoidCallback? _unwatch;
+  int _restarts = 0;
 
   @override
   void initState() {
     super.initState();
+    _start();
+  }
+
+  void _start() {
     if (WebViewPlatform.instance == null) return;
-    _web = WebViewController()
+    final web = _web = WebViewController()
       ..setJavaScriptMode(JavaScriptMode.unrestricted)
       ..setBackgroundColor(C.surface)
       ..addJavaScriptChannel('App', onMessageReceived: (m) => _heard(m.message))
       ..setNavigationDelegate(NavigationDelegate(
         // লেখার ভেতরের লিংকে চাপ লাগলেও পাতা ছেড়ে যায় না
         onNavigationRequest: (r) => r.url.startsWith('file:') && r.url.contains('assets/editor/') || !r.isMainFrame ? NavigationDecision.navigate : NavigationDecision.prevent,
-        onPageFinished: (_) => _run('open', {'html': widget.value, 'hint': widget.hint, 'colors': {'ink': _css(C.ink), 'bg': _css(C.surface), 'line': _css(C.line), 'muted': _css(C.muted), 'brand': _css(C.brand)}}),
+        onPageFinished: (_) => _run('open', {'html': _html, 'hint': widget.hint, 'colors': {'ink': _css(C.ink), 'bg': _css(C.surface), 'line': _css(C.line), 'muted': _css(C.muted), 'brand': _css(C.brand)}}),
       ))
       ..loadFlutterAsset('assets/editor/index.html');
+    // মেমোরির অভাবে লেখার ঘর বন্ধ হলে শেষ লেখাটুকু নিয়ে আবার খোলে; বারবার হলে সাধারণ লেখার ঘর
+    _unwatch = WebGuard.watch(web, () {
+      if (!mounted) return;
+      setState(() {
+        _web = null;
+        _ready = false;
+        if (_restarts++ < 2) _start();
+      });
+    });
   }
 
   @override
   void dispose() {
     _late?.cancel();
+    _unwatch?.call();
     super.dispose();
   }
 

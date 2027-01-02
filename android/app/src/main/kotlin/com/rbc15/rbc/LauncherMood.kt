@@ -47,20 +47,28 @@ object LauncherMood {
     private val handler = Handler(Looper.getMainLooper())
     private var showing = false
 
-    fun opened(context: Context) {
+    fun opened(context: Context) = safely {
         showing = true
         handler.removeCallbacksAndMessages(null)
         touch(context)
     }
 
-    fun left(context: Context) {
+    fun left(context: Context) = safely {
         val app = context.applicationContext
         showing = false
         touch(app)
-        if (current(app) == 0) return schedule(app)
+        if (current(app) == 0) return@safely schedule(app)
         // The alarm is for phones that freeze or end the app before the handler runs.
         alarm(app, System.currentTimeMillis() + RETRY)
         handler.postDelayed({ refresh(app) }, SETTLE)
+    }
+
+    /** The icon is a nicety: whatever a phone refuses here, the app itself must go on. */
+    private inline fun safely(work: () -> Unit) = try {
+        work()
+    } catch (e: Exception) {
+        Log.w("LauncherMood", "skipped", e)
+        Unit
     }
 
     /** Puts on the stage that fits now, unless the app is in use, and plans the next change. */
@@ -75,7 +83,7 @@ object LauncherMood {
         } catch (e: Exception) {
             Log.w("LauncherMood", "icon not changed", e)
         }
-        schedule(app)
+        safely { schedule(app) }
     }
 
     private fun prefs(context: Context) = context.getSharedPreferences("launcher_mood", Context.MODE_PRIVATE)

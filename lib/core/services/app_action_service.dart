@@ -39,12 +39,12 @@ class AppActionService {
       showMessage(context, 'লিংকটি খুলতে সমস্যা হচ্ছে');
       return;
     }
-    final canOpen = await canLaunchUrl(uri);
-    if (!canOpen) {
-      showMessage(context, 'লিংকটি খুলতে সমস্যা হচ্ছে');
-      return;
+    try {
+      if (await launchUrl(uri, mode: LaunchMode.externalApplication)) return;
+    } catch (e) {
+      debugPrint('link: $e');
     }
-    await launchUrl(uri, mode: LaunchMode.externalApplication);
+    showMessage(context, 'লিংকটি খুলতে সমস্যা হচ্ছে');
   }
 
   static Future<void> shareCurrentLocation(BuildContext context) async {

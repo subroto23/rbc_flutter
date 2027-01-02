@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_cache_manager/flutter_cache_manager.dart';
+import 'package:rbc_flutter_professional/core/services/steady.dart';
 
 /// অ্যাপ খোলা থাকতে একই তথ্য বারবার সার্ভার থেকে আনা হয় না।
 /// সবটাই মেমোরিতে: অ্যাপ বন্ধ করলে মুছে যায়, পরেরবার নতুন তথ্য আসে।
@@ -81,7 +82,7 @@ class ApiCache extends Interceptor {
 
   /// অ্যাপ খোলার সময় আগেরবারের ছবি মুছে ফেলা; এবারের ছবি অ্যাপ বন্ধ করা পর্যন্ত থাকে
   static Future<void> dropOldImages() async {
-    PaintingBinding.instance.imageCache.maximumSizeBytes = 160 << 20;
+    PaintingBinding.instance.imageCache.maximumSizeBytes = Steady.imageCacheBytes;
     try {
       await DefaultCacheManager().emptyCache().timeout(const Duration(seconds: 2));
     } catch (e) {

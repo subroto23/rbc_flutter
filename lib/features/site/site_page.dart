@@ -17,6 +17,7 @@ import 'package:rbc_flutter_professional/features/site/open_link.dart';
 import 'package:rbc_flutter_professional/features/site/site_bridge.dart';
 import 'package:share_plus/share_plus.dart';
 import 'package:url_launcher/url_launcher.dart';
+import 'package:rbc_flutter_professional/core/services/web_guard.dart';
 import 'package:webview_flutter/webview_flutter.dart';
 import 'package:webview_flutter_android/webview_flutter_android.dart';
 
@@ -33,7 +34,9 @@ class SitePage extends StatefulWidget {
 }
 
 class _SitePageState extends State<SitePage> implements SiteBridgeHost {
-  late final WebViewController _web;
+  late WebViewController _web;
+  VoidCallback? _unwatch;
+  bool _dead = false;
   late final SiteBridge _bridge = SiteBridge(this);
   late final AuthController _auth = context.read<AuthController>();
   static Future<String>? _script;
@@ -49,6 +52,12 @@ class _SitePageState extends State<SitePage> implements SiteBridgeHost {
   void initState() {
     super.initState();
     _script ??= rootBundle.loadString('assets/site/bridge.js');
+    _start();
+  }
+
+  void _start() {
+    _unwatch?.call();
+    _dead = _failed = false;
     _web = WebViewController()
       ..setJavaScriptMode(JavaScriptMode.unrestricted)
       ..setBackgroundColor(Colors.white)
@@ -69,7 +78,14 @@ class _SitePageState extends State<SitePage> implements SiteBridgeHost {
       );
     final platform = _web.platform;
     if (platform is AndroidWebViewController) _setUpAndroid(platform);
+    _unwatch = WebGuard.watch(_web, () => _setState(() => _dead = _failed = true));
     _web.loadRequest(siteUri(widget.path));
+  }
+
+  @override
+  void dispose() {
+    _unwatch?.call();
+    super.dispose();
   }
 
   void _setState(VoidCallback change) {
@@ -138,7 +154,7 @@ class _SitePageState extends State<SitePage> implements SiteBridgeHost {
       _exitFullScreen?.call();
       return;
     }
-    if (await _web.canGoBack()) {
+    if (!_dead && await _web.canGoBack()) {
       await _web.goBack();
     } else if (mounted) {
       Navigator.of(context).pop();
@@ -161,8 +177,8 @@ class _SitePageState extends State<SitePage> implements SiteBridgeHost {
             child: _fullScreen ??
                 Stack(
                   children: [
-                    WebViewWidget(controller: _web),
-                    if (_failed) _Offline(onRetry: () => _web.loadRequest(siteUri(widget.path)), onClose: () => Navigator.pop(context)),
+                    if (!_dead) WebViewWidget(controller: _web),
+                    if (_failed) _Offline(onRetry: () => _dead ? setState(_start) : _web.loadRequest(siteUri(widget.path)), onClose: () => Navigator.pop(context)),
                     if (_progress < 100 && !_failed)
                       LinearProgressIndicator(
                         value: _progress / 100,

@@ -30,6 +30,7 @@ class _AddPostScreenState extends State<AddPostScreen> {
   void initState() {
     super.initState();
     bannerFuture = HomeApi(ApiClient.instance).bottomBanners();
+    _takeLost();
   }
 
   @override
@@ -281,6 +282,16 @@ class _AddPostScreenState extends State<AddPostScreen> {
     );
   }
 
+  /// কম মেমোরির ফোনে ক্যামেরা খুললে Android অ্যাপটি বন্ধ করে দিতে পারে; তোলা ছবিটি তখন এখানে ফেরত আসে
+  Future<void> _takeLost() async {
+    try {
+      final lost = await ImagePicker().retrieveLostData();
+      if (mounted && image == null && lost.file != null) setState(() => image = lost.file);
+    } catch (_) {
+      // ফেরত আসার কিছু নেই
+    }
+  }
+
   Future<void> _pick(ImageSource source) async {
     if (busy) return;
 
@@ -292,7 +303,7 @@ class _AddPostScreenState extends State<AddPostScreen> {
         maxHeight: 1920,
       );
 
-      if (picked != null) {
+      if (picked != null && mounted) {
         setState(() => image = picked);
       }
     } catch (e) {

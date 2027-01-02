@@ -3,7 +3,7 @@ import 'package:cached_network_image/cached_network_image.dart';
 
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
-import 'package:url_launcher/url_launcher.dart'; // নতুন ইম্পোর্ট
+import 'package:rbc_flutter_professional/core/services/app_action_service.dart';
 import '../models/family_tree_model.dart';
 import '../models/person_model.dart';
 import '../providers/village_provider.dart';
@@ -15,11 +15,8 @@ class PersonDetailsScreen extends StatelessWidget {
   const PersonDetailsScreen({super.key, required this.id});
 
   // লিঙ্ক খোলার জন্য কমন ফাংশন
-  Future<void> _launchUrl(String urlString) async {
-    final Uri url = Uri.parse(urlString);
-    if (!await launchUrl(url, mode: LaunchMode.externalApplication)) {
-      throw Exception('Could not launch $urlString');
-    }
+  Future<void> _launchUrl(BuildContext context, String urlString) async {
+    await AppActionService.openExternal(context, urlString);
   }
 
   String _formatDateWithoutYear(String? dateString) {
@@ -103,7 +100,7 @@ class PersonDetailsScreen extends StatelessWidget {
                           Icons.phone, 
                           "মোবাইল", 
                           person.mobile, 
-                          () => _launchUrl("tel:${person.mobile}"),
+                          () => _launchUrl(context, "tel:${person.mobile}"),
                           Colors.blue
                         ),
                         // হোয়াটসঅ্যাপ মেসেজ
@@ -111,7 +108,7 @@ class PersonDetailsScreen extends StatelessWidget {
                           Icons.message, 
                           "WhatsApp", 
                           person.whatsapp, 
-                          () => _launchUrl("https://wa.me/${person.whatsapp}"),
+                          () => _launchUrl(context, "https://wa.me/${person.whatsapp}"),
                           Colors.green
                         ),
                         // ইমেইল পাঠানো
@@ -119,7 +116,7 @@ class PersonDetailsScreen extends StatelessWidget {
                           Icons.email, 
                           "ইমেইল", 
                           person.email, 
-                          () => _launchUrl("mailto:${person.email}"),
+                          () => _launchUrl(context, "mailto:${person.email}"),
                           Colors.redAccent
                         ),
                         // ফেসবুক প্রোফাইল
@@ -127,7 +124,7 @@ class PersonDetailsScreen extends StatelessWidget {
                           Icons.facebook, 
                           "ফেসবুক", 
                           person.facebook, 
-                          () => _launchUrl(person.facebook ?? ""),
+                          () => _launchUrl(context, person.facebook ?? ""),
                           Colors.blue.shade800
                         ),
                       ]),

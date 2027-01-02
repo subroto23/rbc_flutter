@@ -5,6 +5,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:rbc_flutter_professional/features/fund/common.dart';
+import 'package:rbc_flutter_professional/core/services/web_guard.dart';
 import 'package:webview_flutter/webview_flutter.dart';
 
 /*
@@ -31,16 +32,31 @@ class PujaType {
 
 class Stage extends ChangeNotifier {
   Stage() {
+    _start();
+  }
+
+  void _start() {
     if (WebViewPlatform.instance == null) return;
-    web = WebViewController()
+    final made = web = WebViewController()
       ..setJavaScriptMode(JavaScriptMode.unrestricted)
       ..setBackgroundColor(const Color(0xFF121027))
       ..addJavaScriptChannel('App', onMessageReceived: (m) => hear(m.message))
       ..setNavigationDelegate(NavigationDelegate(onNavigationRequest: (r) => r.url.startsWith('file:') && r.url.contains('assets/present/') ? NavigationDecision.navigate : NavigationDecision.prevent))
       ..loadFlutterAsset('assets/present/index.html');
+    _unwatch = WebGuard.watch(made, () {
+      if (_gone) return;
+      web = null;
+      playing = ready = false;
+      _ready = Completer<void>();
+      const text = 'ফোনের মেমোরি কম থাকায় স্লাইড বন্ধ হয়ে গেছে। আবার চেষ্টা করুন।';
+      if (_asked case final a? when !a.isCompleted) a.completeError(const UiError(text));
+      error = text;
+      notifyListeners();
+    });
   }
 
   WebViewController? web;
+  VoidCallback? _unwatch;
   List<int> years = const [];
   List<PujaType> types = const [];
   Map<String, (String, String)> decks = const {};
@@ -50,7 +66,7 @@ class Stage extends ChangeNotifier {
   bool ready = false, playing = false, _gone = false;
   String error = '';
 
-  final _ready = Completer<void>();
+  var _ready = Completer<void>();
   Completer<Object>? _asked;
   List<Uint8List> _pages = [];
   void Function(int done, int all)? _onPage;
@@ -58,6 +74,7 @@ class Stage extends ChangeNotifier {
   @override
   void dispose() {
     _gone = true;
+    _unwatch?.call();
     super.dispose();
   }
 
@@ -118,6 +135,8 @@ class Stage extends ChangeNotifier {
 
   /// সার্ভারের হিসাব মঞ্চে দেওয়া; এর পর বছর ও পূজার তালিকা জানা যায়
   Future<void> open(J data) async {
+    error = '';
+    if (web == null) _start();
     await _ready.future.timeout(const Duration(seconds: 20), onTimeout: () => throw const UiError('স্লাইডের পাতা খোলা যায়নি, আবার চেষ্টা করুন'));
     if (!ready) _run('font', [await _dataUrl('Kalpurush.woff2', 'font/woff2')]);
     _run('data', [data]);

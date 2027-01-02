@@ -35,9 +35,10 @@ void main() {
   test('কমিটি পদের ক্রমে', () {
     J m(String n, String p) => {'name': n, 'post': p};
     final b = boardOf([m('ক', ''), m('খ', 'কোষাধ্যক্ষ'), m('গ', 'প্রধান উপদেষ্টা'), m('ঘ', 'সভাপতি'), m('ঙ', 'প্রচার সম্পাদক')]);
-    expect([for (final x in b.lead) x['name']], ['ঘ', 'খ']);
-    expect([for (final x in b.advisers) x['name']], ['গ']);
-    expect([for (final x in b.rest) x['name']], ['ঙ', 'ক']);
+    List<Object?> names(List<J> l) => [for (final x in l) x['name']];
+    expect([names(b.chiefs), names(b.officers), names(b.advisers), names(b.members)], [[], ['ঘ', 'খ', 'ঙ'], ['গ'], ['ক']]);
+    final two = boardOf([m('ক', 'সদস্য সচিব'), m('খ', 'আহ্বায়ক'), m('গ', 'কার্যনির্বাহী সদস্য'), m('ঘ', 'সহ-সভাপতি')]);
+    expect([names(two.chiefs), names(two.officers), names(two.members)], [['খ', 'ক'], ['ঘ'], ['গ']]);
   });
 
   test('ঠিকানা নেটিভ পর্দায় খোলে', () {

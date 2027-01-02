@@ -58,6 +58,7 @@ flutter:
     - assets/images/members/
     - assets/images/tools/
     - assets/sound/
+    - assets/ca/
     - assets/site/
     - assets/editor/
     - assets/present/

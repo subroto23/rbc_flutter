@@ -39,18 +39,20 @@ class TeamPanel extends StatelessWidget {
             ),
           if (truthy(event['description'])) Padding(padding: po(b: 12), child: T(str(event['description']), s: 14, c: C.muted)),
           if (committee.isEmpty) T('কমিটির তালিকা দেওয়া হয়নি।', s: 14, c: C.muted),
-          vs([
+          grid([
             for (final c in committee)
               box(
-                hs([
-                  avatar(str(c['name']), size: 40, s: 17),
-                  ex(vs([T(str(c['name']), w: 600, max: 1), T(joinParts([c['post'], if (scope.member) c['phone']]), s: 12, c: C.muted, max: 1)])),
-                ], gap: 12),
+                vs([
+                  T(truthy(c['post']) ? str(c['post']) : 'সদস্য', s: 13, lh: 17.9, c: C.accent),
+                  gapH(2),
+                  T(str(c['name']), s: 16, lh: 22),
+                  if (truthy(c['phone']) && scope.member) Padding(padding: po(t: 4), child: T(str(c['phone']), s: 12, c: C.muted)),
+                ]),
                 bd: C.line,
                 r: 8,
-                p: pa(12),
+                p: pd(12, 10),
               ),
-          ], gap: 8),
+          ]),
           Padding(padding: po(t: 20, b: 8), child: const T('হিসাব পরিচালনা', s: 14, w: 700)),
           vs([
             for (final p in maps(event['managers'])) person(p, 'ম্যানেজার', tint('emerald'), tone('emerald', 700, 300)),

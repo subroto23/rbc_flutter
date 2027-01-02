@@ -22,7 +22,9 @@
   <!-- In-app update: lets the app hand a downloaded build to Android's installer -->
   <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
 
-  <application android:label="RBC" android:name="${applicationName}" android:icon="@mipmap/ic_launcher" android:networkSecurityConfig="@xml/network_security_config" android:usesCleartextTraffic="true">
+  <!-- No backup: what the app keeps is encrypted with a key of this phone, so a copy restored on
+       another phone can't be read there and used to stop the app from opening. Everything else is on the server. -->
+  <application android:label="RBC" android:allowBackup="false" android:fullBackupContent="false" android:dataExtractionRules="@xml/no_backup" android:name="${applicationName}" android:icon="@mipmap/ic_launcher" android:networkSecurityConfig="@xml/network_security_config" android:usesCleartextTraffic="true">
 
     <activity android:name=".HostActivity" android:exported="true" android:launchMode="singleTop" android:taskAffinity="" android:theme="@style/LaunchTheme" android:configChanges="orientation|keyboardHidden|keyboard|screenSize|smallestScreenSize|locale|layoutDirection|fontScale|screenLayout|density|uiMode" android:hardwareAccelerated="true" android:windowSoftInputMode="adjustResize">
 
@@ -85,6 +87,10 @@
     </receiver>
 
     <meta-data android:name="flutterEmbedding" android:value="2" />
+
+    <!-- Draw with OpenGL (Skia) on every phone. The newer Vulkan renderer depends on the phone's own
+         graphics driver, and the drivers of many cheaper phones are faulty. -->
+    <meta-data android:name="io.flutter.embedding.android.EnableImpeller" android:value="false" />
 
     <meta-data android:name="com.google.firebase.messaging.default_notification_channel_id" android:value="rbc_high_importance_channel" />
     <meta-data android:name="com.google.firebase.messaging.default_notification_icon" android:resource="@drawable/ic_stat_rbc" />

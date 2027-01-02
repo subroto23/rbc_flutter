@@ -37,20 +37,20 @@ class AuthController extends ChangeNotifier {
   Future<void> bootstrap() async {
     isBootstrapping = true;
     notifyListeners();
-    final saved = await _storage.readUser();
-    // আগের ভার্সনে লগইন করা থাকলেও প্রমাণ নেই, তাই একবার নতুন করে লগইন লাগবে
-    if (_identity.uid != null) {
-      if (saved != null && _sameEmail(saved.email, _identity.email)) {
-        user = saved;
-      } else {
-        try {
+    try {
+      final saved = await _storage.readUser();
+      // আগের ভার্সনে লগইন করা থাকলেও প্রমাণ নেই, তাই একবার নতুন করে লগইন লাগবে
+      if (_identity.uid != null) {
+        if (saved != null && _sameEmail(saved.email, _identity.email)) {
+          user = saved;
+        } else {
           await _exchangeToken();
-        } catch (e) {
-          debugPrint('session: $e');
         }
+      } else if (saved != null) {
+        await _storage.clear();
       }
-    } else if (saved != null) {
-      await _storage.clear();
+    } catch (e) {
+      debugPrint('session: $e');
     }
     isBootstrapping = false;
     notifyListeners();
@@ -140,7 +140,9 @@ class AuthController extends ChangeNotifier {
         }
       }
       // সার্ভার না মানলে অর্ধেক লগইন রাখা হয় না
-      await _identity.signOut();
+      try {
+        await _identity.signOut();
+      } catch (_) {}
       user = null;
       return false;
     } finally {

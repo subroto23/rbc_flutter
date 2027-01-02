@@ -1,7 +1,6 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
-import 'package:path_drawing/path_drawing.dart';
 import 'package:rbc_flutter_professional/core/config/app_config.dart';
 import 'package:rbc_flutter_professional/features/fund/common.dart';
 import 'package:rbc_flutter_professional/features/fund/plan_common.dart' show timeRange;
@@ -520,59 +519,8 @@ class _BodyState extends State<_Body> {
 }
 
 // ---------- কমিটি ----------
-final _knot = parseSvgPathData('M96 12c6-9 16-9 24 0 8-9 18-9 24 0-6 9-16 9-24 0-8 9-18 9-24 0Z');
-
-class _Flourish extends CustomPainter {
-  _Flourish(this.c);
-
-  final Color c;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final k = (size.width / 240).clamp(0.0, size.height / 24), line = Paint()
-      ..color = c
-      ..style = PaintingStyle.stroke
-      ..strokeCap = StrokeCap.round;
-    canvas
-      ..translate((size.width - 240 * k) / 2, (size.height - 24 * k) / 2)
-      ..scale(k);
-    final faint = Paint()
-      ..color = c.withValues(alpha: .55)
-      ..strokeWidth = 1.2
-      ..strokeCap = StrokeCap.round;
-    canvas
-      ..drawLine(const Offset(4, 12), const Offset(88, 12), faint)
-      ..drawLine(const Offset(152, 12), const Offset(236, 12), faint)
-      ..drawPath(_knot, line..strokeWidth = 1.4)
-      ..drawCircle(const Offset(120, 12), 2.6, Paint()..color = c);
-    for (final x in [90.0, 150.0]) {
-      canvas.drawCircle(Offset(x, 12), 1.6, Paint()..color = c.withValues(alpha: .7));
-    }
-  }
-
-  @override
-  bool shouldRepaint(_Flourish old) => old.c != c;
-}
-
-/// ❖ চিহ্ন; সব ফোনের ফন্টে এটি থাকে না, তাই আঁকা
-class _Diamond extends CustomPainter {
-  _Diamond(this.c);
-
-  final Color c;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final r = size.width / 4.4, m = size.width / 2, paint = Paint()..color = c;
-    for (final o in [Offset(m, r), Offset(m, size.height - r), Offset(r, m), Offset(size.width - r, m)]) {
-      canvas.drawPath(Path()..addPolygon([o.translate(0, -r), o.translate(r, 0), o.translate(0, r), o.translate(-r, 0)], true), paint);
-    }
-  }
-
-  @override
-  bool shouldRepaint(_Diamond old) => old.c != c;
-}
-
-/// আয়োজক কমিটি: কারুকাজ করা মাথা, পদাধিকারীরা পদের ক্রমে, উপদেষ্টা আলাদা, সদস্যরা ❖ চিহ্নে।
+/// আয়োজক কমিটি (ওয়েবের মোবাইল চেহারা): উপরে মোটা দাগ ও শিরোনাম, নিচে সব তালিকা দুই কার্ড করে।
+/// সভাপতি ও সাধারণ সম্পাদক পাশাপাশি গাঢ় কার্ডে, বাকি পদ পদের ক্রমে, তারপর উপদেষ্টা ও সদস্যরা।
 class CommitteeBoard extends StatelessWidget {
   const CommitteeBoard({super.key, required this.list, required this.title, required this.place, required this.term});
 
@@ -581,73 +529,57 @@ class CommitteeBoard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final board = boardOf(list);
-    Widget line(bool flip) => ex(SizedBox(height: 1, child: DecoratedBox(decoration: BoxDecoration(gradient: LinearGradient(colors: flip ? [C.line, C.lineA(0)] : [C.lineA(0), C.line])))));
-    Widget heading(String t) => Padding(padding: po(t: 40, b: 20), child: hs([line(false), T(t, s: 15, w: 700, c: C.brand), line(true)], gap: 16));
-    Widget names(List<J> people) => vs([
-          for (final m in people)
-            vs([
-              Padding(
-                padding: po(b: 10),
-                child: hs([
-                  CustomPaint(size: const Size.square(10), painter: _Diamond(tone('amber', 600, 300))),
-                  ex(T(str(m['name']), s: 16, lh: 27.2, w: 600)),
-                  T(truthy(m['post']) ? str(m['post']) : 'সদস্য', s: 13, c: C.muted),
-                ], gap: 10),
-              ),
-              Dashed(r: 0, child: const SizedBox(height: 1, width: double.infinity)),
-            ]),
-        ], gap: 10);
-    Widget flourish(double w, double h, Color c) => Center(child: CustomPaint(size: Size(w, h), painter: _Flourish(c)));
-    return box(
-      Stack(children: [
-        Positioned(left: -108, top: -108, child: _glow(C.brandA(.06), 280)),
-        Positioned(right: -92, bottom: -124, child: _glow(tw('amber', 400, .1), 296)),
-        Positioned.fill(child: Padding(padding: pa(8), child: box(null, bd: C.brandA(.15), r: 20))),
-        Padding(
-          padding: pd(20, 40),
-          child: vs([
-            flourish(224, 24, C.brand),
-            gapH(12),
-            T('রূপসী বাংলা ক্লাব', s: 13, w: 600, c: C.muted, track: 2.3, align: TextAlign.center),
-            gapH(8),
-            T(title, s: 27.2, lh: 34, w: 700, c: C.brand, align: TextAlign.center),
-            gapH(8),
-            T(term == 'পূজা' || title.contains('উৎসব') || title.contains('োৎসব') ? 'উদযাপন কমিটি' : 'আয়োজক কমিটি', s: 18, w: 600, align: TextAlign.center),
-            if (place.isNotEmpty) Padding(padding: po(t: 4), child: T(place, s: 14, lh: 23.8, c: C.muted, align: TextAlign.center)),
-            gapH(16),
-            flourish(160, 20, tw('amber', 500)),
-            if (board.lead.isNotEmpty) ...[
-              heading('পদাধিকারী'),
-              vs([
-                for (final m in board.lead)
-                  box(
-                    vs([
-                      Center(child: box(Center(child: avatar(str(m['name']), size: 56, s: 24, bg: C.solid, c: Colors.white)), w: 64, h: 64, r: 99, bg: C.brandA(.12))),
-                      gapH(8),
-                      T(str(m['name']), s: 18, lh: 24.75, w: 700, align: TextAlign.center),
-                      gapH(4),
-                      Center(child: box(T(str(m['post']), s: 13.5, w: 600, c: tone('amber', 700, 300)), bg: tw('amber', 400, .15), r: 99, p: pd(12, 2))),
-                    ]),
-                    bd: C.line,
-                    r: 16,
-                    p: pd(20, 16),
-                    grad: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [C.brandA(.06), C.brandA(0)]),
-                  ),
-              ], gap: 16),
-            ],
-            if (board.advisers.isNotEmpty) ...[heading('উপদেষ্টামণ্ডলী'), names(board.advisers)],
-            if (board.rest.isNotEmpty) ...[heading(board.lead.isNotEmpty || board.advisers.isNotEmpty ? 'কার্যনির্বাহী সদস্যবৃন্দ' : 'কমিটির সদস্যবৃন্দ'), names(board.rest)],
-            gapH(40),
-            T('সকলের সহযোগিতায় সফল হোক $title।', s: 13.5, c: C.muted, align: TextAlign.center),
+    final b = boardOf(list), titled = b.officers.isNotEmpty || b.chiefs.isNotEmpty || b.advisers.isNotEmpty;
+    Widget group(String t, List<Widget> body) => vs([T(t, s: 18, lh: 25, c: C.muted), gapH(12), ...body]);
+    return vs([
+      SizedBox(height: 2, child: ColoredBox(color: C.ink)),
+      gapH(24),
+      T(term == 'পূজা' || title.contains('উৎসব') || title.contains('োৎসব') ? 'উদযাপন কমিটি' : 'আয়োজক কমিটি', s: 32, lh: 40),
+      gapH(8),
+      T(title, s: 17, lh: 23.4),
+      gapH(4),
+      T([if (place.isNotEmpty) place, 'মোট ${bn(list.length)} জন'].join(', '), s: 15, c: C.muted),
+      gapH(28),
+      vs([
+        if (b.chiefs.isNotEmpty || b.officers.isNotEmpty)
+          group('পদাধিকারী', [
+            if (b.chiefs.isNotEmpty) grid([for (final m in b.chiefs) _chief(m)], gap: 10),
+            if (b.chiefs.isNotEmpty && b.officers.isNotEmpty) gapH(10),
+            if (b.officers.isNotEmpty) grid([for (final m in b.officers) _card(m)], gap: 10),
           ]),
-        ),
-      ]),
-      bg: C.surface,
-      bd: C.line,
-      r: 24,
-      clip: true,
-      shadow: shadowSm,
-    );
+        if (b.advisers.isNotEmpty) group('উপদেষ্টামণ্ডলী', [grid([for (final m in b.advisers) _card(m)], gap: 10)]),
+        if (b.members.isNotEmpty) group(titled ? 'সদস্যবৃন্দ' : 'কমিটির সদস্যবৃন্দ', [grid([for (final m in b.members) _card(m, plain: true)], gap: 10)]),
+      ], gap: 36),
+    ]);
   }
+
+  static Widget _chief(J m) => box(
+        ConstrainedBox(
+          constraints: const BoxConstraints(minHeight: 92),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [T(postOf(m), s: 14, lh: 19.25, c: const Color(0xFFF5C35A)), gapH(16), T(str(m['name']), s: 19, lh: 26.1, c: Colors.white)],
+          ),
+        ),
+        bg: const Color(0xFF211A6E),
+        r: 8,
+        p: pa(14),
+      );
+
+  /// plain হলে শুধু নাম (পদ সবারই "সদস্য")
+  static Widget _card(J m, {bool plain = false}) => box(
+        Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          mainAxisAlignment: plain ? MainAxisAlignment.center : MainAxisAlignment.start,
+          children: [
+            if (!plain) Padding(padding: po(b: 6), child: T(postOf(m), s: 13.5, lh: 18.6, c: C.accent)),
+            T(str(m['name']), s: plain ? 16 : 17, lh: plain ? 22 : 23.4),
+          ],
+        ),
+        bg: C.surface,
+        bd: C.line,
+        r: 8,
+        p: pd(14, plain ? 12 : 14),
+      );
 }
