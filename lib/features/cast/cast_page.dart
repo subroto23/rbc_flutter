@@ -6,11 +6,19 @@ import 'package:flutter/physics.dart';
 import 'package:flutter/services.dart';
 import 'package:rbc_flutter_professional/core/config/app_config.dart';
 import 'package:rbc_flutter_professional/features/cast/cast_link.dart';
+import 'package:rbc_flutter_professional/core/theme/app_colors.dart';
 import 'package:rbc_flutter_professional/features/fund/common.dart';
 import 'package:rbc_flutter_professional/features/site/open_link.dart';
+import 'package:rbc_flutter_professional/ui/bars.dart';
 
 const _gold = Color(0xFFE0A526), _navy = Color(0xFF1B1760), _cream = Color(0xFFFFE7B3);
-Color _w(double a) => Colors.white.withValues(alpha: a);
+
+/// হলুদ বা বাছাই করা বোতামের লেখার রং; বাকি সব লাইট/ডার্ক অনুযায়ী
+Color get _ink => dl(RbcColors.primary, Colors.white);
+Color get _pick => dl(RbcColors.deep, Colors.white);
+Color get _onPick => dl(Colors.white, _navy);
+Color get _hint => dl(C.accent, _cream);
+Color _w(double a) => _ink.withValues(alpha: a);
 Widget _t(String s, {double size = 15, double a = 1, FontWeight w = FontWeight.w400, Color? c, TextAlign? align, int? max}) => T(s, s: size, lh: size * 1.5, w: w.value, c: c ?? _w(a), align: align, max: max);
 
 /// ফোন = টিভির রিমোট। টিভির পর্দার কোড একবার দিলেই এই ফোনে সংযোগ মনে থাকে।
@@ -76,15 +84,13 @@ class _CastScreenState extends State<CastScreen> {
   Widget build(BuildContext context) => AnnotatedRegion<SystemUiOverlayStyle>(
         value: SystemUiOverlayStyle.light,
         child: Scaffold(
-          backgroundColor: const Color(0xFF0D0A33),
+          backgroundColor: dl(C.surface2, const Color(0xFF0D0A33)),
           body: Container(
-            decoration: const BoxDecoration(gradient: RadialGradient(center: Alignment(-.6, -1), radius: 1.5, colors: [Color(0xFF3B2FC9), _navy, Color(0xFF0D0A33)], stops: [0, .45, 1])),
+            decoration: BoxDecoration(gradient: C.dark ? const RadialGradient(center: Alignment(-.6, -1), radius: 1.5, colors: [Color(0xFF3B2FC9), _navy, Color(0xFF0D0A33)], stops: [0, .45, 1]) : null),
             child: SafeArea(
+              top: false,
               child: Column(children: [
-                Align(
-                  alignment: Alignment.centerLeft,
-                  child: IconButton(tooltip: 'ফিরে যান', onPressed: () => Navigator.maybePop(context), icon: const Icon(Icons.arrow_back_rounded, color: Colors.white)),
-                ),
+                TopBar(title: 'টিভির রিমোট', onBack: () => Navigator.maybePop(context)),
                 Expanded(
                   child: _boot
                       ? const Center(child: CircularProgressIndicator(color: _gold))
@@ -108,7 +114,7 @@ InputDecoration _field(String hint, {required bool white}) {
     hintText: hint,
     hintStyle: ts(white ? 34 : 15, c: white ? Colors.black26 : _w(.4)).copyWith(letterSpacing: white ? 12 : null),
     contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-    enabledBorder: b(white ? Colors.transparent : _w(.2), 1),
+    enabledBorder: b(white ? dl(C.line, Colors.transparent) : _w(.2), 1),
     focusedBorder: b(_gold, white ? 4 : 2),
   );
 }
@@ -189,7 +195,7 @@ class _PairState extends State<_Pair> {
           margin: const EdgeInsets.only(bottom: 16),
           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
           decoration: BoxDecoration(color: const Color(0x26FBBF24), borderRadius: BorderRadius.circular(12), border: Border.all(color: const Color(0x66FCD34D))),
-          child: _t(_err, c: const Color(0xFFFFFBEB)),
+          child: _t(_err, c: dl(const Color(0xFF78350F), const Color(0xFFFFFBEB))),
         ),
       _t(again ? 'আগের টিভির কোড (টিভিতে একই কোড থাকলে শুধু যুক্ত করুন চাপুন)' : 'টিভির কোড', size: 14, a: .75),
       gap(4),
@@ -208,8 +214,8 @@ class _PairState extends State<_Pair> {
       gap(16),
       _t('আপনার নাম (টিভিতে দেখাবে, না দিলেও চলবে)', size: 14, a: .75),
       gap(4),
-      TextField(controller: _name, maxLength: 40, cursorColor: _gold, style: ts(18, c: Colors.white), decoration: _field('যেমন: সুমন', white: false)),
-      if (widget.from.isNotEmpty) Padding(padding: const EdgeInsets.only(top: 12), child: _t('টিভিতে প্রথমে খুলবে: ${castLabel(widget.from)}', size: 14, c: _cream)),
+      TextField(controller: _name, maxLength: 40, cursorColor: _gold, style: ts(18, c: _ink), decoration: _field('যেমন: সুমন', white: false)),
+      if (widget.from.isNotEmpty) Padding(padding: const EdgeInsets.only(top: 12), child: _t('টিভিতে প্রথমে খুলবে: ${castLabel(widget.from)}', size: 14, c: _hint)),
       gap(20),
       FilledButton(
         onPressed: ready ? _go : null,
@@ -227,7 +233,7 @@ class _PairState extends State<_Pair> {
       gap(20),
       TextButton(
         onPressed: () => openLink(context, '/cast/screen'),
-        child: _t('এখানে শুধু বাছাই করা পাতা টিভিতে যায়। পুরো অ্যাপ টিভিতে দেখাতে এখানে চাপুন।', size: 14, c: _cream, align: TextAlign.center),
+        child: _t('এখানে শুধু বাছাই করা পাতা টিভিতে যায়। পুরো অ্যাপ টিভিতে দেখাতে এখানে চাপুন।', size: 14, c: _hint, align: TextAlign.center),
       ),
       TextButton(
         onPressed: () => openLink(context, _code.text.length == 6 ? '/present?pair=${_code.text}' : '/present'),
@@ -415,7 +421,7 @@ class _CastRemoteState extends State<CastRemote> with SingleTickerProviderStateM
   Future<void> _stop() async {
     final ok = await showModalBottomSheet<bool>(
       context: context,
-      backgroundColor: _navy,
+      backgroundColor: dl(C.surface, _navy),
       shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(24))),
       builder: (c) => SafeArea(
         child: Padding(
@@ -607,7 +613,7 @@ class _CastRemoteState extends State<CastRemote> with SingleTickerProviderStateM
               controller: _custom,
               keyboardType: TextInputType.url,
               cursorColor: _gold,
-              style: ts(15, c: Colors.white),
+              style: ts(15, c: _ink),
               decoration: _field('ওয়েবসাইটের যেকোনো লিংক দিন', white: false),
               onSubmitted: (_) => _open(),
             ),
@@ -627,10 +633,10 @@ class _CastRemoteState extends State<CastRemote> with SingleTickerProviderStateM
           child: Row(children: [
             Container(width: 44, height: 44, alignment: Alignment.center, decoration: BoxDecoration(color: Color(p.color).withValues(alpha: on ? .13 : .33), borderRadius: BorderRadius.circular(12)), child: Text(p.icon, style: const TextStyle(fontSize: 20))),
             const SizedBox(width: 10),
-            Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [_t(p.label, w: FontWeight.w700, max: 1, c: on ? _navy : null), _t(p.sub, size: 12, max: 1, c: on ? _navy.withValues(alpha: .7) : _w(.55))])),
+            Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [_t(p.label, w: FontWeight.w700, max: 1, c: on ? _onPick : null), _t(p.sub, size: 12, max: 1, c: on ? _onPick.withValues(alpha: .7) : _w(.55))])),
           ]),
         ),
-        _card(16, c: on ? Colors.white : null),
+        _card(16, c: on ? _pick : null),
       );
 
   /// পাশের দণ্ড: যেখানে ছোঁবেন, টিভির পাতা সরাসরি সেখানে
@@ -689,8 +695,8 @@ class _Key extends StatelessWidget {
         label: label,
         child: _tap(
           onTap,
-          Padding(padding: p, child: Center(widthFactor: 1, heightFactor: 1, child: FittedBox(fit: BoxFit.scaleDown, child: _t(text, size: size, w: w, max: 1, c: on ? _navy : fg)))),
-          flat && !on ? BoxDecoration(borderRadius: BorderRadius.circular(r)) : _card(r, a: .1, c: on ? Colors.white : bg),
+          Padding(padding: p, child: Center(widthFactor: 1, heightFactor: 1, child: FittedBox(fit: BoxFit.scaleDown, child: _t(text, size: size, w: w, max: 1, c: on ? _onPick : fg)))),
+          flat && !on ? BoxDecoration(borderRadius: BorderRadius.circular(r)) : _card(r, a: .1, c: on ? _pick : bg),
         ),
       );
 }

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:rbc_flutter_professional/ui/colors.dart';
 import 'package:rbc_flutter_professional/features/panjika/content.dart';
 import 'package:rbc_flutter_professional/features/panjika/day.dart';
 import 'package:rbc_flutter_professional/features/panjika/kit.dart';
@@ -25,9 +26,9 @@ class HomeTab extends StatelessWidget {
                     label: n,
                     onTap: () => go(t),
                     child: Column(children: [
-                      box(Center(child: PIcon(t, size: 26)), w: 52, h: 52, r: 16, bg: const Color(0xFFF6ECE8)),
+                      box(Center(child: PIcon(t, size: 26)), w: 52, h: 52, r: 16, bg: lit(0xFFF6ECE8)),
                       gapH(7),
-                      K(n, s: 12.5, lh: 15.6, c: const Color(0xFF3F3A36), align: TextAlign.center, max: 1),
+                      K(n, s: 12.5, lh: 15.6, c: lit(0xFF3F3A36), align: TextAlign.center, max: 1),
                     ]),
                   )),
               ], gap: 4, x: top),
@@ -61,7 +62,7 @@ class HomeTab extends StatelessWidget {
         card(
           vs([
             title('দিনক্ষণে যা যা পাবেন'),
-            cream(const K(featIntro, s: 15, lh: 24, c: P.creamInk)),
+            cream(K(featIntro, s: 15, lh: 24, c: P.creamInk)),
             gapH(12),
             vs([for (final (t, d) in features) cream(vs([K(t, s: 15, c: P.brand), K(d, s: 14.5, c: P.creamInk)]), p: pd(12, 9))], gap: 8),
             gapH(14),
@@ -95,7 +96,7 @@ class _FaqState extends State<_Faq> {
           Tap(
             onTap: () => setState(() => open = !open),
             child: hs([
-              AnimatedRotation(turns: open ? .25 : 0, duration: const Duration(milliseconds: 150), child: const Icon(Icons.arrow_right, size: 20, color: P.creamInk)),
+              AnimatedRotation(turns: open ? .25 : 0, duration: const Duration(milliseconds: 150), child: Icon(Icons.arrow_right, size: 20, color: P.creamInk)),
               ex(K(widget.q, c: P.creamInk)),
             ], gap: 2, x: top),
           ),
@@ -119,14 +120,14 @@ class Maker extends StatelessWidget {
             hs([
               PIcon(icon, size: 20, stroke: 1.7),
               ex(vs([K(label, s: 11.5, lh: 15.5, c: P.muted), K(text, s: 14, lh: 18.9)])),
-              const PIcon('ext', size: 16, c: P.faint, stroke: 1.7),
+              PIcon('ext', size: 16, c: P.faint, stroke: 1.7),
             ], gap: 12),
             border: topLine(P.line),
             p: pd(16, 11),
           ),
         );
     return vs([
-      Padding(padding: pd(6), child: const K('তৈরি করেছেন', s: 12.5, c: P.muted)),
+      Padding(padding: pd(6), child: K('তৈরি করেছেন', s: 12.5, c: P.muted)),
       card(
         vs([
           box(
@@ -136,12 +137,12 @@ class Maker extends StatelessWidget {
                 w: 50,
                 h: 50,
                 r: 25,
-                bg: P.brand,
-                shadow: const [BoxShadow(color: Color(0xFFECD9D5), spreadRadius: 4), BoxShadow(color: Colors.white, spreadRadius: 3)],
+                bg: P.fill,
+                shadow: [BoxShadow(color: lit(0xFFECD9D5), spreadRadius: 4), BoxShadow(color: P.card, spreadRadius: 3)],
               ),
-              ex(vs([const K('Subroto Das', s: 17, lh: 22.1), const K('সফটওয়্যার ইঞ্জিনিয়ার', s: 13.5, lh: 18.2, c: P.brand)])),
+              ex(vs([const K('Subroto Das', s: 17, lh: 22.1), K('সফটওয়্যার ইঞ্জিনিয়ার', s: 13.5, lh: 18.2, c: P.brand)])),
             ], gap: 13),
-            grad: const LinearGradient(colors: [Color(0xFFFBF6F4), Colors.white]),
+            grad: LinearGradient(colors: [lit(0xFFFBF6F4), P.card]),
             p: pa(16),
           ),
           row('web', 'ওয়েবসাইট', 'subromart.com', 'https://subromart.com'),

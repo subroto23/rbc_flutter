@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:rbc_flutter_professional/ui/colors.dart';
 import 'package:rbc_flutter_professional/features/panjika/kit.dart';
 
 /// এক দিনের পুরো পঞ্জিকা
@@ -24,8 +25,8 @@ class DayCard extends StatelessWidget {
                         ? const SizedBox()
                         : box(
                             vs([K(all[j].$1, s: 14, c: all[j].$3 ? P.good : P.ink), K(all[j].$2, s: 14, c: all[j].$3 ? P.good : P.ink)], x: left),
-                            bg: all[j].$3 ? const Color(0xFFF3FAF5) : null,
-                            bd: all[j].$3 ? const Color(0xFFBBE5C8) : P.line,
+                            bg: all[j].$3 ? lit(0xFFF3FAF5) : null,
+                            bd: all[j].$3 ? lit(0xFFBBE5C8) : P.line,
                             p: pd(9, 6),
                           )),
                 ], gap: 6, x: CrossAxisAlignment.stretch),
@@ -42,7 +43,7 @@ class DayCard extends StatelessWidget {
               K(a.g(x), s: 14.5, c: P.muted),
               if (names.isNotEmpty) ...[gapH(8), wr([for (final e in names) K(e.name, s: 15)], gap: 14, run: 2)],
             ], x: left),
-            border: const Border(bottom: BorderSide(color: P.brand, width: 2)),
+            border: Border(bottom: BorderSide(color: P.brand, width: 2)),
             p: pd(16, 14),
           ),
         if (gold.isNotEmpty) kvGold(gold),
@@ -55,7 +56,7 @@ class DayCard extends StatelessWidget {
         label('লগ্ন'),
         spans(a.lagnas(at)),
       ]),
-      bg: Colors.white,
+      bg: P.card,
       bd: P.faint,
       r: r,
       clip: r > 0,
@@ -96,7 +97,7 @@ class EventRow extends StatelessWidget {
           w: 48,
           h: 52,
           r: 12,
-          bg: past ? const Color(0xFFF3F1EE) : const Color(0xFFF7F1EA),
+          bg: past ? lit(0xFFF3F1EE) : lit(0xFFF7F1EA),
         ),
         ex(vs([
           hs([
@@ -105,17 +106,17 @@ class EventRow extends StatelessWidget {
           ], gap: 8, x: top),
           gapH(1),
           K(it.meta, s: 12.5, c: dim ?? P.meta),
-          if (it.extra.isNotEmpty) ...[gapH(2), K(it.extra, s: 12.5, c: big ? const Color(0xFF57534E) : dim ?? P.good)],
+          if (it.extra.isNotEmpty) ...[gapH(2), K(it.extra, s: 12.5, c: big ? lit(0xFF57534E) : dim ?? P.good)],
         ])),
         if (next)
-          box(K('${a.isToday(x) ? '' : 'আসন্ন · '}${a.rel(x)}', s: 11, lh: 14.3, c: Colors.white), bg: P.brand, r: 99, p: pd(8, 3))
+          box(K('${a.isToday(x) ? '' : 'আসন্ন · '}${a.rel(x)}', s: 11, lh: 14.3, c: Colors.white), bg: P.fill, r: 99, p: pd(8, 3))
         else
           K(a.rel(x), s: 11.5, lh: 14.9, c: dim ?? P.rel),
       ], gap: 11),
-      bg: next ? (big ? const Color(0xFFFAF6EF) : const Color(0xFFFFF9EF)) : null,
+      bg: next ? (big ? lit(0xFFFAF6EF) : lit(0xFFFFF9EF)) : null,
       p: pd(12, 11),
     );
-    final body = next ? Stack(children: [row, const Positioned(left: 0, top: 0, bottom: 0, width: 3, child: ColoredBox(color: P.brand))]) : row;
+    final body = next ? Stack(children: [row, Positioned(left: 0, top: 0, bottom: 0, width: 3, child: ColoredBox(color: P.brand))]) : row;
     return Tap(
       label: '${it.title}, ${it.meta}',
       onTap: onTap ?? () => openDay(context, it.ref),

@@ -1,3 +1,4 @@
+import 'package:rbc_flutter_professional/ui/colors.dart';
 import 'dart:io';
 
 import 'package:flutter/material.dart';
@@ -46,10 +47,10 @@ class _AddPostScreenState extends State<AddPostScreen> {
     final user = context.watch<AuthController>().user;
 
     return Scaffold(
-      backgroundColor: const Color(0xffF5F7FA),
+      backgroundColor: RbcColors.page,
       appBar: AppBar(
         leading: IconButton(
-          icon: const Icon(Icons.arrow_back_ios_new_rounded),
+          icon: const Icon(Icons.arrow_back_rounded),
           onPressed: () => Navigator.of(context).maybePop(),
         ),
         title: const Text('পোস্ট তৈরি করুন'),
@@ -60,7 +61,7 @@ class _AddPostScreenState extends State<AddPostScreen> {
           children: [
             Container(
               decoration: BoxDecoration(
-                color: Colors.white,
+                color: RbcColors.sheet,
                 borderRadius: BorderRadius.circular(28),
                 border: Border.all(
                   color: RbcColors.primary.withOpacity(.06),
@@ -102,7 +103,7 @@ class _AddPostScreenState extends State<AddPostScreen> {
                                 user?.name ?? 'RBC User',
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
-                                style: const TextStyle(
+                                style: TextStyle(
                                   color: RbcColors.primary,
                                   fontWeight: FontWeight.w900,
                                   fontSize: 16,
@@ -147,7 +148,7 @@ class _AddPostScreenState extends State<AddPostScreen> {
                       maxLines: 12,
                       textInputAction: TextInputAction.newline,
                       onChanged: (_) => setState(() {}),
-                      style: const TextStyle(
+                      style: TextStyle(
                         color: RbcColors.primary,
                         fontSize: 17,
                         height: 1.45,
@@ -160,6 +161,7 @@ class _AddPostScreenState extends State<AddPostScreen> {
                           fontWeight: FontWeight.w600,
                           fontSize: 17,
                         ),
+                        filled: false,
                         border: InputBorder.none,
                         enabledBorder: InputBorder.none,
                         focusedBorder: InputBorder.none,
@@ -177,7 +179,7 @@ class _AddPostScreenState extends State<AddPostScreen> {
                             height: 280,
                             width: double.infinity,
                             decoration: BoxDecoration(
-                              color: const Color(0xffF0F2F5),
+                              color: lit(0xFFF0F2F5),
                               borderRadius: BorderRadius.circular(24),
                               border: Border.all(
                                 color: RbcColors.primary.withOpacity(.06),
@@ -226,7 +228,7 @@ class _AddPostScreenState extends State<AddPostScreen> {
                     child: Container(
                       padding: const EdgeInsets.all(10),
                       decoration: BoxDecoration(
-                        color: const Color(0xffF8FAFC),
+                        color: lit(0xFFF8FAFC),
                         borderRadius: BorderRadius.circular(22),
                         border: Border.all(
                           color: RbcColors.primary.withOpacity(.06),
@@ -387,7 +389,7 @@ class _PostRulesCard extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.fromLTRB(16, 16, 16, 16),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: RbcColors.sheet,
         borderRadius: BorderRadius.circular(24),
         border: Border.all(
           color: RbcColors.primary.withOpacity(.06),
@@ -412,14 +414,14 @@ class _PostRulesCard extends StatelessWidget {
                   color: RbcColors.accent.withOpacity(.22),
                   borderRadius: BorderRadius.circular(15),
                 ),
-                child: const Icon(
+                child: Icon(
                   Icons.verified_user_rounded,
                   color: RbcColors.primary,
                   size: 23,
                 ),
               ),
               const SizedBox(width: 12),
-              const Expanded(
+              Expanded(
                 child: Text(
                   'আমি প্রতিজ্ঞা করছিঃ',
                   style: TextStyle(
@@ -461,7 +463,7 @@ class _PostRulesCard extends StatelessWidget {
             width: double.infinity,
             padding: const EdgeInsets.all(12),
             decoration: BoxDecoration(
-              color: const Color(0xffFFF7ED),
+              color: lit(0xFFFFF7ED),
               borderRadius: BorderRadius.circular(18),
               border: Border.all(
                 color: const Color(0xffF59E0B).withOpacity(.25),
@@ -470,9 +472,9 @@ class _PostRulesCard extends StatelessWidget {
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Icon(
+                Icon(
                   Icons.warning_amber_rounded,
-                  color: Color(0xffB45309),
+                  color: lit(0xFFB45309),
                   size: 21,
                 ),
                 const SizedBox(width: 9),
@@ -480,7 +482,7 @@ class _PostRulesCard extends StatelessWidget {
                   child: Text(
                     'আমি যদি নিয়ম ভঙ্গ করে কোনো পোস্ট করি, তবে সম্পূর্ণ দায়ভার আমার নিজের।',
                     style: TextStyle(
-                      color: const Color(0xff7C2D12).withOpacity(.90),
+                      color: lit(0xFF7C2D12).withOpacity(.90),
                       fontWeight: FontWeight.w800,
                       height: 1.38,
                       fontSize: 12.5,
@@ -499,13 +501,13 @@ class _PostRulesCard extends StatelessWidget {
             child: FilledButton(
               style: FilledButton.styleFrom(
                 backgroundColor: buttonEnabled
-                    ? RbcColors.primary
-                    : RbcColors.primary.withOpacity(.30),
-                disabledBackgroundColor: RbcColors.primary.withOpacity(.30),
+                    ? RbcColors.button
+                    : RbcColors.button.withOpacity(.30),
+                disabledBackgroundColor: RbcColors.button.withOpacity(.30),
                 foregroundColor: Colors.white,
                 disabledForegroundColor: Colors.white.withOpacity(.72),
                 elevation: buttonEnabled ? 7 : 0,
-                shadowColor: RbcColors.primary.withOpacity(.35),
+                shadowColor: RbcColors.button.withOpacity(.35),
                 padding: const EdgeInsets.symmetric(horizontal: 14),
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(20),
@@ -679,7 +681,7 @@ class _ComposerAction extends StatelessWidget {
         child: Container(
           height: 46,
           decoration: BoxDecoration(
-            color: Colors.white,
+            color: RbcColors.sheet,
             borderRadius: BorderRadius.circular(17),
             border: Border.all(
               color: RbcColors.primary.withOpacity(.08),

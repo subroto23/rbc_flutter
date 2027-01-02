@@ -55,9 +55,9 @@ class _DayHeaderState extends State<DayHeader> with WidgetsBindingObserver {
         ]);
     return Container(
       decoration: BoxDecoration(
-        color: RbcColors.primary,
+        color: RbcColors.deep,
         borderRadius: BorderRadius.circular(26),
-        boxShadow: [BoxShadow(color: RbcColors.primary.withValues(alpha: .18), blurRadius: 28, offset: const Offset(0, 14))],
+        boxShadow: [BoxShadow(color: RbcColors.deep.withValues(alpha: .18), blurRadius: 28, offset: const Offset(0, 14))],
       ),
       foregroundDecoration: BoxDecoration(borderRadius: BorderRadius.circular(26), border: Border.all(color: RbcColors.accent.withValues(alpha: .55))),
       clipBehavior: Clip.antiAlias,
@@ -67,7 +67,7 @@ class _DayHeaderState extends State<DayHeader> with WidgetsBindingObserver {
           child: Stack(children: [
             Positioned.fill(child: ExcludeSemantics(child: DayScene(theme: theme))),
             DefaultTextStyle.merge(
-              style: const TextStyle(color: RbcColors.surface, shadows: shadow),
+              style: const TextStyle(color: RbcColors.onDeep, shadows: shadow),
               child: Padding(
                 padding: const EdgeInsets.fromLTRB(16, 26, 16, 44),
                 child: FractionallySizedBox(

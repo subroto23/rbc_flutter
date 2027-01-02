@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'package:rbc_flutter_professional/features/shell/app_menu.dart';
 import 'package:rbc_flutter_professional/core/services/api_client.dart';
 import 'package:rbc_flutter_professional/core/theme/app_colors.dart';
 import 'package:rbc_flutter_professional/features/auth/auth_controller.dart';
@@ -112,8 +113,8 @@ class _MonthCadaScreenState extends State<MonthCadaScreen> {
     final user = context.watch<AuthController>().user;
 
     if (user == null) {
-      return const Scaffold(
-        backgroundColor: Color(0xffF5F7FA),
+      return Scaffold(
+        backgroundColor: RbcColors.page,
         body: LoadingView(
           message: 'ব্যবহারকারীর তথ্য লোড হচ্ছে...',
         ),
@@ -125,14 +126,13 @@ class _MonthCadaScreenState extends State<MonthCadaScreen> {
     }
 
         return Scaffold(
-      backgroundColor: const Color(0xffF5F7FA),
+      backgroundColor: RbcColors.page,
       appBar: AppBar(
         leading: IconButton(
-          icon: const Icon(Icons.arrow_back_ios_new_rounded),
+          icon: const Icon(Icons.arrow_back_rounded),
           onPressed: () => Navigator.of(context).maybePop(),
         ),
-        title: const Text('মাসিক চাঁদা'),
-      ),
+        title: const Text('মাসিক চাঁদা'), actions: const [MenuButton()]),
       body: PullRefresh(
         color: RbcColors.primary,
         onRefresh: _refresh,
@@ -224,7 +224,7 @@ class _SummaryCard extends StatelessWidget {
           Text(
             'আপনার মাসিক চাঁদা প্রদানের বছরভিত্তিক হিসাব',
             style: TextStyle(
-              color: RbcColors.surface.withOpacity(.82),
+              color: RbcColors.onDeep.withOpacity(.82),
               height: 1.45,
               fontWeight: FontWeight.w600,
             ),
@@ -301,7 +301,7 @@ class _SummaryTile extends StatelessWidget {
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
             style: const TextStyle(
-              color: RbcColors.surface,
+              color: RbcColors.onDeep,
               fontWeight: FontWeight.w900,
               fontSize: 15,
             ),
@@ -310,7 +310,7 @@ class _SummaryTile extends StatelessWidget {
           Text(
             title,
             style: TextStyle(
-              color: RbcColors.surface.withOpacity(.72),
+              color: RbcColors.onDeep.withOpacity(.72),
               fontWeight: FontWeight.w700,
               fontSize: 11,
             ),
@@ -351,7 +351,7 @@ class _YearCadaCard extends StatelessWidget {
                   alignment: Alignment.center,
                   child: const Icon(
                     Icons.calendar_today_rounded,
-                    color: RbcColors.primary,
+                    color: RbcColors.onAccent,
                   ),
                 ),
                 const SizedBox(width: 13),
@@ -361,7 +361,7 @@ class _YearCadaCard extends StatelessWidget {
                     children: [
                       Text(
                         '${yearCada.year} সালের চাঁদা',
-                        style: const TextStyle(
+                        style: TextStyle(
                           color: RbcColors.primary,
                           fontWeight: FontWeight.w900,
                           fontSize: 16,
@@ -434,7 +434,7 @@ class _MonthChip extends StatelessWidget {
       ),
       child: Text(
         '${month.monthName}: ৳${month.amount}',
-        style: const TextStyle(
+        style: TextStyle(
           color: RbcColors.primary,
           fontWeight: FontWeight.w900,
           fontSize: 12,

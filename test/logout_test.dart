@@ -7,7 +7,7 @@ import 'package:rbc_flutter_professional/features/auth/auth_controller.dart';
 import 'package:rbc_flutter_professional/features/auth/user_model.dart';
 import 'package:rbc_flutter_professional/features/fund/shell.dart';
 import 'package:rbc_flutter_professional/features/auth/sign_in_screen.dart';
-import 'package:rbc_flutter_professional/features/shell/app_drawer.dart';
+import 'package:rbc_flutter_professional/features/shell/app_menu.dart';
 import 'package:rbc_flutter_professional/features/site/open_link.dart';
 import 'package:rbc_flutter_professional/features/videos/system_page.dart';
 import 'package:rbc_flutter_professional/ui/feedback.dart';
@@ -27,8 +27,7 @@ void main() {
   });
 
   final menus = {
-    'main menu': (bool _) => const AppDrawer(),
-    'fund menu': (bool open) => SideDrawer(open: open, onClose: () {}, heading: 'তহবিল', sections: const []),
+    'main menu': (bool open) => open ? const AppMenu() : const SizedBox(),
   };
   for (final MapEntry(key: name, value: menu) in menus.entries) {
     testWidgets('$name: logout is pink and asks first', (tester) async {

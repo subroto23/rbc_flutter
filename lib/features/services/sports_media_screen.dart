@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:rbc_flutter_professional/features/shell/app_menu.dart';
 import 'package:rbc_flutter_professional/core/config/app_config.dart';
 import 'package:rbc_flutter_professional/core/services/app_action_service.dart';
 import 'package:rbc_flutter_professional/core/theme/app_colors.dart';
@@ -18,7 +19,7 @@ class SportsMediaScreen extends StatelessWidget {
     ];
 
     return Scaffold(
-      appBar: AppBar(title: const Text('খেলা ও মিডিয়া')),
+      appBar: AppBar(title: const Text('খেলা ও মিডিয়া'), actions: const [MenuButton()]),
       body: ListView(
         padding: const EdgeInsets.fromLTRB(16, 16, 16, 28),
         children: [
@@ -30,16 +31,16 @@ class SportsMediaScreen extends StatelessWidget {
                   onTap: () => AppActionService.openInsideApp(context, item.title, item.url),
                   child: Row(
                     children: [
-                      CircleAvatar(backgroundColor: RbcColors.accent, foregroundColor: RbcColors.primary, child: Icon(item.icon)),
+                      CircleAvatar(backgroundColor: RbcColors.accent, foregroundColor: RbcColors.onAccent, child: Icon(item.icon)),
                       const SizedBox(width: 14),
                       Expanded(
                         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                          Text(item.title, style: const TextStyle(color: RbcColors.primary, fontWeight: FontWeight.w900, fontSize: 16)),
+                          Text(item.title, style: TextStyle(color: RbcColors.primary, fontWeight: FontWeight.w900, fontSize: 16)),
                           const SizedBox(height: 4),
                           Text(item.subtitle, style: TextStyle(color: RbcColors.primary.withOpacity(.66))),
                         ]),
                       ),
-                      const Icon(Icons.arrow_forward_rounded, color: RbcColors.primary),
+                      Icon(Icons.arrow_forward_rounded, color: RbcColors.primary),
                     ],
                   ),
                 ),

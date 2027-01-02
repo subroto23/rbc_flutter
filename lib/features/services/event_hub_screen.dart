@@ -1,6 +1,7 @@
 import 'package:device_calendar/device_calendar.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
+import 'package:rbc_flutter_professional/features/shell/app_menu.dart';
 import 'package:rbc_flutter_professional/core/services/api_client.dart';
 import 'package:rbc_flutter_professional/core/services/calendar_service.dart';
 import 'package:rbc_flutter_professional/core/services/rbc_notification_service.dart';
@@ -295,14 +296,13 @@ class _EventHubScreenState extends State<EventHubScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xffF5F7FA),
+      backgroundColor: RbcColors.page,
       appBar: AppBar(
         leading: IconButton(
-          icon: const Icon(Icons.arrow_back_ios_new_rounded),
+          icon: const Icon(Icons.arrow_back_rounded),
           onPressed: () => Navigator.of(context).maybePop(),
         ),
-        title: const Text('আমাদের অনুষ্ঠান'),
-      ),
+        title: const Text('আমাদের অনুষ্ঠান'), actions: const [MenuButton()]),
       body: PullRefresh(
         color: RbcColors.primary,
         onRefresh: _refresh,
@@ -419,7 +419,7 @@ class _HeroCard extends StatelessWidget {
           Text(
             'আমরা আপনাকে স্মরণ করিয়ে দিব আপনার উৎসব',
             style: TextStyle(
-              color: RbcColors.surface.withOpacity(.82),
+              color: RbcColors.onDeep.withOpacity(.82),
               height: 1.45,
               fontWeight: FontWeight.w600,
             ),
@@ -463,7 +463,7 @@ class _AddEventForm extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text(
+          Text(
             'নিজের ইভেন্ট Calendar-এ যুক্ত করুন',
             style: TextStyle(
               color: RbcColors.primary,
@@ -508,7 +508,7 @@ class _AddEventForm extends StatelessWidget {
             width: double.infinity,
             child: FilledButton.icon(
               style: FilledButton.styleFrom(
-                backgroundColor: RbcColors.primary,
+                backgroundColor: RbcColors.button,
                 foregroundColor: Colors.white,
                 padding: const EdgeInsets.symmetric(vertical: 15),
               ),
@@ -561,16 +561,16 @@ class _EventCard extends StatelessWidget {
                 children: [
                   Text(
                     '${item.date.day}',
-                    style: const TextStyle(
-                      color: RbcColors.primary,
+                    style: TextStyle(
+                      color: item.isToday ? RbcColors.onAccent : RbcColors.primary,
                       fontWeight: FontWeight.w900,
                       fontSize: 19,
                     ),
                   ),
                   Text(
                     DateFormat('MMM').format(item.date),
-                    style: const TextStyle(
-                      color: RbcColors.primary,
+                    style: TextStyle(
+                      color: item.isToday ? RbcColors.onAccent : RbcColors.primary,
                       fontWeight: FontWeight.w900,
                       fontSize: 11,
                     ),
@@ -595,7 +595,7 @@ class _EventCard extends StatelessWidget {
                   const SizedBox(height: 8),
                   Text(
                     item.title,
-                    style: const TextStyle(
+                    style: TextStyle(
                       color: RbcColors.primary,
                       fontWeight: FontWeight.w900,
                       fontSize: 16,
@@ -627,7 +627,7 @@ class _EventCard extends StatelessWidget {
                 backgroundColor:
                     item.addedToCalendar ? Colors.green : RbcColors.accent,
                 foregroundColor:
-                    item.addedToCalendar ? Colors.white : RbcColors.primary,
+                    item.addedToCalendar ? Colors.white : RbcColors.onAccent,
               ),
               onPressed: onAddToCalendar,
               icon: Icon(
@@ -663,7 +663,7 @@ class _Tag extends StatelessWidget {
       ),
       child: Text(
         text,
-        style: const TextStyle(
+        style: TextStyle(
           color: RbcColors.primary,
           fontWeight: FontWeight.w900,
           fontSize: 11,
@@ -687,7 +687,7 @@ class _EmptyEventView extends StatelessWidget {
             size: 46,
           ),
           const SizedBox(height: 10),
-          const Text(
+          Text(
             'কোনো upcoming event পাওয়া যায়নি',
             textAlign: TextAlign.center,
             style: TextStyle(
@@ -714,13 +714,13 @@ class _ErrorEventView extends StatelessWidget {
     return ProCard(
       child: Column(
         children: [
-          const Icon(
+          Icon(
             Icons.error_outline_rounded,
             color: RbcColors.primary,
             size: 42,
           ),
           const SizedBox(height: 10),
-          const Text(
+          Text(
             'কোন তথ্য লোড করা যায়নি',
             style: TextStyle(
               color: RbcColors.primary,
@@ -731,7 +731,7 @@ class _ErrorEventView extends StatelessWidget {
           const SizedBox(height: 10),
           FilledButton.icon(
             style: FilledButton.styleFrom(
-              backgroundColor: RbcColors.primary,
+              backgroundColor: RbcColors.button,
               foregroundColor: Colors.white,
             ),
             onPressed: onRetry,

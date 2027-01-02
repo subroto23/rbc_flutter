@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'package:rbc_flutter_professional/features/shell/app_menu.dart';
 import 'package:rbc_flutter_professional/core/services/api_client.dart';
 import 'package:rbc_flutter_professional/features/auth/auth_controller.dart';
 import 'package:rbc_flutter_professional/features/posts/post_api.dart';
@@ -29,7 +30,7 @@ class _UserPostsScreenState extends State<UserPostsScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('আপনার পোস্টসমূহ')),
+      appBar: AppBar(title: const Text('আপনার পোস্টসমূহ'), actions: const [MenuButton()]),
       body: FutureBuilder<List<dynamic>>(
         future: future,
         builder: (context, snapshot) {

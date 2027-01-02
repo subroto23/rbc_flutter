@@ -81,7 +81,7 @@ class SectionHeader extends StatelessWidget {
             children: [
               Text(
                 title,
-                style: const TextStyle(
+                style: TextStyle(
                   color: RbcColors.primary,
                   fontSize: 19,
                   fontWeight: FontWeight.w900,

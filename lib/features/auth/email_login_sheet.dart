@@ -15,7 +15,7 @@ class EmailLoginSheet extends StatefulWidget {
         context: context,
         isScrollControlled: true,
         useSafeArea: true,
-        backgroundColor: RbcColors.surface,
+        backgroundColor: RbcColors.card,
         builder: (_) => const TvPrivate(compact: true, child: EmailLoginSheet()),
       ) ??
       false;
@@ -90,7 +90,7 @@ class _EmailLoginSheetState extends State<EmailLoginSheet> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Text(title, textAlign: TextAlign.center, style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w900, color: RbcColors.primary)),
+            Text(title, textAlign: TextAlign.center, style: TextStyle(fontSize: 20, fontWeight: FontWeight.w900, color: RbcColors.primary)),
             const SizedBox(height: 18),
             if (_mode == _Mode.signUp) ...[
               TextField(controller: _name, autofillHints: const [AutofillHints.name], decoration: const InputDecoration(labelText: 'পূর্ণ নাম')),
@@ -122,7 +122,7 @@ class _EmailLoginSheetState extends State<EmailLoginSheet> {
             ],
             if (_message?.isNotEmpty ?? false) ...[
               const SizedBox(height: 12),
-              Text(_message!, textAlign: TextAlign.center, style: const TextStyle(fontWeight: FontWeight.w700, color: RbcColors.primary)),
+              Text(_message!, textAlign: TextAlign.center, style: TextStyle(fontWeight: FontWeight.w700, color: RbcColors.primary)),
             ],
             const SizedBox(height: 16),
             FilledButton(onPressed: _busy ? null : _submit, child: Text(_busy ? 'অপেক্ষা করুন...' : action)),

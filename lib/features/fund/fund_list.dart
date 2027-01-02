@@ -6,6 +6,7 @@ import 'package:rbc_flutter_professional/features/fund/common.dart';
 import 'package:rbc_flutter_professional/features/fund/fund_page.dart';
 import 'package:rbc_flutter_professional/features/fund/people_picker.dart';
 import 'package:rbc_flutter_professional/features/fund/shell.dart';
+import 'package:rbc_flutter_professional/features/shell/app_menu.dart';
 import 'package:rbc_flutter_professional/shared/widgets/pull_refresh.dart';
 
 /// প্রথম পাতা: সব তহবিল এক নজরে।
@@ -26,7 +27,7 @@ class _FundList extends StatefulWidget {
 class _FundListState extends State<_FundList> {
   List<J>? _list;
   String _err = '', _panel = '';
-  bool _creating = false, _menu = false, _closed = false;
+  bool _creating = false, _closed = false;
 
   @override
   void initState() {
@@ -65,6 +66,21 @@ class _FundListState extends State<_FundList> {
     final pending = (list ?? []).fold<int>(0, (a, e) => a + (truthy(mapOf(e['me'])['manager']) ? numOf(e['pending']).toInt() : 0));
     final mine = (list ?? []).where((e) => truthy(mapOf(e['me'])['member'])).length;
 
+    final parts = <MenuPart>[
+      ('তহবিল', [
+        NavItem('all', 'wallet', 'সব তহবিল', () {}, active: true),
+        if (admin) ...[
+          NavItem('new', 'plus', 'নতুন তহবিল খুলুন', () => setState(() => _creating = true)),
+          NavItem('backup', 'upload', 'Google Sheet ব্যাকআপ', () => setState(() => _panel = 'backup')),
+          NavItem('trash', 'trash', 'মুছে ফেলা তহবিল', () => setState(() => _panel = 'trash')),
+        ],
+      ]),
+      ('চলমান তহবিল', [
+        for (final e in active.take(8))
+          NavItem(idOf(e), 'ledger', str(e['title']), () => _open(idOf(e)), badge: truthy(mapOf(e['me'])['manager']) ? numOf(e['pending']).toInt() : 0),
+      ]),
+    ];
+
     return Stack(
       children: [
         Column(
@@ -73,8 +89,8 @@ class _FundListState extends State<_FundList> {
               title: 'তহবিল',
               subtitle: 'পূজা ও অনুষ্ঠানের লাইভ হিসাব',
               onBack: () => Navigator.maybePop(context),
-              onMenu: () => setState(() => _menu = true),
-              right: [if (admin) IconBtn(onTap: () => setState(() => _creating = true), icon: 'plus', iconSize: 21, size: 40, label: 'নতুন তহবিল')],
+              onMenu: () => openAppMenu(context, logout: false, here: parts),
+              right: [if (admin) BarBtn(Icons.add_rounded, 'নতুন তহবিল', () => setState(() => _creating = true))],
             ),
             ex(PullRefresh(
               onRefresh: _load,
@@ -138,27 +154,6 @@ class _FundListState extends State<_FundList> {
                 ],
               ),
             )),
-          ],
-        ),
-        SideDrawer(
-          open: _menu,
-          onClose: () => setState(() => _menu = false),
-          heading: 'তহবিল',
-          sections: [
-            (null, [
-              NavItem('all', 'wallet', 'সব তহবিল', () {}, active: true),
-              if (admin) NavItem('new', 'plus', 'নতুন তহবিল খুলুন', () => setState(() => _creating = true)),
-            ]),
-            if (admin)
-              ('সুপার অ্যাডমিন', [
-                NavItem('backup', 'upload', 'Google Sheet ব্যাকআপ', () => setState(() => _panel = 'backup')),
-                NavItem('trash', 'trash', 'মুছে ফেলা তহবিল', () => setState(() => _panel = 'trash')),
-              ]),
-            if (active.isNotEmpty)
-              ('চলমান', [
-                for (final e in active.take(8))
-                  NavItem(idOf(e), 'ledger', str(e['title']), () => _open(idOf(e)), badge: truthy(mapOf(e['me'])['manager']) ? numOf(e['pending']).toInt() : 0),
-              ]),
           ],
         ),
         if (admin && _panel.isNotEmpty)

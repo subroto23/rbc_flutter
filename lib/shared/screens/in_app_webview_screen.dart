@@ -3,6 +3,8 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:rbc_flutter_professional/core/services/web_guard.dart';
 import 'package:rbc_flutter_professional/core/theme/app_colors.dart';
+import 'package:rbc_flutter_professional/features/shell/app_menu.dart';
+import 'package:rbc_flutter_professional/ui/colors.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:webview_flutter/webview_flutter.dart';
 
@@ -25,17 +27,27 @@ class _InAppWebViewScreenState extends State<InAppWebViewScreen> {
   @override
   void initState() {
     super.initState();
+    C.theme.addListener(_paint);
     _open();
   }
 
   @override
   void dispose() {
+    C.theme.removeListener(_paint);
     _unwatch?.call();
     super.dispose();
   }
 
   void _set(VoidCallback change) {
     if (mounted) setState(change);
+  }
+
+  /// অন্য সাইটের নিজের ডার্ক নেই, তাই হালকা পাতাকে উল্টে গাঢ় করা হয়; ছবি ও ভিডিও আগের রঙেই থাকে
+  void _paint() {
+    final web = _web;
+    if (web == null) return;
+    unawaited(web.setBackgroundColor(C.surface).catchError((Object _) {}));
+    unawaited(web.runJavaScript(darkenJs(C.dark)).catchError((Object _) {}));
   }
 
   void _open() {
@@ -48,9 +60,11 @@ class _InAppWebViewScreenState extends State<InAppWebViewScreen> {
       return;
     }
     final web = WebViewController()
+      ..setBackgroundColor(C.surface)
       ..setNavigationDelegate(NavigationDelegate(
         onNavigationRequest: _navigate,
         onProgress: (value) => _set(() => _progress = value),
+        onPageFinished: (_) => _paint(),
         onWebResourceError: (e) {
           if (e.isForMainFrame ?? false) _set(() => _problem = 'পাতাটি খোলা যায়নি। ইন্টারনেট দেখে আবার চেষ্টা করুন।');
         },
@@ -105,6 +119,7 @@ class _InAppWebViewScreenState extends State<InAppWebViewScreen> {
             onPressed: () => web == null || _problem != null ? setState(_open) : web.reload(),
             icon: const Icon(Icons.refresh_rounded),
           ),
+          const MenuButton(),
         ],
       ),
       body: _problem != null || web == null
@@ -133,3 +148,22 @@ class _InAppWebViewScreenState extends State<InAppWebViewScreen> {
     );
   }
 }
+
+/// পাতা আগে থেকেই গাঢ় হলে কিছু করে না
+String darkenJs(bool dark) => '''
+(function () {
+  var id = "rbc-dark", old = document.getElementById(id);
+  if (old) old.remove();
+  if (!$dark || !document.body) return;
+  function light(el) {
+    var m = getComputedStyle(el).backgroundColor.match(/[\\d.]+/g);
+    if (!m || (m.length > 3 && +m[3] < .5)) return null;
+    return (+m[0] * 299 + +m[1] * 587 + +m[2] * 114) / 1000 > 128;
+  }
+  var body = light(document.body), page = body === null ? light(document.documentElement) : body;
+  if (page === false) return;
+  var s = document.createElement("style");
+  s.id = id;
+  s.textContent = "html{filter:invert(.9) hue-rotate(180deg)!important;background:#fff!important}img,video,iframe,canvas,picture,svg image{filter:invert(1) hue-rotate(180deg)!important}picture img{filter:none!important}";
+  document.head.appendChild(s);
+})();''';

@@ -153,7 +153,7 @@ class _BodyState extends State<_Body> {
         title: title,
         subtitle: 'অনুষ্ঠানের কর্মসূচি',
         onBack: () => Navigator.maybePop(context),
-        right: [if (d != null) IconBtn(icon: 'share', iconSize: 19, size: 40, label: 'শেয়ার', onTap: () => Share.share('$title · কর্মসূচি\n${AppConfig.websiteUrl}/suchi/${widget.id}'))],
+        right: [if (d != null) BarBtn(Icons.share_rounded, 'শেয়ার', () => Share.share('$title · কর্মসূচি\n${AppConfig.websiteUrl}/suchi/${widget.id}'))],
       ),
       ex(d == null
           ? _error == null

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:rbc_flutter_professional/features/shell/app_menu.dart';
 import 'package:rbc_flutter_professional/core/services/api_client.dart';
 import 'package:rbc_flutter_professional/core/theme/app_colors.dart';
 import 'package:rbc_flutter_professional/features/calculation/calculation_api.dart';
@@ -13,7 +14,7 @@ class IncomeByCategoryScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: Text(title)),
+      appBar: AppBar(title: Text(title), actions: const [MenuButton()]),
       body: FutureBuilder<List<dynamic>>(
         future: CalculationApi(ApiClient.instance).earns(''),
         builder: (context, snapshot) {
@@ -31,14 +32,14 @@ class IncomeByCategoryScreen extends StatelessWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text('${item['earnDetails'] ?? ''}', style: const TextStyle(color: RbcColors.primary, fontWeight: FontWeight.w900, fontSize: 16)),
+                      Text('${item['earnDetails'] ?? ''}', style: TextStyle(color: RbcColors.primary, fontWeight: FontWeight.w900, fontSize: 16)),
                       const SizedBox(height: 8),
                       Text('প্রদানকারী: ${item['senderName'] ?? ''}', style: TextStyle(color: RbcColors.primary.withOpacity(.72))),
                       const SizedBox(height: 12),
                       Row(
                         children: [
-                          Expanded(child: Text('তারিখ: ${item['earnDate'] ?? ''}', style: const TextStyle(color: RbcColors.primary))),
-                          Text('${item['earnValue'] ?? 0}৳', style: const TextStyle(color: RbcColors.primary, fontWeight: FontWeight.w900, fontSize: 18)),
+                          Expanded(child: Text('তারিখ: ${item['earnDate'] ?? ''}', style: TextStyle(color: RbcColors.primary))),
+                          Text('${item['earnValue'] ?? 0}৳', style: TextStyle(color: RbcColors.primary, fontWeight: FontWeight.w900, fontSize: 18)),
                         ],
                       ),
                     ],

@@ -1,3 +1,5 @@
+import 'package:rbc_flutter_professional/ui/colors.dart';
+import 'package:rbc_flutter_professional/core/theme/app_colors.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
@@ -72,8 +74,8 @@ class _LiveChatBottomSheetState extends State<LiveChatBottomSheet> {
       minChildSize: 0.5,
       builder: (_, scrollController) {
         return Container(
-          decoration: const BoxDecoration(
-            color: Color(0xFFF4F6F9),
+          decoration: BoxDecoration(
+            color: lit(0xFFF4F6F9),
             borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
           ),
           child: Column(
@@ -221,7 +223,7 @@ class _LiveChatBottomSheetState extends State<LiveChatBottomSheet> {
                   left: 16,
                   right: 16,
                 ),
-                color: Colors.white,
+                color: RbcColors.sheet,
                 child: Row(
                   children: [
                     Expanded(
@@ -230,7 +232,7 @@ class _LiveChatBottomSheetState extends State<LiveChatBottomSheet> {
                         decoration: InputDecoration(
                           hintText: 'মেসেজ লিখুন...',
                           filled: true,
-                          fillColor: Colors.grey.shade100,
+                          fillColor: lit(0xFFF5F5F5),
                           border: OutlineInputBorder(
                             borderRadius: BorderRadius.circular(30),
                             borderSide: BorderSide.none,

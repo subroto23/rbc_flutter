@@ -3,18 +3,18 @@ import 'package:flutter/material.dart';
 import 'package:rbc_flutter_professional/core/theme/app_colors.dart';
 
 class AppNetworkImage extends StatelessWidget {
-  const AppNetworkImage({
+  AppNetworkImage({
     super.key,
     required this.url,
     this.height,
     this.width,
     this.radius = 22,
     this.fit = BoxFit.cover,
-    this.empty = const Icon(Icons.image_rounded, color: RbcColors.primary),
+    this.empty,
   });
 
   /// ছবি না থাকলে বা না এলে যা দেখায়
-  final Widget empty;
+  final Widget? empty;
 
   final String url;
   final double? height;
@@ -47,7 +47,7 @@ class AppNetworkImage extends StatelessWidget {
         borderRadius: BorderRadius.circular(radius),
       ),
       alignment: Alignment.center,
-      child: empty,
+      child: empty ?? Icon(Icons.image_rounded, color: RbcColors.primary),
     );
   }
 }

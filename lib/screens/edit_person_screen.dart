@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:rbc_flutter_professional/features/shell/app_menu.dart';
 import 'package:provider/provider.dart';
 import '../models/person_model.dart';
 import '../providers/village_provider.dart';
@@ -142,7 +143,8 @@ class _EditPersonScreenState extends State<EditPersonScreen> {
     return Scaffold(
       appBar: AppBar(
         title: const Text("তথ্য এডিট"),
-        backgroundColor: RbcColors.primary,
+        actions: const [MenuButton()],
+        backgroundColor: RbcColors.deep,
         foregroundColor: Colors.white,
       ),
       body: SingleChildScrollView(
@@ -255,7 +257,7 @@ class _EditPersonScreenState extends State<EditPersonScreen> {
                 child: ElevatedButton(
                   onPressed: provider.isLoading ? null : _updateData,
                   style: ElevatedButton.styleFrom(
-                    backgroundColor: RbcColors.primary,
+                    backgroundColor: RbcColors.button,
                     shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
                   ),
                   child: provider.isLoading

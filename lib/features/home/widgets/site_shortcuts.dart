@@ -41,7 +41,7 @@ class _Shortcut extends StatelessWidget {
         children: [
           CircleAvatar(
             backgroundColor: RbcColors.accent,
-            foregroundColor: RbcColors.primary,
+            foregroundColor: RbcColors.onAccent,
             child: Icon(link.icon),
           ),
           const SizedBox(width: 10),
@@ -50,7 +50,7 @@ class _Shortcut extends StatelessWidget {
               mainAxisAlignment: MainAxisAlignment.center,
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(link.title, style: const TextStyle(color: RbcColors.primary, fontSize: 16, fontWeight: FontWeight.w900)),
+                Text(link.title, style: TextStyle(color: RbcColors.primary, fontSize: 16, fontWeight: FontWeight.w900)),
                 Text(
                   link.subtitle,
                   maxLines: 2,

@@ -1,4 +1,5 @@
 import 'package:flutter/widgets.dart';
+import 'package:rbc_flutter_professional/features/panjika/kit.dart' show P;
 import 'package:path_drawing/path_drawing.dart';
 
 /// ওয়েবের পঞ্জিকার আইকনগুলো, একই রেখায়।
@@ -16,14 +17,14 @@ class Ink {
 }
 
 class PIcon extends StatelessWidget {
-  const PIcon(this.name, {super.key, this.size = 21, this.c = const Color(0xFF7F1D1D), this.stroke = 1.8});
+  const PIcon(this.name, {super.key, this.size = 21, this.c, this.stroke = 1.8});
 
   final String name;
   final double size, stroke;
-  final Color c;
+  final Color? c;
 
   @override
-  Widget build(BuildContext context) => CustomPaint(size: Size.square(size), painter: _Painter(name, c, stroke));
+  Widget build(BuildContext context) => CustomPaint(size: Size.square(size), painter: _Painter(name, c ?? P.brand, stroke));
 }
 
 final _paths = <String, Path>{};

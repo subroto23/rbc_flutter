@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'package:rbc_flutter_professional/features/shell/app_menu.dart';
 import 'package:rbc_flutter_professional/core/services/api_client.dart';
 import 'package:rbc_flutter_professional/core/theme/app_colors.dart';
 import 'package:rbc_flutter_professional/features/auth/auth_controller.dart';
@@ -58,14 +59,13 @@ class _EarnListScreenState extends State<EarnListScreen> {
     }
 
     return Scaffold(
-      backgroundColor: const Color(0xffF5F7FA),
+      backgroundColor: RbcColors.page,
       appBar: AppBar(
         leading: IconButton(
-          icon: const Icon(Icons.arrow_back_ios_new_rounded),
+          icon: const Icon(Icons.arrow_back_rounded),
           onPressed: () => Navigator.of(context).maybePop(),
         ),
-        title: const Text('আয়ের হিসাব'),
-      ),
+        title: const Text('আয়ের হিসাব'), actions: const [MenuButton()]),
       body: PullRefresh(
         color: RbcColors.primary,
         onRefresh: _refresh,

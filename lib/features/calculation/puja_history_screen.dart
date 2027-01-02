@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:rbc_flutter_professional/features/shell/app_menu.dart';
 import 'package:rbc_flutter_professional/core/services/api_client.dart';
 import 'package:rbc_flutter_professional/core/theme/app_colors.dart';
 import 'package:rbc_flutter_professional/features/calculation/calculation_api.dart';
@@ -15,7 +16,7 @@ class PujaHistoryScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: Text(title)),
+      appBar: AppBar(title: Text(title), actions: const [MenuButton()]),
       body: FutureBuilder<List<dynamic>>(
         future: CalculationApi(ApiClient.instance).pujaParbon(),
         builder: (context, snapshot) {
@@ -37,7 +38,7 @@ class PujaHistoryScreen extends StatelessWidget {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text('শ্রী শ্রী ${item['title'] ?? ''} ${item['selectYear'] ?? ''} ইং সাল', style: const TextStyle(color: RbcColors.primary, fontWeight: FontWeight.w900, fontSize: 16)),
+                        Text('শ্রী শ্রী ${item['title'] ?? ''} ${item['selectYear'] ?? ''} ইং সাল', style: TextStyle(color: RbcColors.primary, fontWeight: FontWeight.w900, fontSize: 16)),
                         const SizedBox(height: 12),
                         Row(
                           children: [
@@ -70,7 +71,7 @@ class PujaHistoryScreen extends StatelessWidget {
         color: RbcColors.primary.withOpacity(.06),
         borderRadius: BorderRadius.circular(16),
       ),
-      child: Text('$label: $amount/-', textAlign: TextAlign.center, style: const TextStyle(color: RbcColors.primary, fontWeight: FontWeight.w900)),
+      child: Text('$label: $amount/-', textAlign: TextAlign.center, style: TextStyle(color: RbcColors.primary, fontWeight: FontWeight.w900)),
     );
   }
 }

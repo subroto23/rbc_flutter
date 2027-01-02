@@ -73,7 +73,7 @@ class _AppUpdateGateState extends State<AppUpdateGate> with WidgetsBindingObserv
         ),
         if (release != null)
           Material(
-            color: RbcColors.primary,
+            color: RbcColors.deep,
             child: SafeArea(
               child: Center(
                 child: SingleChildScrollView(

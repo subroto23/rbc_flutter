@@ -1,5 +1,7 @@
+import 'package:rbc_flutter_professional/ui/colors.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
+import 'package:rbc_flutter_professional/features/shell/app_menu.dart';
 import 'package:provider/provider.dart';
 import 'package:rbc_flutter_professional/core/theme/app_colors.dart';
 import 'package:rbc_flutter_professional/features/cast/screen_cast.dart';
@@ -84,11 +86,11 @@ class _VillagePeopleListScreenState extends State<VillagePeopleListScreen> {
     }).toList();
 
     return Scaffold(
-      backgroundColor: const Color(0xFFF5F7FA),
+      backgroundColor: RbcColors.page,
       appBar: AppBar(
-        title: const Text('গ্রামের সদস্যবৃন্দ', style: TextStyle(fontWeight: FontWeight.bold)),
-        centerTitle: true,
-        backgroundColor: RbcColors.primary,
+        title: const Text('গ্রামের সদস্যবৃন্দ'),
+        actions: const [MenuButton()],
+        backgroundColor: RbcColors.deep,
         foregroundColor: Colors.white,
         elevation: 0,
       ),
@@ -96,16 +98,16 @@ class _VillagePeopleListScreenState extends State<VillagePeopleListScreen> {
         children: [
           Container(
             padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
-            color: RbcColors.primary,
+            color: RbcColors.deep,
             child: TextField(
               controller: _searchController,
               onChanged: (value) {
                 setState(() { _searchQuery = value; });
               },
-              style: const TextStyle(color: Colors.black87),
+              style: TextStyle(color: RbcColors.primary),
               decoration: InputDecoration(
                 hintText: "নাম বা মোবাইল নম্বর দিয়ে খুঁজুন...",
-                hintStyle: TextStyle(color: Colors.grey.shade500),
+                hintStyle: TextStyle(color: C.muted),
                 prefixIcon: const Icon(Icons.search, color: Colors.grey),
                 suffixIcon: _searchQuery.isNotEmpty 
                   ? IconButton(
@@ -117,7 +119,7 @@ class _VillagePeopleListScreenState extends State<VillagePeopleListScreen> {
                     )
                   : null,
                 filled: true,
-                fillColor: Colors.white,
+                fillColor: RbcColors.sheet,
                 contentPadding: const EdgeInsets.symmetric(vertical: 0),
                 border: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(12),
@@ -150,7 +152,7 @@ class _VillagePeopleListScreenState extends State<VillagePeopleListScreen> {
           context,
           MaterialPageRoute(builder: (_) => const TvPrivate(child: AddPersonScreen())),
         ),
-        backgroundColor: RbcColors.primary,
+        backgroundColor: RbcColors.button,
         icon: const Icon(Icons.add, color: Colors.white),
         label: const Text("নতুন সদস্য", style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold)),
       )
@@ -161,7 +163,7 @@ class _VillagePeopleListScreenState extends State<VillagePeopleListScreen> {
     return Container(
       margin: const EdgeInsets.only(bottom: 12),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: RbcColors.sheet,
         borderRadius: BorderRadius.circular(16),
         boxShadow: [
           BoxShadow(
@@ -188,33 +190,38 @@ class _VillagePeopleListScreenState extends State<VillagePeopleListScreen> {
         ),
         title: Text(
           person.name,
-          style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 17, color: Colors.black87),
+          style: TextStyle(fontWeight: FontWeight.bold, fontSize: 17, color: RbcColors.primary),
         ),
         subtitle: Padding(
           padding: const EdgeInsets.only(top: 4),
           child: Row(
             children: [
-              Icon(Icons.phone_android, size: 14, color: Colors.grey.shade600),
+              Icon(Icons.phone_android, size: 14, color: C.muted),
               const SizedBox(width: 4),
               // Text(person.mobile ?? "তথ্য নেই", style: TextStyle(color: Colors.grey.shade600)),
-              Text(
-              (person.mobile == null || person.mobile!.trim().isEmpty)
-              ? "তথ্য নেই"
-              : person.mobile!,
-              style: TextStyle(color: Colors.grey.shade600),
-              )
-              ],
+              Expanded(
+                child: Text(
+                  (person.mobile == null || person.mobile!.trim().isEmpty) ? "তথ্য নেই" : person.mobile!,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(color: C.muted),
+                ),
               ),
-              ),
+            ],
+          ),
+        ),
         trailing: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
             if (isAdmin) ...[
               // এডিট বাটন
               IconButton(
+                padding: EdgeInsets.zero,
+                constraints: const BoxConstraints.tightFor(width: 36, height: 44),
+                style: const ButtonStyle(tapTargetSize: MaterialTapTargetSize.shrinkWrap),
                 icon: Container(
                   padding: const EdgeInsets.all(6),
-                  decoration: BoxDecoration(color: Colors.blue.shade50, shape: BoxShape.circle),
+                  decoration: BoxDecoration(color: lit(0xFFE3F2FD), shape: BoxShape.circle),
                   child: const Icon(Icons.edit_outlined, color: Colors.blue, size: 18),
                 ),
                 onPressed: () => Navigator.push(
@@ -224,9 +231,12 @@ class _VillagePeopleListScreenState extends State<VillagePeopleListScreen> {
               ),
               // ডিলিট বাটন (নতুন যোগ করা হয়েছে)
               IconButton(
+                padding: EdgeInsets.zero,
+                constraints: const BoxConstraints.tightFor(width: 36, height: 44),
+                style: const ButtonStyle(tapTargetSize: MaterialTapTargetSize.shrinkWrap),
                 icon: Container(
                   padding: const EdgeInsets.all(6),
-                  decoration: BoxDecoration(color: Colors.red.shade50, shape: BoxShape.circle),
+                  decoration: BoxDecoration(color: lit(0xFFFFEBEE), shape: BoxShape.circle),
                   child: const Icon(Icons.delete_outline, color: Colors.red, size: 18),
                 ),
                 onPressed: () => _confirmDelete(context, person, token),
@@ -252,7 +262,7 @@ class _VillagePeopleListScreenState extends State<VillagePeopleListScreen> {
           const SizedBox(height: 16),
           Text(
             _searchQuery.isEmpty ? "কোনো সদস্য পাওয়া যায়নি" : "এই নামে কাউকে খুঁজে পাওয়া যায়নি",
-            style: TextStyle(fontSize: 16, color: Colors.grey.shade600, fontWeight: FontWeight.w500),
+            style: TextStyle(fontSize: 16, color: C.muted, fontWeight: FontWeight.w500),
           ),
         ],
       ),

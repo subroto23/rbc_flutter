@@ -1,15 +1,19 @@
 import 'package:flutter/material.dart';
 import 'package:rbc_flutter_professional/core/theme/app_colors.dart';
+import 'package:rbc_flutter_professional/ui/bars.dart' show barTitle;
+import 'package:rbc_flutter_professional/ui/colors.dart';
 
 class AppTheme {
   AppTheme._();
 
-  static ThemeData get light {
+  /// এখনকার মোডের থিম ([C.theme])
+  static ThemeData get now {
     final base = ThemeData(
       useMaterial3: true,
-      fontFamily: 'SolaimanLipi',
+      fontFamily: 'Inter',
+      fontFamilyFallback: const ['Kalpurush'],
       scaffoldBackgroundColor: RbcColors.surface,
-      colorScheme: const ColorScheme.light(
+      colorScheme: ColorScheme.light(
         primary: RbcColors.primary,
         secondary: RbcColors.accent,
         surface: RbcColors.surface,
@@ -22,41 +26,42 @@ class AppTheme {
     );
 
     return base.copyWith(
-      appBarTheme: const AppBarTheme(
-        backgroundColor: RbcColors.primary,
-        foregroundColor: RbcColors.surface,
-        centerTitle: true,
+      // TopBar-এর ফেরত বোতামের মতোই
+      actionIconTheme: ActionIconThemeData(backButtonIconBuilder: (_) => const Icon(Icons.arrow_back_rounded)),
+      appBarTheme: AppBarTheme(
+        backgroundColor: RbcColors.deep,
+        foregroundColor: RbcColors.onDeep,
+        centerTitle: false,
+        titleSpacing: 6,
+        scrolledUnderElevation: 0,
         elevation: 0,
-        titleTextStyle: TextStyle(
-          fontFamily: 'SolaimanLipi',
-          color: RbcColors.surface,
-          fontSize: 19,
-          fontWeight: FontWeight.w900,
-        ),
+        titleTextStyle: barTitle,
       ),
       snackBarTheme: SnackBarThemeData(
-        backgroundColor: RbcColors.primary,
-        contentTextStyle: const TextStyle(
-          fontFamily: 'SolaimanLipi',
-          color: RbcColors.surface,
+        backgroundColor: RbcColors.deep,
+        contentTextStyle: TextStyle(
+          fontFamily: 'Inter',
+          fontFamilyFallback: const ['Kalpurush'],
+          color: RbcColors.onDeep,
           fontWeight: FontWeight.w700,
         ),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
         behavior: SnackBarBehavior.floating,
       ),
+      chipTheme: ChipThemeData(side: BorderSide(color: RbcColors.primary.withOpacity(.2))),
       cardTheme: CardThemeData(
-        color: RbcColors.surface,
+        color: RbcColors.card,
         elevation: 0,
         margin: EdgeInsets.zero,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(26)),
       ),
       filledButtonTheme: FilledButtonThemeData(
         style: FilledButton.styleFrom(
-          backgroundColor: RbcColors.primary,
-          foregroundColor: RbcColors.surface,
+          backgroundColor: RbcColors.button,
+          foregroundColor: RbcColors.onDeep,
           padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 14),
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
-          textStyle: const TextStyle(fontWeight: FontWeight.w900),
+          textStyle: const TextStyle(fontFamily: 'Inter', fontFamilyFallback: ['Kalpurush'], fontWeight: FontWeight.w900),
         ),
       ),
       outlinedButtonTheme: OutlinedButtonThemeData(
@@ -65,14 +70,14 @@ class AppTheme {
           side: BorderSide(color: RbcColors.primary.withOpacity(.25)),
           padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 14),
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
-          textStyle: const TextStyle(fontWeight: FontWeight.w900),
+          textStyle: const TextStyle(fontFamily: 'Inter', fontFamilyFallback: ['Kalpurush'], fontWeight: FontWeight.w900),
         ),
       ),
       inputDecorationTheme: InputDecorationTheme(
         filled: true,
         fillColor: RbcColors.surface,
         hintStyle: TextStyle(color: RbcColors.primary.withOpacity(.55)),
-        labelStyle: const TextStyle(color: RbcColors.primary),
+        labelStyle: TextStyle(color: RbcColors.primary),
         border: OutlineInputBorder(
           borderRadius: BorderRadius.circular(18),
           borderSide: BorderSide(color: RbcColors.primary.withOpacity(.16)),
@@ -83,7 +88,7 @@ class AppTheme {
         ),
         focusedBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(18),
-          borderSide: const BorderSide(color: RbcColors.primary, width: 1.4),
+          borderSide: BorderSide(color: RbcColors.primary, width: 1.4),
         ),
       ),
     );

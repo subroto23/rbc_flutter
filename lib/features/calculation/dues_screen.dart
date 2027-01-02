@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'package:rbc_flutter_professional/features/shell/app_menu.dart';
 import 'package:rbc_flutter_professional/core/services/api_client.dart';
 import 'package:rbc_flutter_professional/core/theme/app_colors.dart';
 import 'package:rbc_flutter_professional/features/auth/auth_controller.dart';
@@ -26,8 +27,8 @@ Widget build(BuildContext context) {
 final user = context.watch<AuthController>().user;
 
   if (user == null) {
-  return const Scaffold(
-  backgroundColor: Color(0xffF5F7FA),
+  return Scaffold(
+  backgroundColor: RbcColors.page,
   body: LoadingView(
   message: 'ব্যবহারকারীর তথ্য লোড হচ্ছে...',
   ),
@@ -36,14 +37,13 @@ final user = context.watch<AuthController>().user;
 
   if (user.isPrivileged != true) {
   return Scaffold(
-  backgroundColor: const Color(0xffF5F7FA),
+  backgroundColor: RbcColors.page,
   appBar: AppBar(
   leading: IconButton(
-  icon: const Icon(Icons.arrow_back_ios_new_rounded),
+  icon: const Icon(Icons.arrow_back_rounded),
   onPressed: () => Navigator.of(context).maybePop(),
   ),
-  title: const Text('বকেয়া হিসাব'),
-  ),
+  title: const Text('বকেয়া হিসাব'), actions: const [MenuButton()]),
   body: const EmptyView(
   title: 'অনুমতি নেই',
   message: 'এই তথ্য দেখার জন্য আপনার পর্যাপ্ত অনুমতি নেই।',
@@ -51,14 +51,13 @@ final user = context.watch<AuthController>().user;
   );
   }
   return Scaffold(
-  backgroundColor: const Color(0xffF5F7FA),
+  backgroundColor: RbcColors.page,
   appBar: AppBar(
   leading: IconButton(
-  icon: const Icon(Icons.arrow_back_ios_new_rounded),
+  icon: const Icon(Icons.arrow_back_rounded),
   onPressed: () => Navigator.of(context).maybePop(),
   ),
-  title: const Text('বকেয়া হিসাব'),
-  ),
+  title: const Text('বকেয়া হিসাব'), actions: const [MenuButton()]),
   body: FutureBuilder<List<List<dynamic>>>(
     future: Future.wait([
     CalculationApi(ApiClient.instance).dues(),
@@ -160,7 +159,7 @@ final user = context.watch<AuthController>().user;
     child: Text(
     title,
     textAlign: TextAlign.center,
-    style: const TextStyle(
+    style: TextStyle(
     color: RbcColors.primary,
     fontWeight: FontWeight.w900,
     ),

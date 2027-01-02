@@ -119,9 +119,9 @@ class _TvPrivateState extends State<TvPrivate> {
   Widget _cover(BuildContext context) => Padding(
         padding: const EdgeInsets.all(24),
         child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-          const Icon(Icons.visibility_off_rounded, size: 52, color: RbcColors.primary),
+          Icon(Icons.visibility_off_rounded, size: 52, color: RbcColors.primary),
           const SizedBox(height: 14),
-          const Text('পর্দা এখন টিভিতে দেখানো হচ্ছে', textAlign: TextAlign.center, style: TextStyle(fontSize: 20, fontWeight: FontWeight.w900, color: RbcColors.primary)),
+          Text('পর্দা এখন টিভিতে দেখানো হচ্ছে', textAlign: TextAlign.center, style: TextStyle(fontSize: 20, fontWeight: FontWeight.w900, color: RbcColors.primary)),
           const SizedBox(height: 8),
           Text('এই পাতায় ব্যক্তিগত তথ্য আছে, তাই ঢেকে রাখা হয়েছে। খুললে ঘরের সবাই টিভিতে দেখতে পাবেন।',
               textAlign: TextAlign.center, style: TextStyle(fontSize: 15, height: 1.5, color: RbcColors.primary.withValues(alpha: .8))),

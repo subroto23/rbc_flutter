@@ -3,6 +3,7 @@ import 'package:geolocator/geolocator.dart';
 import 'package:intl/intl.dart';
 import 'package:rbc_flutter_professional/core/services/panjika_notify.dart';
 import 'package:rbc_flutter_professional/features/services/notify_help_screen.dart';
+import 'package:rbc_flutter_professional/ui/colors.dart';
 import 'package:rbc_flutter_professional/features/panjika/day.dart';
 import 'package:rbc_flutter_professional/features/panjika/kit.dart';
 
@@ -36,7 +37,7 @@ class _PanchTabState extends State<PanchTab> {
       _dayNav(
         hs([
           box(vs([K(bnNum(x.bd), s: 34, lh: 34, c: P.brand, align: TextAlign.center), K('${bMonths[x.bm]} ${bnNum(r.by)}', s: 13, lh: 17.6, c: P.muted)], x: CrossAxisAlignment.center),
-              border: const Border(right: BorderSide(color: P.line)), p: po(r: 14)),
+              border: Border(right: BorderSide(color: P.line)), p: po(r: 14)),
           fx(vs([K(weekDays[x.wd], lh: 20.9), K(a.g(x), lh: 20.9), if (x.hijri.isNotEmpty) K(x.hijri, s: 12.9, lh: 20.9, c: P.muted)], x: left)),
         ], gap: 14, m: MainAxisAlignment.center),
         () => move(-1),
@@ -45,7 +46,7 @@ class _PanchTabState extends State<PanchTab> {
       gapH(10),
       hs([_small(at == null ? 'আজ' : 'আজকে ফিরুন', () => setState(() => at = null))]),
       sub('পঞ্চাঙ্গ'),
-      box(kv(a.five(r)), bg: Colors.white, bd: P.faint),
+      box(kv(a.five(r)), bg: P.card, bd: P.faint),
       sub('বিস্তারিত'),
       DayCard(r, head: false),
     ]);
@@ -72,9 +73,9 @@ class _RashiTabState extends State<RashiTab> {
       return card(
         vs([
           hs([
-            box(Center(child: Text('${String.fromCharCode(0x2648 + i)}\uFE0E', style: const TextStyle(fontSize: 16, height: 1.2, color: P.brand))), w: 30, h: 30, r: 15, bg: const Color(0xFFF6EFE9)),
+            box(Center(child: Text('${String.fromCharCode(0x2648 + i)}\uFE0E', style: TextStyle(fontSize: 16, height: 1.2, color: P.brand))), w: 30, h: 30, r: 15, bg: lit(0xFFF6EFE9)),
             ex(K(rashis[i], s: 16.5, max: 1)),
-            box(K(good ? 'শুভ' : 'সাবধান', s: 11.5, c: good ? const Color(0xFF1D6B3A) : const Color(0xFFA32A1C)), bg: good ? const Color(0xFFE6F3EA) : const Color(0xFFFBE9E7), r: 99, p: pd(8, 1)),
+            box(K(good ? 'শুভ' : 'সাবধান', s: 11.5, c: good ? lit(0xFF1D6B3A) : lit(0xFFA32A1C)), bg: good ? lit(0xFFE6F3EA) : lit(0xFFFBE9E7), r: 99, p: pd(8, 1)),
           ], gap: 7),
           K(text, s: 13.5, lh: 19.6),
           K('চন্দ্র ${bnNum(h + 1)}ম ঘরে', s: 12.5, c: P.rel),
@@ -95,7 +96,7 @@ class _RashiTabState extends State<RashiTab> {
         child: hs([ex(K(a.moonToday(r), s: 14, boldC: P.brand)), if (at != null) _small('আজকে ফিরুন', () => setState(() => at = null))], gap: 10),
       ),
       for (var i = 0; i < 12; i += 2) Padding(padding: po(b: 9), child: IntrinsicHeight(child: hs([ex(one(i)), ex(one(i + 1))], gap: 9, x: CrossAxisAlignment.stretch))),
-      const K('জন্ম রাশি থেকে চন্দ্র কোন ঘরে আছে, সেই অনুযায়ী ফল (চন্দ্রের গোচর)।', s: 13.5, c: P.muted),
+      K('জন্ম রাশি থেকে চন্দ্র কোন ঘরে আছে, সেই অনুযায়ী ফল (চন্দ্রের গোচর)।', s: 13.5, c: P.muted),
     ]);
   }
 }
@@ -133,7 +134,7 @@ class _BnDate extends StatelessWidget {
   return (null, '${bnNum(by)} সালের ${bMonths[bm]} মাস ${bnNum(ds.where((x) => x.bm == bm).length)} দিনের, ${bnNum(bd)} তারিখ নেই।');
 }
 
-Widget _tool(List<Widget> children, {double r = 16, double p = 14}) => box(vs(children), bg: Colors.white, bd: P.line, r: r, p: pa(p), shadow: const [BoxShadow(color: Color(0x0A3C190F), offset: Offset(0, 1), blurRadius: 2)]);
+Widget _tool(List<Widget> children, {double r = 16, double p = 14}) => box(vs(children), bg: P.card, bd: P.line, r: r, p: pa(p), shadow: const [BoxShadow(color: Color(0x0A3C190F), offset: Offset(0, 1), blurRadius: 2)]);
 
 Widget _tile(String label, String value, [String small = '']) => card(
       vs([K(label, s: 12.5, c: P.muted), K(value, s: 19, lh: 24.7), if (small.isNotEmpty) K(small, s: 12.5, c: P.muted)], gap: 2, x: left),
@@ -227,7 +228,7 @@ class _DayTabState extends State<DayTab> {
           for (final (k, n) in const [('today', 'আজ'), ('tom', 'আগামীকাল'), ('ekadashi', 'পরের একাদশী'), ('purnima', 'পরের পূর্ণিমা'), ('amavasya', 'পরের অমাবস্যা')])
             Tap(
               onTap: () => _show(a, k == 'today' ? null : k == 'tom' ? a.add(a.today, 1) : soon(k), q: k),
-              child: box(K(n, s: 14, c: quick == k ? Colors.white : const Color(0xFF4B4541)), bg: quick == k ? P.brand : const Color(0xFFFAF7F5), bd: quick == k ? P.brand : P.line, r: 99, p: pd(14, 6)),
+              child: box(K(n, s: 14, c: quick == k ? Colors.white : lit(0xFF4B4541)), bg: quick == k ? P.fill : lit(0xFFFAF7F5), bd: quick == k ? P.brand : P.line, r: 99, p: pd(14, 6)),
             ),
         ], gap: 8),
       ]),
@@ -254,7 +255,7 @@ class _DayTabState extends State<DayTab> {
           ),
         ]),
         key: _out,
-        bg: P.brand,
+        bg: P.fill,
         r: 20,
         clip: true,
       ),
@@ -262,7 +263,7 @@ class _DayTabState extends State<DayTab> {
         Padding(
           padding: po(t: 12),
           child: wr([
-            for (final n in [for (final e in names) e.name, if (x.lagnas.isNotEmpty) 'বিবাহের দিন']) box(K(n, s: 13.5, c: const Color(0xFF4B4541)), bg: const Color(0xFFF3EEEB), r: 99, p: pd(12, 3)),
+            for (final n in [for (final e in names) e.name, if (x.lagnas.isNotEmpty) 'বিবাহের দিন']) box(K(n, s: 13.5, c: lit(0xFF4B4541)), bg: lit(0xFFF3EEEB), r: 99, p: pd(12, 3)),
           ], gap: 6),
         ),
       gapH(14),
@@ -311,10 +312,10 @@ class _AgeTabState extends State<AgeTab> {
         ..._result(a, born!, to)
       else
         Dashed(
-          c: const Color(0xFFD9CFC9),
+          c: lit(0xFFD9CFC9),
           r: 18,
           p: pd(16, 34),
-          child: const Column(children: [PIcon('age', size: 44, c: Color(0xFFC9A9A0), stroke: 1.5), SizedBox(height: 8), K('জন্ম তারিখ দিন, সঙ্গে সঙ্গে বয়স দেখাবে।', c: P.muted, align: TextAlign.center)]),
+          child: Column(children: [PIcon('age', size: 44, c: lit(0xFFC9A9A0), stroke: 1.5), SizedBox(height: 8), K('জন্ম তারিখ দিন, সঙ্গে সঙ্গে বয়স দেখাবে।', c: P.muted, align: TextAlign.center)]),
         ),
     ]);
   }
@@ -335,7 +336,7 @@ class _AgeTabState extends State<AgeTab> {
     Widget next(String label, String big, String small) => card(
           Stack(children: [
             Padding(padding: po(l: 19, r: 16, t: 14, b: 14), child: vs([K(label, s: 12.5, c: P.muted), K(big, s: 18), K(small, s: 13, c: P.muted)], gap: 2, x: left)),
-            const Positioned(left: 0, top: 0, bottom: 0, width: 4, child: ColoredBox(color: P.brand)),
+            Positioned(left: 0, top: 0, bottom: 0, width: 4, child: ColoredBox(color: P.brand)),
           ]),
           r: 14,
         );
@@ -359,7 +360,7 @@ class _AgeTabState extends State<AgeTab> {
             ]),
           ),
         ]),
-        bg: P.brand,
+        bg: P.fill,
         r: 20,
         clip: true,
       ),
@@ -487,8 +488,8 @@ class _ConvertTabState extends State<ConvertTab> {
       vs([
         K('${mode == 'g' ? en : bn} =', s: 14, c: P.muted),
         K(mode == 'g' ? bn : en, s: 24, lh: 30, c: P.brand),
-        K('${weekDays[x.wd]} · ${tithiName(x.ti)}, ${paksha(x.ti)} · ${nakshatras[x.nak]} নক্ষত্র', s: 14.5, c: const Color(0xFF4A3F38)),
-        if (names.isNotEmpty) K(names.map((e) => e.name).join(' · '), s: 14, c: const Color(0xFF9F1D1D)),
+        K('${weekDays[x.wd]} · ${tithiName(x.ti)}, ${paksha(x.ti)} · ${nakshatras[x.nak]} নক্ষত্র', s: 14.5, c: lit(0xFF4A3F38)),
+        if (names.isNotEmpty) K(names.map((e) => e.name).join(' · '), s: 14, c: lit(0xFF9F1D1D)),
         gapH(4),
         wr([
           link('পুরো পঞ্জিকা দেখুন ›', () => openDay(context, r)),
@@ -504,14 +505,14 @@ class _ConvertTabState extends State<ConvertTab> {
                 g = _utc(x);
               }
             }),
-            child: hs([const K('উল্টো দিকে রূপান্তর', c: P.brand), const PIcon('swap', size: 15, stroke: 2)], gap: 5, min: true),
+            child: hs([K('উল্টো দিকে রূপান্তর', c: P.brand), const PIcon('swap', size: 15, stroke: 2)], gap: 5, min: true),
           ),
         ], gap: 18, run: 6),
       ], gap: 6, x: left),
-      bd: const Color(0xFFF1DCCD),
+      bd: lit(0xFFF1DCCD),
       r: 14,
       p: pd(18, 16),
-      grad: const LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [P.cream, Color(0xFFFBEEE6)]),
+      grad: LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [P.cream, lit(0xFFFBEEE6)]),
     );
   }
 }
@@ -550,7 +551,7 @@ class _PairTabState extends State<PairTab> {
           who('বরের জন্ম নক্ষত্র', 'বরের', p.groom, p.groomPada, p.setGroom, false),
           who('কনের জন্ম নক্ষত্র', 'কনের', p.bride, p.bridePada, p.setBride, true),
         ]),
-        bg: Colors.white,
+        bg: P.card,
         bd: P.line,
       ),
       gapH(14),
@@ -559,9 +560,9 @@ class _PairTabState extends State<PairTab> {
         gapH(29),
         K(r.who),
         gapH(15),
-        box(kv([for (final (n, max, v) in r.rows) Kv(n, '${bnHalf(v)} / ${bnNum(max)}')]), bg: Colors.white, bd: P.line),
+        box(kv([for (final (n, max, v) in r.rows) Kv(n, '${bnHalf(v)} / ${bnNum(max)}')]), bg: P.card, bd: P.line),
         gapH(12),
-        K('মোট: ${bnHalf(r.total)} / ৩৬ — ${r.verdict}', s: 28, c: r.total >= 24 ? P.good : r.total >= 18 ? const Color(0xFFA16207) : P.bad),
+        K('মোট: ${bnHalf(r.total)} / ৩৬ — ${r.verdict}', s: 28, c: r.total >= 24 ? P.good : r.total >= 18 ? lit(0xFFA16207) : P.bad),
         if (r.faults.isNotEmpty) Padding(padding: po(t: 15), child: K('দোষ: ${r.faults}', c: P.bad)),
       ],
     ]);
@@ -571,7 +572,7 @@ class _PairTabState extends State<PairTab> {
 // ---------- সেটিংস ----------
 Widget setCard(String title, List<Widget> children, {double gap = 4}) => box(
       vs([K(title, s: 18), gapH(gap), ...children]),
-      bg: Colors.white,
+      bg: P.card,
       bd: P.line,
       r: 18,
       p: po(l: 18, r: 18, t: 18, b: 14),
@@ -637,10 +638,10 @@ class _SettingsTabState extends State<SettingsTab> {
         onTap: () => a.setRule(v),
         child: box(
           hs([
-            box(on ? Center(child: box(null, w: 10, h: 10, r: 5, bg: P.brand)) : null, w: 18, h: 18, r: 9, bg: Colors.white, bd: on ? P.brand : P.muted, bw: on ? 2 : 1, mg: po(t: 4)),
+            box(on ? Center(child: box(null, w: 10, h: 10, r: 5, bg: P.fill)) : null, w: 18, h: 18, r: 9, bg: P.card, bd: on ? P.brand : P.muted, bw: on ? 2 : 1, mg: po(t: 4)),
             ex(vs([K(title), gapH(3), K(text, s: 13.5, lh: 21.6, c: P.muted)])),
           ], gap: 6, x: top),
-          bg: on ? const Color(0xFFFDF6F3) : null,
+          bg: on ? lit(0xFFFDF6F3) : null,
           bd: on ? P.brand : P.line,
           r: 14,
           p: pa(14),
@@ -650,7 +651,7 @@ class _SettingsTabState extends State<SettingsTab> {
 
     return page([
       setCard('লোকেশন', [
-        const K('সূর্যোদয়, তিথির সময়, রাহুকাল সব এই জায়গার সূর্যোদয় ধরে হয়। ডিফল্ট: ঢাকা।', s: 14.5, lh: 23.2, c: P.muted),
+        K('সূর্যোদয়, তিথির সময়, রাহুকাল সব এই জায়গার সূর্যোদয় ধরে হয়। ডিফল্ট: ঢাকা।', s: 14.5, lh: 23.2, c: P.muted),
         gapH(12),
         labeled(
           'জেলা বা শহর',
@@ -707,13 +708,13 @@ class _NotifyCardState extends State<NotifyCard> {
         listenable: PanjikaNotify.instance,
         builder: (_, __) => setCard('দৈনিক নোটিফিকেশন', [
           hs([
-            ex(const K('সকাল ৬:৩০-এ আজকের তিথি ও পূজা, রাত ৮টায় আগামীকালের খবর। ইন্টারনেট ছাড়াও আসে।', s: 14.5, lh: 23.2, c: P.muted)),
+            ex(K('সকাল ৬:৩০-এ আজকের তিথি ও পূজা, রাত ৮টায় আগামীকালের খবর। ইন্টারনেট ছাড়াও আসে।', s: 14.5, lh: 23.2, c: P.muted)),
             Switch(value: PanjikaNotify.instance.enabled, activeTrackColor: P.brand, activeThumbColor: Colors.white, onChanged: _set),
           ], gap: 12),
           if (msg.isNotEmpty) smallNote(msg),
           GestureDetector(
             onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const NotifyHelpScreen())),
-            child: Padding(padding: po(t: 10), child: const K('খবর আসছে না বা দেরি হচ্ছে? এখানে চাপুন', s: 14, lh: 22, c: P.brand)),
+            child: Padding(padding: po(t: 10), child: K('খবর আসছে না বা দেরি হচ্ছে? এখানে চাপুন', s: 14, lh: 22, c: P.brand)),
           ),
         ]),
       );

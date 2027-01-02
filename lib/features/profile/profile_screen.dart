@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
+import 'package:rbc_flutter_professional/features/shell/app_menu.dart';
 import 'package:rbc_flutter_professional/core/services/app_action_service.dart';
 import 'package:rbc_flutter_professional/core/services/panjika_notify.dart';
 import 'package:rbc_flutter_professional/core/theme/app_colors.dart';
@@ -28,7 +29,7 @@ class ProfileScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final user = context.watch<AuthController>().user;
     return Scaffold(
-      appBar: AppBar(title: const Text('প্রোফাইল')),
+      appBar: AppBar(title: const Text('প্রোফাইল'), actions: const [MenuButton()]),
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: [
@@ -42,9 +43,9 @@ class ProfileScreen extends StatelessWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(user?.name ?? 'RBC User', style: const TextStyle(color: RbcColors.surface, fontWeight: FontWeight.w900, fontSize: 22)),
+                      Text(user?.name ?? 'RBC User', style: const TextStyle(color: RbcColors.onDeep, fontWeight: FontWeight.w900, fontSize: 22)),
                       const SizedBox(height: 4),
-                      Text(user?.email ?? '', style: TextStyle(color: RbcColors.surface.withOpacity(.76), fontWeight: FontWeight.w700)),
+                      Text(user?.email ?? '', style: TextStyle(color: RbcColors.onDeep.withOpacity(.76), fontWeight: FontWeight.w700)),
                       const SizedBox(height: 4),
                       const Text('#কাদিরদী #বোয়ালমারী #ফরিদপুর', style: TextStyle(color: RbcColors.accent, fontWeight: FontWeight.w900)),
                     ],
@@ -59,13 +60,13 @@ class ProfileScreen extends StatelessWidget {
           ProCard(
             child: Row(
               children: [
-                const Icon(Icons.lock_clock_rounded, color: RbcColors.primary, size: 34),
+                Icon(Icons.lock_clock_rounded, color: RbcColors.primary, size: 34),
                 const SizedBox(width: 14),
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      const Text('লগইন সেশন', style: TextStyle(color: RbcColors.primary, fontWeight: FontWeight.w900, fontSize: 17)),
+                      Text('লগইন সেশন', style: TextStyle(color: RbcColors.primary, fontWeight: FontWeight.w900, fontSize: 17)),
                       const SizedBox(height: 4),
                       Text(
                         user == null ? 'সেশন তথ্য নেই' : 'মেয়াদ: ${DateFormat('dd MMMM yyyy').format(user.expiresAt)} পর্যন্ত',
@@ -82,7 +83,7 @@ class ProfileScreen extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Text('আমি শপথ করছি যে, এই অ্যাপ ব্যবহার করার সময়:', style: TextStyle(color: RbcColors.primary, fontWeight: FontWeight.w900, fontSize: 18)),
+                Text('আমি শপথ করছি যে, এই অ্যাপ ব্যবহার করার সময়:', style: TextStyle(color: RbcColors.primary, fontWeight: FontWeight.w900, fontSize: 18)),
                 const SizedBox(height: 14),
                 for (final pledge in pledges)
                   Padding(
@@ -117,8 +118,8 @@ class _PanjikaNotifyCard extends StatelessWidget {
       padding: const EdgeInsets.symmetric(vertical: 4),
       child: SwitchListTile(
         value: notify.enabled,
-        secondary: const Icon(Icons.notifications_active_rounded, color: RbcColors.primary),
-        title: const Text('প্রতিদিনের পঞ্জিকা', style: TextStyle(color: RbcColors.primary, fontWeight: FontWeight.w900)),
+        secondary: Icon(Icons.notifications_active_rounded, color: RbcColors.primary),
+        title: Text('প্রতিদিনের পঞ্জিকা', style: TextStyle(color: RbcColors.primary, fontWeight: FontWeight.w900)),
         subtitle: const Text('সকালে আজকের, রাতে আগামীকালের খবর'),
         onChanged: (on) async {
           var done = true;

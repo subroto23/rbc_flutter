@@ -150,15 +150,15 @@ class _AppUpdatePanelState extends State<AppUpdatePanel> with WidgetsBindingObse
         Text(
           _step == _Step.notInstalled ? 'ইন্সটল হয়নি' : widget.current ? 'অ্যাপ হালনাগাদ আছে' : 'আপডেট করুন',
           textAlign: TextAlign.center,
-          style: const TextStyle(color: RbcColors.surface, fontSize: 24, fontWeight: FontWeight.w800),
+          style: const TextStyle(color: RbcColors.onDeep, fontSize: 24, fontWeight: FontWeight.w800),
         ),
         const SizedBox(height: 10),
-        Text(text, textAlign: TextAlign.center, style: const TextStyle(color: RbcColors.surface, fontSize: 16, height: 1.5)),
+        Text(text, textAlign: TextAlign.center, style: const TextStyle(color: RbcColors.onDeep, fontSize: 16, height: 1.5)),
         const SizedBox(height: 8),
         Text(
           'সংস্করণ ${banglaDigits(_release.versionName)} (${banglaDigits('${_release.versionCode}')}) • $mb এমবি',
           textAlign: TextAlign.center,
-          style: TextStyle(color: RbcColors.surface.withValues(alpha: .7)),
+          style: TextStyle(color: RbcColors.onDeep.withValues(alpha: .7)),
         ),
         const SizedBox(height: 28),
         if (_step == _Step.downloading) ...[
@@ -167,15 +167,15 @@ class _AppUpdatePanelState extends State<AppUpdatePanel> with WidgetsBindingObse
             minHeight: 8,
             borderRadius: BorderRadius.circular(8),
             color: RbcColors.accent,
-            backgroundColor: RbcColors.surface.withValues(alpha: .2),
+            backgroundColor: RbcColors.onDeep.withValues(alpha: .2),
           ),
           const SizedBox(height: 10),
-          if (_progress < 1) Text('${banglaDigits((_progress * 100).toStringAsFixed(0))}%', style: const TextStyle(color: RbcColors.surface)),
+          if (_progress < 1) Text('${banglaDigits((_progress * 100).toStringAsFixed(0))}%', style: const TextStyle(color: RbcColors.onDeep)),
         ] else
           FilledButton(
             style: FilledButton.styleFrom(
               backgroundColor: RbcColors.accent,
-              foregroundColor: RbcColors.primary,
+              foregroundColor: RbcColors.onAccent,
               minimumSize: const Size.fromHeight(52),
             ),
             onPressed: switch (_step) {
@@ -203,6 +203,6 @@ class _AppUpdatePanelState extends State<AppUpdatePanel> with WidgetsBindingObse
   Widget _link(String text, VoidCallback onTap) => TextButton(
         style: TextButton.styleFrom(minimumSize: const Size.fromHeight(48)),
         onPressed: onTap,
-        child: Text(text, style: const TextStyle(color: RbcColors.surface, fontSize: 16)),
+        child: Text(text, style: const TextStyle(color: RbcColors.onDeep, fontSize: 16)),
       );
 }

@@ -177,7 +177,7 @@ class _HomeScreenState extends State<HomeScreen> {
                             Text(
                               userName,
                               style: const TextStyle(
-                                color: RbcColors.surface,
+                                color: RbcColors.onDeep,
                                 fontWeight: FontWeight.w900,
                                 fontSize: 17,
                               ),
@@ -185,7 +185,7 @@ class _HomeScreenState extends State<HomeScreen> {
                             Text(
                               'কাদিরদী, বোয়ালমারী, ফরিদপুর',
                               style: TextStyle(
-                                color: RbcColors.surface.withOpacity(.72),
+                                color: RbcColors.onDeep.withOpacity(.72),
                                 fontWeight: FontWeight.w700,
                               ),
                             ),
@@ -195,7 +195,7 @@ class _HomeScreenState extends State<HomeScreen> {
                       IconButton.filled(
                         style: IconButton.styleFrom(
                           backgroundColor: RbcColors.accent,
-                          foregroundColor: RbcColors.primary,
+                          foregroundColor: RbcColors.onAccent,
                         ),
                         onPressed: _openAddPost,
                         icon: const Icon(Icons.add_photo_alternate_rounded),
@@ -215,7 +215,7 @@ class _HomeScreenState extends State<HomeScreen> {
                   Text(
                     'সামাজিক, ধর্মীয়, শিক্ষা ও উন্নয়নমূলক কার্যক্রমের স্মার্ট প্লাটফর্ম',
                     style: TextStyle(
-                      color: RbcColors.surface.withOpacity(.82),
+                      color: RbcColors.onDeep.withOpacity(.82),
                       height: 1.45,
                     ),
                   ),
@@ -223,7 +223,7 @@ class _HomeScreenState extends State<HomeScreen> {
                   FilledButton.icon(
                     style: FilledButton.styleFrom(
                       backgroundColor: RbcColors.accent,
-                      foregroundColor: RbcColors.primary,
+                      foregroundColor: RbcColors.onAccent,
                     ),
                     onPressed: () => Navigator.push(
                       context,

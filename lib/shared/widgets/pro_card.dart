@@ -20,14 +20,14 @@ class ProCard extends StatelessWidget {
     final content = Container(
       padding: padding,
       decoration: BoxDecoration(
-        color: highlight ? RbcColors.primary : RbcColors.surface,
+        color: highlight ? RbcColors.deep : RbcColors.card,
         borderRadius: BorderRadius.circular(26),
         border: Border.all(
           color: highlight ? RbcColors.accent.withOpacity(.55) : RbcColors.primary.withOpacity(.10),
         ),
         boxShadow: [
           BoxShadow(
-            color: RbcColors.primary.withOpacity(.10),
+            color: RbcColors.deep.withOpacity(.10),
             blurRadius: 28,
             offset: const Offset(0, 14),
           ),

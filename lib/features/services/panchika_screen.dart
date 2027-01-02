@@ -1,6 +1,7 @@
 import 'package:device_calendar/device_calendar.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
+import 'package:rbc_flutter_professional/features/shell/app_menu.dart';
 import 'package:rbc_flutter_professional/core/services/calendar_service.dart';
 import 'package:rbc_flutter_professional/core/theme/app_colors.dart';
 import 'package:rbc_flutter_professional/shared/widgets/loading_view.dart';
@@ -114,15 +115,14 @@ State<PanchikaScreen> createState() => _PanchikaScreenState();
             final today = DateTime.now();
 
             return Scaffold(
-            backgroundColor: const Color(0xffF5F7FA),
+            backgroundColor: RbcColors.page,
 
             appBar: AppBar(
             leading: IconButton(
-            icon: const Icon(Icons.arrow_back_ios_new_rounded),
+            icon: const Icon(Icons.arrow_back_rounded),
             onPressed: () => Navigator.of(context).maybePop(),
             ),
-            title: const Text('ক্যালেন্ডার ইভেন্ট'),
-            ),
+            title: const Text('ক্যালেন্ডার ইভেন্ট'), actions: const [MenuButton()]),
             body: PullRefresh(
             color: RbcColors.primary,
             onRefresh: _refresh,
@@ -281,7 +281,7 @@ State<PanchikaScreen> createState() => _PanchikaScreenState();
                     Text(
                     DateFormat('EEEE, dd MMMM yyyy').format(today),
                     style: const TextStyle(
-                    color: RbcColors.surface,
+                    color: RbcColors.onDeep,
                     fontSize: 23,
                     fontWeight: FontWeight.w900,
                     height: 1.25,
@@ -336,14 +336,14 @@ State<PanchikaScreen> createState() => _PanchikaScreenState();
                     children: [
                     Icon(
                     icon,
-                    color: RbcColors.surface,
+                    color: RbcColors.onDeep,
                     size: 15,
                     ),
                     const SizedBox(width: 6),
                     Text(
                     text,
                     style: const TextStyle(
-                    color: RbcColors.surface,
+                    color: RbcColors.onDeep,
                     fontWeight: FontWeight.w900,
                     fontSize: 12,
                     ),
@@ -374,7 +374,7 @@ State<PanchikaScreen> createState() => _PanchikaScreenState();
                     Expanded(
                     child: Text(
                     title,
-                    style: const TextStyle(
+                    style: TextStyle(
                     color: RbcColors.primary,
                     fontSize: 16,
                     fontWeight: FontWeight.w900,
@@ -429,8 +429,8 @@ State<PanchikaScreen> createState() => _PanchikaScreenState();
                     children: [
                     Text(
                     '${event.start.day}',
-                    style: const TextStyle(
-                    color: RbcColors.primary,
+                    style: TextStyle(
+                    color: event.isToday ? RbcColors.onAccent : RbcColors.primary,
                     fontWeight: FontWeight.w900,
                     fontSize: 20,
                     ),
@@ -438,7 +438,7 @@ State<PanchikaScreen> createState() => _PanchikaScreenState();
                     Text(
                     DateFormat('MMM').format(event.start),
                     style: TextStyle(
-                    color: RbcColors.primary.withOpacity(.72),
+                    color: event.isToday ? RbcColors.onAccent : RbcColors.primary.withOpacity(.72),
                     fontWeight: FontWeight.w900,
                     fontSize: 11,
                     ),
@@ -464,7 +464,7 @@ State<PanchikaScreen> createState() => _PanchikaScreenState();
                     color: RbcColors.accent.withOpacity(.22),
                     borderRadius: BorderRadius.circular(100),
                     ),
-                    child: const Text(
+                    child: Text(
                     'আজ',
                     style: TextStyle(
                     color: RbcColors.primary,
@@ -476,7 +476,7 @@ State<PanchikaScreen> createState() => _PanchikaScreenState();
 
                     Text(
                     event.title,
-                    style: const TextStyle(
+                    style: TextStyle(
                     color: RbcColors.primary,
                     fontWeight: FontWeight.w900,
                     fontSize: 16,
@@ -581,7 +581,7 @@ State<PanchikaScreen> createState() => _PanchikaScreenState();
                     size: 46,
                     ),
                     const SizedBox(height: 10),
-                    const Text(
+                    Text(
                     'কোনো upcoming calendar event পাওয়া যায়নি',
                     textAlign: TextAlign.center,
                     style: TextStyle(
@@ -631,7 +631,7 @@ State<PanchikaScreen> createState() => _PanchikaScreenState();
                       Text(
                       title,
                       textAlign: TextAlign.center,
-                      style: const TextStyle(
+                      style: TextStyle(
                       color: RbcColors.primary,
                       fontWeight: FontWeight.w900,
                       fontSize: 17,
@@ -650,7 +650,7 @@ State<PanchikaScreen> createState() => _PanchikaScreenState();
                       const SizedBox(height: 14),
                       FilledButton.icon(
                       style: FilledButton.styleFrom(
-                      backgroundColor: RbcColors.primary,
+                      backgroundColor: RbcColors.button,
                       foregroundColor: Colors.white,
                       ),
                       onPressed: onRetry,

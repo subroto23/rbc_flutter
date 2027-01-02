@@ -1,7 +1,9 @@
+import 'package:rbc_flutter_professional/ui/colors.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 
 
 import 'package:flutter/material.dart';
+import 'package:rbc_flutter_professional/features/shell/app_menu.dart';
 import 'package:provider/provider.dart';
 import 'package:rbc_flutter_professional/core/services/app_action_service.dart';
 import '../models/family_tree_model.dart';
@@ -52,19 +54,19 @@ class PersonDetailsScreen extends StatelessWidget {
     final provider = Provider.of<VillageProvider>(context, listen: false);
 
     return Scaffold(
-      backgroundColor: const Color(0xFFF5F7FA),
+      backgroundColor: RbcColors.page,
       appBar: AppBar(
-        title: const Text("প্রোফাইল ডিটেইলস", style: TextStyle(fontWeight: FontWeight.bold)),
+        title: const Text("প্রোফাইল ডিটেইলস"),
+        actions: const [MenuButton()],
         elevation: 0,
-        backgroundColor: RbcColors.primary,
+        backgroundColor: RbcColors.deep,
         foregroundColor: Colors.white,
-        centerTitle: true,
       ),
       body: FutureBuilder<FamilyTree?>(
         future: provider.fetchFamilyTree(id),
         builder: (context, snapshot) {
           if (snapshot.connectionState == ConnectionState.waiting) {
-            return const Center(child: CircularProgressIndicator(color: RbcColors.primary));
+            return Center(child: CircularProgressIndicator(color: RbcColors.primary));
           }
           if (!snapshot.hasData || snapshot.data == null) {
             return const Center(child: Text("তথ্য লোড করা সম্ভব হয়নি"));
@@ -125,7 +127,7 @@ class PersonDetailsScreen extends StatelessWidget {
                           "ফেসবুক", 
                           person.facebook, 
                           () => _launchUrl(context, person.facebook ?? ""),
-                          Colors.blue.shade800
+                          lit(0xFF1565C0)
                         ),
                       ]),
                       const SizedBox(height: 16),
@@ -190,7 +192,7 @@ class PersonDetailsScreen extends StatelessWidget {
         style: TextStyle(
           fontSize: 16, 
           fontWeight: FontWeight.w600, 
-          color: hasValue ? Colors.grey : Colors.black87,
+          color: hasValue ? Colors.grey : RbcColors.primary,
         )
       ),
       trailing: hasValue ? Icon(Icons.open_in_new, size: 16, color: Colors.blue.shade300) : null,
@@ -201,8 +203,8 @@ class PersonDetailsScreen extends StatelessWidget {
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.only(top: 24, bottom: 32),
-      decoration: const BoxDecoration(
-        color: RbcColors.primary,
+      decoration: BoxDecoration(
+        color: RbcColors.deep,
         borderRadius: BorderRadius.only(
           bottomLeft: Radius.circular(32),
           bottomRight: Radius.circular(32),
@@ -297,8 +299,8 @@ class PersonDetailsScreen extends StatelessWidget {
     return ListTile(
       dense: true,
       leading: CircleAvatar(
-        backgroundColor: isAlert ? Colors.red.shade50 : Colors.indigo.shade50,
-        child: Icon(icon, color: isAlert ? Colors.red : Colors.indigo, size: 20),
+        backgroundColor: isAlert ? lit(0xFFFFEBEE) : lit(0xFFE8EAF6),
+        child: Icon(icon, color: isAlert ? Colors.red : lit(0xFF3F51B5), size: 20),
       ),
       title: Text(label, style: const TextStyle(fontSize: 13, color: Colors.grey)),
       subtitle: Text(value ?? "N/A", style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600, color: isAlert ? Colors.red : Colors.grey)),

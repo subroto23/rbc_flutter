@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:geolocator/geolocator.dart';
+import 'package:rbc_flutter_professional/features/shell/app_menu.dart';
 import 'package:rbc_flutter_professional/core/services/panjika_notify.dart';
 import 'package:rbc_flutter_professional/core/services/rbc_notification_service.dart';
 import 'package:rbc_flutter_professional/core/theme/app_colors.dart';
@@ -67,11 +68,10 @@ class _NotifyHelpScreenState extends State<NotifyHelpScreen> with WidgetsBinding
 
   @override
   Widget build(BuildContext context) => Scaffold(
-        backgroundColor: const Color(0xffF5F7FA),
+        backgroundColor: RbcColors.page,
         appBar: AppBar(
-          leading: IconButton(icon: const Icon(Icons.arrow_back_ios_new_rounded), onPressed: () => Navigator.of(context).maybePop()),
-          title: const Text('নোটিফিকেশন ঠিক করুন'),
-        ),
+          leading: IconButton(icon: const Icon(Icons.arrow_back_rounded), onPressed: () => Navigator.of(context).maybePop()),
+          title: const Text('নোটিফিকেশন ঠিক করুন'), actions: const [MenuButton()]),
         body: ListView(
           padding: const EdgeInsets.fromLTRB(16, 16, 16, 28),
           children: [
@@ -118,7 +118,7 @@ class _Step extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Row(children: [
-                Expanded(child: Text(title, style: const TextStyle(color: RbcColors.primary, fontSize: 17, fontWeight: FontWeight.w900))),
+                Expanded(child: Text(title, style: TextStyle(color: RbcColors.primary, fontSize: 17, fontWeight: FontWeight.w900))),
                 if (ok != null)
                   Icon(ok! ? Icons.check_circle_rounded : Icons.error_rounded, color: ok! ? Colors.green : Colors.red, semanticLabel: ok! ? 'চালু আছে' : 'বন্ধ আছে'),
               ]),
@@ -127,7 +127,7 @@ class _Step extends StatelessWidget {
               if (ok != true) ...[
                 const SizedBox(height: 10),
                 FilledButton(
-                  style: FilledButton.styleFrom(backgroundColor: RbcColors.primary, foregroundColor: Colors.white),
+                  style: FilledButton.styleFrom(backgroundColor: RbcColors.button, foregroundColor: Colors.white),
                   onPressed: onTap,
                   child: Text(button),
                 ),

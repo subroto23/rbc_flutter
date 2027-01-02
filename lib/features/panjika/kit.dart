@@ -6,6 +6,7 @@ import 'package:flutter/services.dart';
 import 'package:rbc_flutter_professional/features/panjika/almanac.dart';
 import 'package:rbc_flutter_professional/features/panjika/engine.dart';
 import 'package:rbc_flutter_professional/features/panjika/icons.dart';
+import 'package:rbc_flutter_professional/ui/colors.dart';
 import 'package:rbc_flutter_professional/ui/controls.dart' show Tap;
 import 'package:rbc_flutter_professional/ui/layout.dart';
 
@@ -19,16 +20,39 @@ export 'package:rbc_flutter_professional/ui/layout.dart' hide T, TR, Ic, ts, sp,
 class P {
   P._();
 
-  static const brand = Color(0xFF7F1D1D), gold = Color(0xFFF5C451), bg = Color(0xFFFBFAF7), ink = Color(0xFF1C1917), muted = Color(0xFF6F6964);
-  static const faint = Color(0xFFA8A29E), line = Color(0xFFCFC8C0), row = Color(0xFFF1ECE6), soft = Color(0xFFF1EBE6), tabInk = Color(0xFF6B625C);
-  static const meta = Color(0xFF7A716A), rel = Color(0xFF8A7F75), cream = Color(0xFFFDF6EE), creamInk = Color(0xFF4A2A12);
-  static const good = Color(0xFF15803D), bad = Color(0xFFB42318);
+  static const gold = Color(0xFFF5C451);
 
-  static const _kinds = {
-    'ekadashi': good, 'purnima': Color(0xFFB7791F), 'amavasya': Color(0xFF57534E), 'puja': bad, 'special': Color(0xFF6D28D9), //
-    'marriage': Color(0xFFC2410C), 'muslim': Color(0xFF0F766E), 'divas': Color(0xFF1D4ED8),
-  };
-  static Color kind(String k) => _kinds[k] ?? brand;
+  /// লেখা ও আইকনের রং; জমিনের জন্য [fill], দুই মোডেই তার উপরে সাদা লেখা
+  static Color get brand => dl(const Color(0xFF7F1D1D), const Color(0xFFF2A59D));
+  static Color get fill => dl(const Color(0xFF7F1D1D), const Color(0xFF6B2026));
+
+  static Color get bg => dl(const Color(0xFFFBFAF7), C.surface2);
+  static Color get card => dl(Colors.white, C.surface);
+  static Color get ink => dl(const Color(0xFF1C1917), C.ink);
+  static Color get muted => dl(const Color(0xFF6F6964), C.muted);
+  static Color get faint => dl(const Color(0xFFA8A29E), const Color(0xFF6E6C86));
+  static Color get line => dl(const Color(0xFFCFC8C0), C.line);
+  static Color get row => dl(const Color(0xFFF1ECE6), const Color(0xFF2A283C));
+  static Color get soft => dl(const Color(0xFFF1EBE6), const Color(0xFF262437));
+  static Color get tabInk => dl(const Color(0xFF6B625C), C.muted);
+  static Color get meta => dl(const Color(0xFF7A716A), C.muted);
+  static Color get rel => dl(const Color(0xFF8A7F75), C.muted);
+  static Color get cream => lit(0xFFFDF6EE);
+  static Color get creamInk => lit(0xFF4A2A12);
+  static Color get good => dl(const Color(0xFF15803D), C.success);
+  static Color get bad => dl(const Color(0xFFB42318), C.danger);
+
+  static Color kind(String k) => switch (k) {
+        'ekadashi' => good,
+        'purnima' => lit(0xFFB7791F),
+        'amavasya' => lit(0xFF57534E),
+        'puja' => bad,
+        'special' => lit(0xFF6D28D9),
+        'marriage' => lit(0xFFC2410C),
+        'muslim' => lit(0xFF0F766E),
+        'divas' => lit(0xFF1D4ED8),
+        _ => brand,
+      };
 
   static const raised = [
     BoxShadow(color: Color(0x1A3C190F), offset: Offset(0, 1), blurRadius: 2),
@@ -108,7 +132,7 @@ class Pair {
   }
 }
 
-Widget card(Widget child, {double r = 16, EdgeInsets? p, EdgeInsets? mg, Color? bd}) => box(child, bg: Colors.white, bd: bd ?? P.line, r: r, p: p, mg: mg, clip: true);
+Widget card(Widget child, {double r = 16, EdgeInsets? p, EdgeInsets? mg, Color? bd}) => box(child, bg: P.card, bd: bd ?? P.line, r: r, p: p, mg: mg, clip: true);
 
 Widget sub(String text, {double s = 16, EdgeInsets? p}) => Padding(padding: p ?? po(l: 2, r: 2, t: 18, b: 10), child: K(text, s: s));
 
@@ -139,9 +163,9 @@ Widget kvGold(List<Kv> rows, {bool first = true}) => box(
         for (final (i, x) in rows.indexed)
           box(
             hs([
-              vs([K(x.k, s: 12.5, lh: 15.6, c: const Color(0xFF92400E)), if (x.kSub.isNotEmpty) K(x.kSub, s: 13.5, lh: 16.9, c: P.muted)], x: left),
+              vs([K(x.k, s: 12.5, lh: 15.6, c: lit(0xFF92400E)), if (x.kSub.isNotEmpty) K(x.kSub, s: 13.5, lh: 16.9, c: P.muted)], x: left),
               ex(vs([
-                K(x.v, s: 12.5, lh: 15.6, c: const Color(0xFF3F3A36), align: TextAlign.end),
+                K(x.v, s: 12.5, lh: 15.6, c: lit(0xFF3F3A36), align: TextAlign.end),
                 if (x.sub.isNotEmpty) K(x.sub, s: 13.5, lh: 16.9, c: P.muted, align: TextAlign.end),
               ])),
             ], gap: 14, x: top),
@@ -149,7 +173,7 @@ Widget kvGold(List<Kv> rows, {bool first = true}) => box(
             p: pd(16, 9),
           ),
       ]),
-      bg: const Color(0xFFFFF6D8),
+      bg: lit(0xFFFFF6D8),
     );
 
 /// ভরাট বোতাম
@@ -176,7 +200,7 @@ class Primary extends StatelessWidget {
             if (icon != null) PIcon(icon!, size: 18, c: ink, stroke: 2),
             fx(K(text, s: s, c: ink, align: TextAlign.center)),
           ], gap: 8, m: MainAxisAlignment.center, min: !full),
-          bg: soft || line ? Colors.white : P.brand,
+          bg: soft || line ? P.card : P.fill,
           bd: line ? P.brand : soft ? P.line : null,
           r: r,
           h: h,
@@ -206,7 +230,7 @@ class Seg extends StatelessWidget {
           onTap: () => onChange(o.$1),
           child: AnimatedContainer(
             duration: const Duration(milliseconds: 180),
-            decoration: BoxDecoration(color: o.$1 == value ? Colors.white : Colors.transparent, borderRadius: BorderRadius.circular(9), boxShadow: o.$1 == value ? P.raised : null),
+            decoration: BoxDecoration(color: o.$1 == value ? P.card : Colors.transparent, borderRadius: BorderRadius.circular(9), boxShadow: o.$1 == value ? P.raised : null),
             child: Padding(padding: pd((scroll ? 12 : 8) + extra, 7), child: K(o.$2, s: 14.5, c: o.$1 == value ? P.brand : P.tabInk, align: TextAlign.center, max: 1)),
           ),
         );
@@ -303,7 +327,7 @@ class SubBar extends StatelessWidget {
                   onTap: () => onChange(k),
                   child: AnimatedContainer(
                     duration: const Duration(milliseconds: 180),
-                    decoration: BoxDecoration(color: k == value ? Colors.white : Colors.transparent, borderRadius: BorderRadius.circular(10), boxShadow: k == value ? P.raised : null),
+                    decoration: BoxDecoration(color: k == value ? P.card : Colors.transparent, borderRadius: BorderRadius.circular(10), boxShadow: k == value ? P.raised : null),
                     child: Padding(padding: pd(13 + extra, 8), child: K(n, s: 14, c: k == value ? P.brand : P.tabInk, track: .1, max: 1)),
                   ),
                 ),
@@ -321,7 +345,7 @@ class SubBar extends StatelessWidget {
 /// ঘরের উপরে নাম
 Widget labeled(String label, Widget child, {double s = 13.5}) => vs([K(label, s: s, c: P.muted), child], gap: 6);
 
-Widget _frame(Widget child, {double r = 10}) => box(child, bg: Colors.white, bd: P.line, r: r, p: po(l: 14, t: 9, r: 12, b: 9));
+Widget _frame(Widget child, {double r = 10}) => box(child, bg: P.card, bd: P.line, r: r, p: po(l: 14, t: 9, r: 12, b: 9));
 
 /// নিচ থেকে খোলা বাছাই (select.js-এর মতো); বেশি হলে খোঁজার ঘর থাকে।
 class Select<V> extends StatelessWidget {
@@ -352,7 +376,7 @@ class Select<V> extends StatelessWidget {
         },
         child: _frame(hs([
           ex(K(label ?? options.where((o) => o.$1 == value).firstOrNull?.$2 ?? '', c: c, max: 1)),
-          const PIcon('chev', size: 18, c: P.muted, stroke: 2),
+          PIcon('chev', size: 18, c: P.muted, stroke: 2),
         ], gap: 10)),
       );
 }
@@ -385,12 +409,12 @@ class _OptionsState<V> extends State<_Options<V>> {
       padding: po(b: media.viewInsets.bottom),
       child: Container(
         constraints: BoxConstraints(maxHeight: media.size.height * .72),
-        decoration: const BoxDecoration(color: Colors.white, borderRadius: BorderRadius.vertical(top: Radius.circular(18))),
+        decoration: BoxDecoration(color: P.card, borderRadius: BorderRadius.vertical(top: Radius.circular(18))),
         child: Material(
           type: MaterialType.transparency,
           child: Column(mainAxisSize: MainAxisSize.min, children: [
             gapH(8),
-            box(null, w: 40, h: 4, r: 2, bg: const Color(0xFFDDD3CE)),
+            box(null, w: 40, h: 4, r: 2, bg: lit(0xFFDDD3CE)),
             Padding(padding: po(l: 16, r: 16, t: 8, b: 10), child: K(widget.title, s: 16.5, align: TextAlign.center)),
             box(null, h: 1, bg: P.line),
             if (widget.options.length > 12) Padding(padding: po(l: 12, r: 12, t: 10), child: Entry(value: '', hint: 'খুঁজুন…', onChanged: (v) => setState(() => find = v))),
@@ -406,7 +430,7 @@ class _OptionsState<V> extends State<_Options<V>> {
                     onTap: () => Navigator.pop(context, (rows[i].$1,)),
                     child: box(
                       hs([ex(K(rows[i].$2, s: 16, c: on ? P.brand : P.ink)), if (on) const PIcon('tick', size: 17, stroke: 2.2)], gap: 10),
-                      bg: on ? const Color(0xFFF7EFEC) : null,
+                      bg: on ? lit(0xFFF7EFEC) : null,
                       r: 8,
                       p: pd(14, 12),
                     ),
@@ -467,12 +491,12 @@ class _EntryState extends State<Entry> {
         decoration: InputDecoration(
           isDense: true,
           filled: true,
-          fillColor: Colors.white,
+          fillColor: P.card,
           hintText: widget.hint,
           hintStyle: ks(15.5, c: P.faint),
           contentPadding: pd(12, 10),
-          enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(10), borderSide: const BorderSide(color: P.line)),
-          focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(10), borderSide: const BorderSide(color: P.brand)),
+          enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(10), borderSide: BorderSide(color: P.line)),
+          focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(10), borderSide: BorderSide(color: P.brand)),
         ),
       );
 }
@@ -483,7 +507,7 @@ Widget _pickerTheme(BuildContext context, Widget? child) => Localizations.overri
       delegates: GlobalMaterialLocalizations.delegates,
       child: Theme(
         data: ThemeData(
-          colorScheme: ColorScheme.fromSeed(seedColor: P.brand, primary: P.brand, onPrimary: Colors.white, surface: Colors.white, onSurface: P.ink, surfaceTint: Colors.transparent, surfaceContainerHigh: Colors.white),
+          colorScheme: ColorScheme.fromSeed(seedColor: P.fill, brightness: C.dark ? Brightness.dark : Brightness.light, primary: P.brand, onPrimary: dl(Colors.white, P.fill), surface: P.card, onSurface: P.ink, surfaceTint: Colors.transparent, surfaceContainerHigh: P.card),
           fontFamily: 'Kalpurush',
         ),
         child: child!,
@@ -507,7 +531,7 @@ class DayField extends StatelessWidget {
           final v = await showDatePicker(context: context, initialDate: value ?? last, firstDate: first, lastDate: last, builder: _pickerTheme);
           if (v != null) onChanged(DateTime.utc(v.year, v.month, v.day));
         },
-        child: _frame(hs([ex(K(value == null ? 'দিন/মাস/বছর' : dmy(value!), c: value == null ? P.faint : P.ink, max: 1)), const PIcon('cal', size: 18, c: P.ink)], gap: 8)),
+        child: _frame(hs([ex(K(value == null ? 'দিন/মাস/বছর' : dmy(value!), c: value == null ? P.faint : P.ink, max: 1)), PIcon('cal', size: 18, c: P.ink)], gap: 8)),
       );
 }
 
@@ -526,7 +550,7 @@ class ClockField extends StatelessWidget {
         },
         child: _frame(hs([
           ex(K('${bnNum('${value.hourOfPeriod == 0 ? 12 : value.hourOfPeriod}'.padLeft(2, '0'))}:${bnNum('${value.minute}'.padLeft(2, '0'))} ${value.hour < 12 ? 'AM' : 'PM'}', max: 1)),
-          const PIcon('clock', size: 18, c: P.ink),
+          PIcon('clock', size: 18, c: P.ink),
         ], gap: 8)),
       );
 }
@@ -546,20 +570,20 @@ Future<void> openPanel(BuildContext context, Widget Function(BuildContext) body,
       child: Container(
         constraints: BoxConstraints(maxHeight: MediaQuery.sizeOf(sheet).height * top),
         clipBehavior: Clip.antiAlias,
-        decoration: const BoxDecoration(color: P.bg, borderRadius: BorderRadius.vertical(top: Radius.circular(14))),
+        decoration: BoxDecoration(color: P.bg, borderRadius: BorderRadius.vertical(top: Radius.circular(14))),
         child: Material(
           type: MaterialType.transparency,
           child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
             SizedBox(
               height: 54,
               child: Stack(alignment: Alignment.center, children: [
-                box(null, w: 40, h: 5, r: 9, bg: const Color(0xFFD6D3D1)),
+                box(null, w: 40, h: 5, r: 9, bg: lit(0xFFD6D3D1)),
                 Positioned(
                   right: 12,
                   child: Tap(
                     label: 'বন্ধ করুন',
                     onTap: () => Navigator.pop(sheet),
-                    child: box(const Center(child: Icon(Icons.close, size: 18, color: P.muted)), w: 34, h: 34, r: 17, bg: const Color(0xFFE7E5E4)),
+                    child: box(Center(child: Icon(Icons.close, size: 18, color: P.muted)), w: 34, h: 34, r: 17, bg: lit(0xFFE7E5E4)),
                   ),
                 ),
               ]),

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:rbc_flutter_professional/ui/colors.dart';
 import 'package:rbc_flutter_professional/features/panjika/day.dart';
 import 'package:rbc_flutter_professional/features/panjika/kit.dart';
 
@@ -69,7 +70,7 @@ class _MonthTabState extends State<MonthTab> {
             vs([
               hs([
                 for (final (i, w) in weekDays.indexed)
-                  ex(Padding(padding: po(t: 4, b: 6), child: K(w.replaceAll('বার', '').replaceAll('বৃহস্পতি', 'বৃহঃ'), s: 11.5, c: i == 0 ? P.brand : const Color(0xFF78716C), align: TextAlign.center))),
+                  ex(Padding(padding: po(t: 4, b: 6), child: K(w.replaceAll('বার', '').replaceAll('বৃহস্পতি', 'বৃহঃ'), s: 11.5, c: i == 0 ? P.brand : lit(0xFF78716C), align: TextAlign.center))),
               ]),
               for (var i = 0; i < cells.length; i += 7) hs([for (final c in cells.sublist(i, i + 7)) ex(c)]),
             ]),
@@ -106,7 +107,7 @@ class _MonthTabState extends State<MonthTab> {
                   w: 32,
                   h: 32,
                   r: 16,
-                  bg: today ? P.brand : null,
+                  bg: today ? P.fill : null,
                 ),
               ),
               if (mark > 0)
@@ -115,19 +116,19 @@ class _MonthTabState extends State<MonthTab> {
                   top: 1,
                   child: Opacity(
                     opacity: past ? .45 : 1,
-                    child: box(null, w: 7, h: 7, r: 4, bg: mark == 14 ? Colors.white : const Color(0xFF57534E), bd: mark == 14 ? const Color(0xFFB7791F) : null, bw: 1.5),
+                    child: box(null, w: 7, h: 7, r: 4, bg: mark == 14 ? P.card : lit(0xFF57534E), bd: mark == 14 ? lit(0xFFB7791F) : null, bw: 1.5),
                   ),
                 ),
             ]),
           ),
           Opacity(
             opacity: past ? .6 : 1,
-            child: K(tithiName(a.cellTithi(r)), s: 9, lh: 10.8, c: ek ? P.ink : fest ? P.brand : const Color(0xFF8A837D), align: TextAlign.center, track: -.2, max: 1),
+            child: K(tithiName(a.cellTithi(r)), s: 9, lh: 10.8, c: ek ? P.ink : fest ? P.brand : lit(0xFF8A837D), align: TextAlign.center, track: -.2, max: 1),
           ),
         ]),
         h: 62,
         r: 10,
-        bg: sel == r ? const Color(0xFFF1ECE5) : null,
+        bg: sel == r ? lit(0xFFF1ECE5) : null,
         p: pd(0, 4),
       ),
     );
@@ -141,20 +142,20 @@ class _MonthTabState extends State<MonthTab> {
       child: card(
         hs([
           box(
-            Column(children: [K(bnNum(x.bd), s: 30, lh: 34, c: P.brand), K(bMonths[x.bm], s: 13, c: const Color(0xFF78716C))]),
-            border: const Border(right: BorderSide(color: Color(0xFFEEE7DF))),
+            Column(children: [K(bnNum(x.bd), s: 30, lh: 34, c: P.brand), K(bMonths[x.bm], s: 13, c: lit(0xFF78716C))]),
+            border: Border(right: BorderSide(color: lit(0xFFEEE7DF))),
             p: po(r: 12),
           ),
           ex(vs([
             K('${weekDays[x.wd]}, ${a.g(x)}'),
-            K('${tithiName(x.ti)}, ${paksha(x.ti)} · ${nakshatras[x.nak]}', s: 13.5, c: const Color(0xFF78716C)),
+            K('${tithiName(x.ti)}, ${paksha(x.ti)} · ${nakshatras[x.nak]}', s: 13.5, c: lit(0xFF78716C)),
             if (names.isNotEmpty) ...[gapH(2), K(names.map((e) => e.name).join(', '), s: 14, c: P.brand)],
-            if (x.lagnas.isNotEmpty) K('বিবাহের লগ্ন আছে', s: 13.5, c: const Color(0xFF78716C)),
+            if (x.lagnas.isNotEmpty) K('বিবাহের লগ্ন আছে', s: 13.5, c: lit(0xFF78716C)),
           ])),
           K('বিস্তারিত ›', s: 13, c: P.brand),
         ], gap: 14),
         r: 14,
-        bd: const Color(0xFFE7E2DB),
+        bd: lit(0xFFE7E2DB),
         p: pd(14, 12),
         mg: po(t: 10),
       ),
@@ -197,7 +198,7 @@ class _MonthEventsState extends State<MonthEvents> {
     final a = Pan.of(context), past = [for (final x in widget.items) if (a.isPast(x.day)) x], rest = widget.items.skip(past.length).toList();
     Widget row(Item x, bool line) => EventRow(x, big: true, next: a.isToday(x.day), line: line, onTap: () => widget.onTap(x.ref));
     final cut = _cut = past.isNotEmpty && rest.isNotEmpty;
-    const edge = BorderSide(color: Color(0xFFE7E2DB));
+    final edge = BorderSide(color: lit(0xFFE7E2DB));
     return ConstrainedBox(
       constraints: BoxConstraints(maxHeight: (MediaQuery.sizeOf(context).height * .52).clamp(260, 520)),
       child: card(
@@ -211,8 +212,8 @@ class _MonthEventsState extends State<MonthEvents> {
               PinnedHeaderSliver(
                 child: box(
                   hs([ex(K('↑ চলে যাওয়া অনুষ্ঠান', s: 12.5, c: P.muted)), K('আজ ও সামনের অনুষ্ঠান ↓', s: 12.5, c: P.brand)]),
-                  bg: const Color(0xFFF6F1EC),
-                  border: const Border(top: edge, bottom: edge),
+                  bg: lit(0xFFF6F1EC),
+                  border: Border(top: edge, bottom: edge),
                   p: pd(14, 7),
                 ),
               ),
@@ -220,7 +221,7 @@ class _MonthEventsState extends State<MonthEvents> {
           ],
         ),
         r: 14,
-        bd: const Color(0xFFE7E2DB),
+        bd: lit(0xFFE7E2DB),
       ),
     );
   }

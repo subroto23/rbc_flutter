@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:rbc_flutter_professional/features/shell/app_menu.dart';
 import 'package:rbc_flutter_professional/core/config/app_config.dart';
 import 'package:rbc_flutter_professional/core/services/app_action_service.dart';
 import 'package:rbc_flutter_professional/core/theme/app_colors.dart';
@@ -39,7 +40,7 @@ class AboutRbcScreen extends StatelessWidget {
     ];
 
     return Scaffold(
-      appBar: AppBar(title: const Text('রূপসী বাংলা ক্লাব')),
+      appBar: AppBar(title: const Text('রূপসী বাংলা ক্লাব'), actions: const [MenuButton()]),
       body: ListView(
         padding: const EdgeInsets.fromLTRB(16, 16, 16, 28),
         children: [
@@ -61,7 +62,7 @@ class AboutRbcScreen extends StatelessWidget {
                 const Text(
                   'সমাজের উন্নয়ন, সেবা ও ঐক্যের ডিজিটাল প্ল্যাটফর্ম',
                   style: TextStyle(
-                    color: RbcColors.surface,
+                    color: RbcColors.onDeep,
                     fontSize: 18,
                     fontWeight: FontWeight.w900,
                     height: 1.35,
@@ -71,7 +72,7 @@ class AboutRbcScreen extends StatelessWidget {
                 Text(
                   'কাদিরদী • বোয়ালমারী • ফরিদপুর',
                   style: TextStyle(
-                    color: RbcColors.surface.withOpacity(.76),
+                    color: RbcColors.onDeep.withOpacity(.76),
                     fontWeight: FontWeight.w700,
                   ),
                 ),
@@ -79,7 +80,7 @@ class AboutRbcScreen extends StatelessWidget {
                 FilledButton.icon(
                   style: FilledButton.styleFrom(
                     backgroundColor: RbcColors.accent,
-                    foregroundColor: RbcColors.primary,
+                    foregroundColor: RbcColors.onAccent,
                   ),
                   onPressed: () => AppActionService.openInsideApp(context, 'RBC Website', AppConfig.websiteUrl),
                   icon: const Icon(Icons.language_rounded),
@@ -99,7 +100,7 @@ class AboutRbcScreen extends StatelessWidget {
                     children: [
                       CircleAvatar(
                         backgroundColor: RbcColors.accent,
-                        foregroundColor: RbcColors.primary,
+                        foregroundColor: RbcColors.onAccent,
                         child: Icon(item.icon),
                       ),
                       const SizedBox(width: 14),
@@ -109,7 +110,7 @@ class AboutRbcScreen extends StatelessWidget {
                           children: [
                             Text(
                               item.title,
-                              style: const TextStyle(
+                              style: TextStyle(
                                 color: RbcColors.primary,
                                 fontWeight: FontWeight.w900,
                                 fontSize: 16,

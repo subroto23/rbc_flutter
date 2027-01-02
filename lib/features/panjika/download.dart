@@ -3,6 +3,7 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
+import 'package:rbc_flutter_professional/ui/colors.dart';
 import 'package:rbc_flutter_professional/features/panjika/kit.dart';
 import 'package:rbc_flutter_professional/features/panjika/tools.dart';
 import 'package:rbc_flutter_professional/ui/export.dart';
@@ -130,7 +131,7 @@ class _DownloadTabState extends State<DownloadTab> {
 
     Widget chip(String text, bool on, VoidCallback? f) => Opacity(
           opacity: f == null ? .4 : 1,
-          child: Tap(onTap: f, child: box(K(text, s: 14.5, c: on ? Colors.white : P.ink), bg: on ? P.brand : Colors.white, bd: on ? P.brand : P.line, r: 99, p: pd(16, 8))),
+          child: Tap(onTap: f, child: box(K(text, s: 14.5, c: on ? Colors.white : P.ink), bg: on ? P.fill : P.card, bd: on ? P.brand : P.line, r: 99, p: pd(16, 8))),
         );
     return page([
       setCard('কী কী থাকবে', gap: 12, [
@@ -142,14 +143,14 @@ class _DownloadTabState extends State<DownloadTab> {
               onTap: () => _set(() => cats.contains(k) ? cats.remove(k) : cats.add(k)),
               child: box(
                 hs([box(null, w: 10, h: 10, r: 3, bg: c.withValues(alpha: cats.contains(k) ? 1 : .35)), ex(K(n)), if (cats.contains(k)) const PIcon('tick', size: 17, stroke: 2.2)], gap: 10),
-                bg: cats.contains(k) ? const Color(0xFFFDF6F2) : null,
+                bg: cats.contains(k) ? lit(0xFFFDF6F2) : null,
                 bd: cats.contains(k) ? P.brand : P.line,
                 r: 12,
                 p: pd(14, 11),
               ),
             ),
           ),
-        const K('একাদশী আর তিথির নিয়ম আপনার বাছাই করা মত ও সেটিংস অনুযায়ী হবে।', s: 13.5, lh: 21.6, c: P.muted),
+        K('একাদশী আর তিথির নিয়ম আপনার বাছাই করা মত ও সেটিংস অনুযায়ী হবে।', s: 13.5, lh: 21.6, c: P.muted),
       ]),
       setCard('কোন মাসের', gap: 12, [
         wr([
@@ -217,7 +218,7 @@ class _DownloadTabState extends State<DownloadTab> {
             ),
           ),
         ),
-        Padding(padding: po(t: 8), child: const K('প্রিভিউ: ভিতরে স্ক্রল করে পুরোটা দেখুন', s: 13, c: P.muted, align: TextAlign.center)),
+        Padding(padding: po(t: 8), child: K('প্রিভিউ: ভিতরে স্ক্রল করে পুরোটা দেখুন', s: 13, c: P.muted, align: TextAlign.center)),
       ],
     ]);
   }

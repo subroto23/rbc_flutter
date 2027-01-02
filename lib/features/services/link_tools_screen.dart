@@ -1,6 +1,7 @@
 
 
 import 'package:flutter/material.dart';
+import 'package:rbc_flutter_professional/features/shell/app_menu.dart';
 import 'package:rbc_flutter_professional/core/config/app_config.dart';
 import 'package:rbc_flutter_professional/core/services/api_client.dart';
 import 'package:rbc_flutter_professional/core/services/app_action_service.dart';
@@ -39,14 +40,13 @@ class _LinkToolsScreenState extends State<LinkToolsScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xffF5F7FA),
+      backgroundColor: RbcColors.page,
       appBar: AppBar(
         leading: IconButton(
-          icon: const Icon(Icons.arrow_back_ios_new_rounded),
+          icon: const Icon(Icons.arrow_back_rounded),
           onPressed: () => Navigator.of(context).maybePop(),
         ),
-        title: const Text('প্রয়োজনীয় লিংক'),
-      ),
+        title: const Text('প্রয়োজনীয় লিংক'), actions: const [MenuButton()]),
       body: FutureBuilder<Map<String, dynamic>?>(
         future: _meetFuture,
         builder: (context, snapshot) {
@@ -139,7 +139,7 @@ class _LinkToolsScreenState extends State<LinkToolsScreen> {
                     children: [
                       CircleAvatar(
                         backgroundColor: RbcColors.accent,
-                        foregroundColor: RbcColors.primary,
+                        foregroundColor: RbcColors.onAccent,
                         child: Icon(item.icon),
                       ),
                       const SizedBox(width: 14),
@@ -149,7 +149,7 @@ class _LinkToolsScreenState extends State<LinkToolsScreen> {
                           children: [
                             Text(
                               item.title,
-                              style: const TextStyle(
+                              style: TextStyle(
                                 color: RbcColors.primary,
                                 fontWeight: FontWeight.w900,
                                 fontSize: 16,

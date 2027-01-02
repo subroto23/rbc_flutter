@@ -15,6 +15,7 @@ import 'package:rbc_flutter_professional/features/auth/auth_controller.dart';
 import 'package:rbc_flutter_professional/features/auth/sign_in_screen.dart';
 import 'package:rbc_flutter_professional/features/site/open_link.dart';
 import 'package:rbc_flutter_professional/features/site/site_bridge.dart';
+import 'package:rbc_flutter_professional/ui/colors.dart';
 import 'package:share_plus/share_plus.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:rbc_flutter_professional/core/services/web_guard.dart';
@@ -44,7 +45,7 @@ class _SitePageState extends State<SitePage> implements SiteBridgeHost {
   int _progress = 0;
   bool _failed = false;
   bool _loginOpen = false;
-  Color _bar = RbcColors.primary;
+  Color _bar = RbcColors.deep;
   Widget? _fullScreen;
   VoidCallback? _exitFullScreen;
 
@@ -52,7 +53,19 @@ class _SitePageState extends State<SitePage> implements SiteBridgeHost {
   void initState() {
     super.initState();
     _script ??= rootBundle.loadString('assets/site/bridge.js');
+    C.theme.addListener(_retheme);
     _start();
+  }
+
+  void _retheme() {
+    unawaited(_web.setBackgroundColor(C.surface).catchError((Object _) {}));
+    unawaited(_paint());
+  }
+
+  /// অ্যাপের লাইট/ডার্কই ওয়েবের পাতায়; পাতার নিজের বোতামে বদলালে অ্যাপও বদলায়
+  Future<void> _paint() async {
+    if (!await isTrusted()) return;
+    await _web.runJavaScript(webThemeJs(C.dark)).catchError((Object _) {});
   }
 
   void _start() {
@@ -60,17 +73,25 @@ class _SitePageState extends State<SitePage> implements SiteBridgeHost {
     _dead = _failed = false;
     _web = WebViewController()
       ..setJavaScriptMode(JavaScriptMode.unrestricted)
-      ..setBackgroundColor(Colors.white)
+      ..setBackgroundColor(C.surface)
+      ..addJavaScriptChannel('RbcTheme', onMessageReceived: (m) async {
+        final night = m.message == 'rbcdark';
+        if (night != C.dark && await isTrusted()) C.pick(night);
+      })
       ..addJavaScriptChannel('RbcApp', onMessageReceived: (m) => _bridge.handle(m.message))
       ..setNavigationDelegate(
         NavigationDelegate(
           onNavigationRequest: _navigate,
           onPageStarted: (_) {
             _setState(() => _failed = false);
+            _paint();
             _inject();
           },
           onProgress: (value) => _setState(() => _progress = value),
-          onPageFinished: (_) => _inject(),
+          onPageFinished: (_) {
+            _paint();
+            _inject();
+          },
           onWebResourceError: (error) {
             if (error.isForMainFrame ?? false) _setState(() => _failed = true);
           },
@@ -84,6 +105,7 @@ class _SitePageState extends State<SitePage> implements SiteBridgeHost {
 
   @override
   void dispose() {
+    C.theme.removeListener(_retheme);
     _unwatch?.call();
     super.dispose();
   }
@@ -281,6 +303,27 @@ class _SitePageState extends State<SitePage> implements SiteBridgeHost {
   }
 }
 
+/// ওয়েবসাইট যেভাবে লাইট/ডার্ক মনে রাখে (ThemeProvider.jsx), ঠিক সেভাবে
+String webThemeJs(bool dark) => '''
+(function () {
+  var t = "${dark ? 'rbcdark' : 'rbc'}", d = document.documentElement;
+  try { localStorage.setItem("rbc-theme", t); } catch (e) {}
+  if (!d) return;
+  window.__rbcTheme = t;
+  if (d.getAttribute("data-theme") !== t) {
+    d.setAttribute("data-theme", t);
+    window.dispatchEvent(new StorageEvent("storage", { key: "rbc-theme", newValue: t }));
+  }
+  if (window.__rbcThemeWatch) return;
+  window.__rbcThemeWatch = new MutationObserver(function () {
+    var now = d.getAttribute("data-theme");
+    if (!now || now === window.__rbcTheme) return;
+    window.__rbcTheme = now;
+    window.RbcTheme && RbcTheme.postMessage(now);
+  });
+  window.__rbcThemeWatch.observe(d, { attributes: true, attributeFilter: ["data-theme"] });
+})();''';
+
 /// '#7f1d1d' বা '#fff'; অন্য রকম হলে null।
 Color? parseCssHex(String css) {
   var hex = css.trim().replaceFirst('#', '');
@@ -305,7 +348,7 @@ class _Offline extends StatelessWidget {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              const Icon(Icons.wifi_off_rounded, size: 54, color: RbcColors.primary),
+              Icon(Icons.wifi_off_rounded, size: 54, color: RbcColors.primary),
               const SizedBox(height: 14),
               const Text('পাতাটি খোলা যায়নি। ইন্টারনেট সংযোগ দেখে আবার চেষ্টা করুন।', textAlign: TextAlign.center),
               const SizedBox(height: 18),

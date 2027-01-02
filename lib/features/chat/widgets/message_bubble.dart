@@ -1,3 +1,5 @@
+import 'package:rbc_flutter_professional/ui/colors.dart';
+import 'package:rbc_flutter_professional/core/theme/app_colors.dart';
 import 'package:flutter/material.dart';
 import 'package:rbc_flutter_professional/shared/widgets/app_network_image.dart';
 
@@ -35,10 +37,10 @@ class MessageBubble extends StatelessWidget {
                     padding: const EdgeInsets.only(left: 4, bottom: 4),
                     child: Text(
                       senderName,
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 12, 
                         fontWeight: FontWeight.bold, 
-                        color: Colors.black54,
+                        color: C.muted,
                       ),
                     ),
                   ),
@@ -47,7 +49,7 @@ class MessageBubble extends StatelessWidget {
                   decoration: BoxDecoration(
                     gradient: isMe 
                         ? const LinearGradient(colors: [Color(0xFF2A5298), Color(0xFF1E3C72)]) 
-                        : const LinearGradient(colors: [Colors.white, Colors.white]),
+                        : LinearGradient(colors: [RbcColors.sheet, RbcColors.sheet]),
                     borderRadius: BorderRadius.only(
                       topLeft: const Radius.circular(20),
                       topRight: const Radius.circular(20),
@@ -65,7 +67,7 @@ class MessageBubble extends StatelessWidget {
                   child: Text(
                     text,
                     style: TextStyle(
-                      color: isMe ? Colors.white : Colors.black87, 
+                      color: isMe ? Colors.white : RbcColors.primary, 
                       fontSize: 15, 
                       height: 1.3,
                     ),
@@ -76,7 +78,7 @@ class MessageBubble extends StatelessWidget {
                     padding: EdgeInsets.only(top: 6, left: isMe ? 0 : 4, right: isMe ? 4 : 0),
                     child: Text(
                       time, 
-                      style: const TextStyle(fontSize: 10, color: Colors.black45),
+                      style: TextStyle(fontSize: 10, color: C.muted),
                     ),
                   ),
               ],

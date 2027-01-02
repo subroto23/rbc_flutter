@@ -15,12 +15,12 @@ import 'package:rbc_flutter_professional/features/suchi/suchi_page.dart';
 typedef Festival = ({PDay day, int by, PEvent event, int after});
 
 const _kinds = {
-  'puja': ('পূজা', Color(0xFF9F1D1D), Color(0xFFFBE9E7)),
-  'special': ('পার্বণ', Color(0xFF8A4B00), Color(0xFFFFF1E0)),
-  'ekadashi': ('একাদশী', Color(0xFF1D6B3A), Color(0xFFE6F3EA)),
-  'purnima': ('পূর্ণিমা', Color(0xFF8A5A00), Color(0xFFFFF3D6)),
-  'amavasya': ('অমাবস্যা', Color(0xFF333333), Color(0xFFECECEC)),
-  'grahan': ('গ্রহণ', Color(0xFF5B2A9E), Color(0xFFEFE7FB)),
+  'puja': ('পূজা', 0xFF9F1D1D, 0xFFFBE9E7),
+  'special': ('পার্বণ', 0xFF8A4B00, 0xFFFFF1E0),
+  'ekadashi': ('একাদশী', 0xFF1D6B3A, 0xFFE6F3EA),
+  'purnima': ('পূর্ণিমা', 0xFF8A5A00, 0xFFFFF3D6),
+  'amavasya': ('অমাবস্যা', 0xFF333333, 0xFFECECEC),
+  'grahan': ('গ্রহণ', 0xFF5B2A9E, 0xFFEFE7FB),
 };
 
 /// [today] থেকে এক বছরের পূজা-পার্বণ, দিনক্ষণ পঞ্জিকা অনুযায়ী
@@ -200,12 +200,13 @@ class _UpcomingPageState extends State<UpcomingPage> {
 
   Widget _festival(Festival f) {
     final (name, c, bg) = _kinds[f.event.kind]!;
+    final ink = lit(c), ground = lit(bg);
     final x = f.day, about = '${tithiName(x.ti)}, ${paksha(x.ti)}';
     return _card(_tile(bn(x.bd), bMonths[x.bm]), [
       T(f.event.name, s: 16, lh: 23, w: 700),
       T('${weekDays[x.wd]}, ${bn(x.d)} ${gMonths[x.m - 1]} · $about', s: 14, c: C.muted),
       gapH(8),
-      wr([box(T(name, s: 12, w: 600, c: c), bg: bg, r: 99, p: pd(8, 3)), chip(_when(f.after), f.after <= 7 ? 'accent' : 'muted')], gap: 6),
+      wr([box(T(name, s: 12, w: 600, c: ink), bg: ground, r: 99, p: pd(8, 3)), chip(_when(f.after), f.after <= 7 ? 'accent' : 'muted')], gap: 6),
     ], _calendar(f.event.name, about, DateTime(x.y, x.m, x.d)));
   }
 }

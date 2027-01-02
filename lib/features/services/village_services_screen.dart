@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:rbc_flutter_professional/features/shell/app_menu.dart';
 import 'package:rbc_flutter_professional/core/services/app_action_service.dart';
 import 'package:rbc_flutter_professional/core/theme/app_colors.dart';
 import 'package:rbc_flutter_professional/shared/widgets/pro_card.dart';
@@ -19,7 +20,7 @@ class VillageServicesScreen extends StatelessWidget {
     ];
 
     return Scaffold(
-      appBar: AppBar(title: const Text('গ্রাম সেবা')),
+      appBar: AppBar(title: const Text('গ্রাম সেবা'), actions: const [MenuButton()]),
       body: ListView(
         padding: const EdgeInsets.fromLTRB(16, 16, 16, 28),
         children: [
@@ -30,20 +31,20 @@ class VillageServicesScreen extends StatelessWidget {
               children: [
                 const Text('গ্রামের সব তথ্য এক জায়গায়', style: TextStyle(color: RbcColors.accent, fontSize: 20, fontWeight: FontWeight.w900)),
                 const SizedBox(height: 8),
-                const Text('যেকোনো সেবা, উন্নয়ন, স্বাস্থ্য ও শিক্ষা কার্যক্রমের তথ্য', style: TextStyle(color: RbcColors.surface, height: 1.45)),
+                const Text('যেকোনো সেবা, উন্নয়ন, স্বাস্থ্য ও শিক্ষা কার্যক্রমের তথ্য', style: TextStyle(color: RbcColors.onDeep, height: 1.45)),
                 const SizedBox(height: 16),
                 Wrap(
                   spacing: 10,
                   runSpacing: 10,
                   children: [
                     FilledButton.icon(
-                      style: FilledButton.styleFrom(backgroundColor: RbcColors.accent, foregroundColor: RbcColors.primary),
+                      style: FilledButton.styleFrom(backgroundColor: RbcColors.accent, foregroundColor: RbcColors.onAccent),
                       onPressed: () => AppActionService.openMap(context),
                       icon: const Icon(Icons.map_rounded),
                       label: const Text('গ্রাম ম্যাপ'),
                     ),
                     OutlinedButton.icon(
-                      style: OutlinedButton.styleFrom(foregroundColor: RbcColors.surface, side: BorderSide(color: RbcColors.surface.withOpacity(.42))),
+                      style: OutlinedButton.styleFrom(foregroundColor: RbcColors.onDeep, side: BorderSide(color: RbcColors.onDeep.withOpacity(.42))),
                       onPressed: () => AppActionService.shareCurrentLocation(context),
                       icon: const Icon(Icons.share_location_rounded),
                       label: const Text('লোকেশন শেয়ার'),
@@ -60,11 +61,11 @@ class VillageServicesScreen extends StatelessWidget {
                   child: Row(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      CircleAvatar(backgroundColor: RbcColors.accent, foregroundColor: RbcColors.primary, child: Icon(item.icon)),
+                      CircleAvatar(backgroundColor: RbcColors.accent, foregroundColor: RbcColors.onAccent, child: Icon(item.icon)),
                       const SizedBox(width: 14),
                       Expanded(
                         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                          Text(item.title, style: const TextStyle(color: RbcColors.primary, fontWeight: FontWeight.w900, fontSize: 16)),
+                          Text(item.title, style: TextStyle(color: RbcColors.primary, fontWeight: FontWeight.w900, fontSize: 16)),
                           const SizedBox(height: 6),
                           Text(item.body, style: TextStyle(color: RbcColors.primary.withOpacity(.72), height: 1.4)),
                         ]),

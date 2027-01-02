@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:rbc_flutter_professional/core/services/api_client.dart';
+import 'package:rbc_flutter_professional/core/theme/app_colors.dart';
 import 'package:rbc_flutter_professional/features/fund/common.dart';
 import 'package:rbc_flutter_professional/features/fund/shell.dart';
 import 'package:rbc_flutter_professional/features/news/rich_html.dart';
@@ -110,6 +111,7 @@ class _HtmlEditorState extends State<HtmlEditor> {
   @override
   void initState() {
     super.initState();
+    C.theme.addListener(_recolor);
     _start();
   }
 
@@ -122,7 +124,7 @@ class _HtmlEditorState extends State<HtmlEditor> {
       ..setNavigationDelegate(NavigationDelegate(
         // লেখার ভেতরের লিংকে চাপ লাগলেও পাতা ছেড়ে যায় না
         onNavigationRequest: (r) => r.url.startsWith('file:') && r.url.contains('assets/editor/') || !r.isMainFrame ? NavigationDecision.navigate : NavigationDecision.prevent,
-        onPageFinished: (_) => _run('open', {'html': _html, 'hint': widget.hint, 'colors': {'ink': _css(C.ink), 'bg': _css(C.surface), 'line': _css(C.line), 'muted': _css(C.muted), 'brand': _css(C.brand)}}),
+        onPageFinished: (_) => _run('open', {'html': _html, 'hint': widget.hint, 'colors': _colors}),
       ))
       ..loadFlutterAsset('assets/editor/index.html');
     // মেমোরির অভাবে লেখার ঘর বন্ধ হলে শেষ লেখাটুকু নিয়ে আবার খোলে; বারবার হলে সাধারণ লেখার ঘর
@@ -138,10 +140,20 @@ class _HtmlEditorState extends State<HtmlEditor> {
 
   @override
   void dispose() {
+    C.theme.removeListener(_recolor);
     _late?.cancel();
     _unwatch?.call();
     _code.dispose();
     super.dispose();
+  }
+
+  Map<String, String> get _colors => {'ink': _css(C.ink), 'bg': _css(C.surface), 'line': _css(C.line), 'muted': _css(C.muted), 'brand': _css(C.brand)};
+
+  void _recolor() {
+    unawaited(_web?.setBackgroundColor(C.surface).catchError((Object _) {}));
+    for (final MapEntry(:key, :value) in _colors.entries) {
+      unawaited(_web?.runJavaScript("document.documentElement.style.setProperty('--$key','$value')").catchError((Object _) {}));
+    }
   }
 
   static String _css(Color c) => '#${(c.toARGB32() & 0xFFFFFF).toRadixString(16).padLeft(6, '0')}';
@@ -304,7 +316,7 @@ class _HtmlEditorState extends State<HtmlEditor> {
           child: Padding(
             padding: po(b: MediaQuery.viewInsetsOf(context).bottom),
             child: Column(children: [
-              TopBar(title: widget.title, onBack: _finish, right: [Btn('হয়ে গেছে', onTap: _finish, p: pd(16, 9), s: 14)]),
+              TopBar(title: widget.title, onBack: _finish, menu: false, right: [Btn('হয়ে গেছে', onTap: _finish, p: pd(16, 9), s: 14, bg: RbcColors.accent, c: RbcColors.onAccent)]),
               if (_web != null) Container(width: double.infinity, decoration: BoxDecoration(color: C.surface2, border: bottomLine()), child: vs([
                   hs([
                     ex(_coding ? Padding(padding: pd(14, 6), child: _codeTools()) : _tools()),

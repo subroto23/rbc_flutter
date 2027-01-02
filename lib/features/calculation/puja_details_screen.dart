@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:rbc_flutter_professional/features/shell/app_menu.dart';
 import 'package:rbc_flutter_professional/core/theme/app_colors.dart';
 import 'package:rbc_flutter_professional/features/calculation/puja_utils.dart';
 import 'package:rbc_flutter_professional/shared/widgets/pro_card.dart';
@@ -28,7 +29,7 @@ class PujaDetailsScreen extends StatelessWidget {
     final calc = PujaMath.calculate(item);
     final pronami = PujaMath.extractPronami(item['pronami']);
     return Scaffold(
-      appBar: AppBar(title: const Text('হিসাবের বিস্তারিত')),
+      appBar: AppBar(title: const Text('হিসাবের বিস্তারিত'), actions: const [MenuButton()]),
       body: ListView(
         padding: const EdgeInsets.all(14),
         children: [
@@ -47,7 +48,7 @@ class PujaDetailsScreen extends StatelessWidget {
           _details('ব্যয়ের বিবরণ', item['spend'], spendLabels),
           if (pronami.isNotEmpty) ...[
             const SizedBox(height: 14),
-            const Text('গ্রাম প্রণামীর তালিকা', textAlign: TextAlign.center, style: TextStyle(color: RbcColors.primary, fontWeight: FontWeight.w900, fontSize: 16)),
+            Text('গ্রাম প্রণামীর তালিকা', textAlign: TextAlign.center, style: TextStyle(color: RbcColors.primary, fontWeight: FontWeight.w900, fontSize: 16)),
             const SizedBox(height: 10),
             for (final p in pronami)
               Padding(
@@ -56,8 +57,8 @@ class PujaDetailsScreen extends StatelessWidget {
                   padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
                   child: Row(
                     children: [
-                      Expanded(child: Text('${p['name']}', style: const TextStyle(color: RbcColors.primary, fontWeight: FontWeight.w800))),
-                      Text('${p['amount']} টাকা', style: const TextStyle(color: RbcColors.primary, fontWeight: FontWeight.w900)),
+                      Expanded(child: Text('${p['name']}', style: TextStyle(color: RbcColors.primary, fontWeight: FontWeight.w800))),
+                      Text('${p['amount']} টাকা', style: TextStyle(color: RbcColors.primary, fontWeight: FontWeight.w900)),
                     ],
                   ),
                 ),
@@ -72,12 +73,12 @@ class PujaDetailsScreen extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: RbcColors.primary,
+        color: RbcColors.deep,
         borderRadius: BorderRadius.circular(22),
       ),
       child: Column(
         children: [
-          Text(label, style: const TextStyle(color: RbcColors.surface, fontWeight: FontWeight.w800)),
+          Text(label, style: const TextStyle(color: RbcColors.onDeep, fontWeight: FontWeight.w800)),
           const SizedBox(height: 8),
           Text('$amount টাকা', style: const TextStyle(color: RbcColors.accent, fontWeight: FontWeight.w900, fontSize: 18)),
         ],
@@ -91,7 +92,7 @@ class PujaDetailsScreen extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(title, style: const TextStyle(color: RbcColors.primary, fontWeight: FontWeight.w900, fontSize: 16)),
+          Text(title, style: TextStyle(color: RbcColors.primary, fontWeight: FontWeight.w900, fontSize: 16)),
           const SizedBox(height: 12),
           for (final item in list)
             if (item is Map && item.isNotEmpty)
@@ -100,7 +101,7 @@ class PujaDetailsScreen extends StatelessWidget {
                 child: Row(
                   children: [
                     Expanded(child: Text(labels['${item.keys.first}'] ?? '${item.keys.first}', style: TextStyle(color: RbcColors.primary.withOpacity(.8)))),
-                    Text('${item.values.first} টাকা', style: const TextStyle(color: RbcColors.primary, fontWeight: FontWeight.w900)),
+                    Text('${item.values.first} টাকা', style: TextStyle(color: RbcColors.primary, fontWeight: FontWeight.w900)),
                   ],
                 ),
               ),

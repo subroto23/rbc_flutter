@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'package:rbc_flutter_professional/features/shell/app_menu.dart';
 import 'package:rbc_flutter_professional/core/config/site_links.dart';
 import 'package:rbc_flutter_professional/core/theme/app_colors.dart';
 import 'package:rbc_flutter_professional/features/auth/auth_controller.dart';
@@ -49,14 +50,13 @@ class ServicesHubScreen extends StatelessWidget {
     ];
 
     return Scaffold(
-      backgroundColor: const Color(0xffF5F7FA),
+      backgroundColor: RbcColors.page,
       appBar: AppBar(
         leading: IconButton(
-          icon: const Icon(Icons.arrow_back_ios_new_rounded),
+          icon: const Icon(Icons.arrow_back_rounded),
           onPressed: () => Navigator.of(context).maybePop(),
         ),
-        title: const Text('সকল সার্ভিস'),
-      ),
+        title: const Text('সকল সার্ভিস'), actions: const [MenuButton()]),
       body: ListView(
         padding: const EdgeInsets.fromLTRB(16, 16, 16, 96),
         children: [
@@ -113,7 +113,7 @@ class ServicesHubScreen extends StatelessWidget {
                   children: [
                     CircleAvatar(
                       backgroundColor: RbcColors.accent,
-                      foregroundColor: RbcColors.primary,
+                      foregroundColor: RbcColors.onAccent,
                       child: Icon(item.icon),
                     ),
                     const Spacer(),
@@ -121,7 +121,7 @@ class ServicesHubScreen extends StatelessWidget {
                       item.title,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(
+                      style: TextStyle(
                         color: RbcColors.primary,
                         fontSize: 16,
                         fontWeight: FontWeight.w900,

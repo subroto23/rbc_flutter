@@ -11,7 +11,7 @@ class ProTableHeader extends StatelessWidget {
       margin: const EdgeInsets.fromLTRB(12, 10, 12, 8),
       padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 10),
       decoration: BoxDecoration(
-        color: RbcColors.primary,
+        color: RbcColors.deep,
         borderRadius: BorderRadius.circular(16),
       ),
       child: Row(
@@ -22,7 +22,7 @@ class ProTableHeader extends StatelessWidget {
                   e,
                   textAlign: TextAlign.center,
                   style: const TextStyle(
-                    color: RbcColors.surface,
+                    color: RbcColors.onDeep,
                     fontSize: 11,
                     fontWeight: FontWeight.w900,
                   ),
@@ -45,7 +45,7 @@ class ProTableRow extends StatelessWidget {
       margin: const EdgeInsets.fromLTRB(12, 0, 12, 8),
       padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 10),
       decoration: BoxDecoration(
-        color: RbcColors.surface,
+        color: RbcColors.card,
         borderRadius: BorderRadius.circular(16),
         border: Border.all(color: RbcColors.primary.withOpacity(.12)),
       ),

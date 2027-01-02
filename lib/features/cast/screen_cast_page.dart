@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:rbc_flutter_professional/features/shell/app_menu.dart';
 import 'package:rbc_flutter_professional/core/theme/app_colors.dart';
 import 'package:rbc_flutter_professional/features/cast/screen_cast.dart';
 import 'package:rbc_flutter_professional/features/site/open_link.dart';
@@ -34,7 +35,7 @@ class ScreenCastPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('অ্যাপ টিভিতে দেখান')),
+      appBar: AppBar(title: const Text('অ্যাপ টিভিতে দেখান'), actions: const [MenuButton()]),
       body: ListenableBuilder(
         listenable: ScreenCast.instance,
         builder: (context, _) {
@@ -58,14 +59,14 @@ class ScreenCastPage extends StatelessWidget {
                 const SizedBox(height: 16),
                 FilledButton.icon(
                   onPressed: () => _pick(context),
-                  style: FilledButton.styleFrom(backgroundColor: RbcColors.accent, foregroundColor: RbcColors.primary),
+                  style: FilledButton.styleFrom(backgroundColor: RbcColors.accent, foregroundColor: RbcColors.onAccent),
                   icon: const Icon(Icons.tv_rounded),
                   label: Text(cast.detected ? 'টিভি বদলান বা বন্ধ করুন' : 'টিভি বেছে নিন'),
                 ),
                 if (cast.active && !cast.detected)
                   TextButton(
                     onPressed: cast.stop,
-                    child: const Text('টিভিতে দেখানো শেষ', style: TextStyle(color: RbcColors.surface, fontWeight: FontWeight.w800)),
+                    child: const Text('টিভিতে দেখানো শেষ', style: TextStyle(color: RbcColors.onDeep, fontWeight: FontWeight.w800)),
                   ),
               ]),
             ),
@@ -76,7 +77,7 @@ class ScreenCastPage extends StatelessWidget {
                   Padding(
                     padding: EdgeInsets.only(top: i == 0 ? 0 : 12),
                     child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                      CircleAvatar(radius: 14, backgroundColor: RbcColors.accent, child: _text('১২৩'[i], bold: true)),
+                      CircleAvatar(radius: 14, backgroundColor: RbcColors.accent, child: Text('১২৩'[i], style: const TextStyle(fontSize: 15, height: 1.5, fontWeight: FontWeight.w900, color: RbcColors.onAccent))),
                       const SizedBox(width: 12),
                       Expanded(child: _text(step)),
                     ]),
@@ -114,5 +115,5 @@ class ScreenCastPage extends StatelessWidget {
 
   static Widget _text(String s, {double size = 15, bool bold = false, bool light = false, bool center = false}) => Text(s,
       textAlign: center ? TextAlign.center : null,
-      style: TextStyle(fontSize: size, height: 1.5, fontWeight: bold ? FontWeight.w900 : FontWeight.w600, color: light ? RbcColors.surface : RbcColors.primary));
+      style: TextStyle(fontSize: size, height: 1.5, fontWeight: bold ? FontWeight.w900 : FontWeight.w600, color: light ? RbcColors.onDeep : RbcColors.primary));
 }

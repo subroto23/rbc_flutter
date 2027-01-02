@@ -1,3 +1,4 @@
+import 'package:flutter/painting.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:rbc_flutter_professional/features/fund/fund_data.dart';
@@ -14,20 +15,34 @@ class C {
   static const _store = FlutterSecureStorage();
   static const _key = 'web_ui_theme';
 
-  /// বাছাই না করা পর্যন্ত ফোনের সেটিং অনুযায়ী, ওয়েবের মতোই।
+  static bool _picked = false;
+
+  /// অ্যাপ খোলার সময় একবার। বাছাই না করা পর্যন্ত ফোনের সেটিং অনুযায়ী, ওয়েবের মতোই।
   static Future<void> load() async {
     if (_loaded) return;
     _loaded = true;
-    theme.value = WidgetsBinding.instance.platformDispatcher.platformBrightness == Brightness.dark;
+    followPhone();
     try {
       final saved = await _store.read(key: _key);
-      if (saved != null) theme.value = saved == 'dark';
+      if (saved != null && !_picked) {
+        _picked = true;
+        theme.value = saved == 'dark';
+      }
     } catch (_) {}
   }
 
-  static void toggle() {
-    theme.value = !theme.value;
-    _store.write(key: _key, value: theme.value ? 'dark' : 'light').catchError((_) {});
+  /// ফোনের সেটিং বদলালে; নিজে বাছাই করা থাকলে কিছু হয় না
+  static void followPhone() {
+    if (!_picked) theme.value = WidgetsBinding.instance.platformDispatcher.platformBrightness == Brightness.dark;
+  }
+
+  static void toggle() => pick(!theme.value);
+
+  /// পুরো অ্যাপের একটাই বাছাই
+  static void pick(bool night) {
+    _picked = true;
+    theme.value = night;
+    _store.write(key: _key, value: night ? 'dark' : 'light').catchError((_) {});
   }
 
   static Color _c(int light, int night) => Color(0xFF000000 | (dark ? night : light));
@@ -72,6 +87,18 @@ Color tw(String name, int shade, [double a = 1]) {
 }
 
 Color dl(Color light, Color night) => C.dark ? night : light;
+
+/// লাইটের একটি রং; ডার্কে একই আভা রেখে হালকা জমিন গাঢ় হয়, গাঢ় লেখা হালকা হয়।
+Color lit(int value) {
+  final color = Color(value);
+  if (!C.dark) return color;
+  final h = HSLColor.fromColor(color);
+  if (h.lightness > .78) {
+    final tint = h.withSaturation(h.saturation.clamp(0, .7)).withLightness(.55).toColor();
+    return Color.alphaBlend(tint.withValues(alpha: .06 + (1 - h.lightness) * .8), C.surface);
+  }
+  return h.lightness > .6 ? color : h.withLightness(.74).withSaturation(h.saturation.clamp(0, .75)).toColor();
+}
 
 /// text-X-700 dark:text-X-400
 Color tone(String name, [int light = 700, int night = 400]) => dl(tw(name, light), tw(name, night));

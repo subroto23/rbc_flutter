@@ -42,11 +42,11 @@ class CategoryGrid extends StatelessWidget {
                 height: 62,
                 padding: const EdgeInsets.all(10),
                 decoration: BoxDecoration(
-                  color: index.isEven ? RbcColors.primary : RbcColors.accent,
+                  color: index.isEven ? RbcColors.deep : RbcColors.accent,
                   shape: BoxShape.circle,
                   boxShadow: [
                     BoxShadow(
-                      color: RbcColors.primary.withOpacity(.12),
+                      color: RbcColors.deep.withOpacity(.12),
                       blurRadius: 18,
                       offset: const Offset(0, 8),
                     ),
@@ -59,7 +59,7 @@ class CategoryGrid extends StatelessWidget {
                 item.title,
                 textAlign: TextAlign.center,
                 maxLines: 2,
-                style: const TextStyle(
+                style: TextStyle(
                   color: RbcColors.primary,
                   fontSize: 11,
                   fontWeight: FontWeight.w900,

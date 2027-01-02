@@ -113,7 +113,7 @@ final Map<String, dynamic> post;
                       children: [
                       Text(
                       '${post['creatorName'] ?? ''}',
-                      style: const TextStyle(
+                      style: TextStyle(
                       color: RbcColors.primary,
                       fontSize: 16,
                       fontWeight: FontWeight.bold,
@@ -158,7 +158,7 @@ final Map<String, dynamic> post;
                       Text(
                       displayText,
                       textAlign: TextAlign.start,
-                      style: const TextStyle(
+                      style: TextStyle(
                       color: RbcColors.primary,
                       fontSize: 15,
                       height: 1.4,
@@ -397,7 +397,7 @@ final Map<String, dynamic> post;
                       backgroundColor: RbcColors.primary.withOpacity(.05),
                       ),
                       onPressed: busy ? null : () => _comment(context),
-                      icon: const Icon(
+                      icon: Icon(
                       Icons.send_rounded,
                       color: RbcColors.primary,
                       size: 20,

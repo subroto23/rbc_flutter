@@ -349,25 +349,7 @@ class _HubScreenState extends State<HubScreen> {
         _tab = form.key;
       });
 
-  Widget _nav(List<DashTab> views, DashTab on) => box(
-        hs([
-          for (final t in views)
-            ex(Tap(
-              onTap: () => _go(t.key),
-              label: t.label,
-              child: Padding(
-                padding: po(t: 7, b: 6),
-                child: vs([
-                  Center(child: box(Center(child: Ic(t.icon, size: 19, c: t == on ? C.brand : C.muted)), w: 54, h: 29, r: 15, bg: t == on ? C.brandA(.13) : null)),
-                  T(t.short ?? t.label, s: 11.5, lh: 16, w: t == on ? 700 : 500, c: t == on ? C.brand : C.muted, max: 1, align: TextAlign.center),
-                ], gap: 3),
-              ),
-            )),
-        ]),
-        bg: C.surface,
-        border: topLine(),
-        p: po(l: 6, r: 6, b: MediaQuery.paddingOf(context).bottom),
-      );
+  Widget _nav(List<DashTab> views, DashTab on) => BottomTabs([for (final t in views) NavItem(t.key, t.icon, t.short ?? t.label, () => _go(t.key), active: t == on)]);
 
   Widget _plus(List<DashTab> forms, DashTab on) => Positioned(
         right: 16,

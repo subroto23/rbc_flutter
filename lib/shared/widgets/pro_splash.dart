@@ -42,7 +42,7 @@ class _ProSplashScreenState extends State<ProSplashScreen> with SingleTickerProv
       'chandon.jpg',
     ];
     return Scaffold(
-      backgroundColor: RbcColors.primary,
+      backgroundColor: RbcColors.deep,
       body: Center(
         child: Padding(
           padding: const EdgeInsets.all(24),
@@ -81,7 +81,7 @@ class _ProSplashScreenState extends State<ProSplashScreen> with SingleTickerProv
                         alignment: Alignment.center,
                         child: const Text(
                           'RBC',
-                          style: TextStyle(color: RbcColors.primary, fontSize: 26, fontWeight: FontWeight.w900),
+                          style: TextStyle(color: RbcColors.onAccent, fontSize: 26, fontWeight: FontWeight.w900),
                         ),
                       ),
                     ],
@@ -89,13 +89,13 @@ class _ProSplashScreenState extends State<ProSplashScreen> with SingleTickerProv
                 ),
               ),
               const SizedBox(height: 26),
-              const Text('রূপসী বাংলা ক্লাব', style: TextStyle(color: RbcColors.surface, fontSize: 25, fontWeight: FontWeight.w900)),
+              const Text('রূপসী বাংলা ক্লাব', style: TextStyle(color: RbcColors.onDeep, fontSize: 25, fontWeight: FontWeight.w900)),
               const SizedBox(height: 8),
-              Text('সমাজ • সেবা • শিক্ষা • স্বাস্থ্য • উন্নয়ন', textAlign: TextAlign.center, style: TextStyle(color: RbcColors.surface.withOpacity(.78), fontWeight: FontWeight.w800)),
+              Text('সমাজ • সেবা • শিক্ষা • স্বাস্থ্য • উন্নয়ন', textAlign: TextAlign.center, style: TextStyle(color: RbcColors.onDeep.withOpacity(.78), fontWeight: FontWeight.w800)),
               const SizedBox(height: 20),
               const SizedBox(
                 width: 170,
-                child: LinearProgressIndicator(color: RbcColors.accent, backgroundColor: RbcColors.surface),
+                child: LinearProgressIndicator(color: RbcColors.accent, backgroundColor: RbcColors.onDeep),
               ),
             ],
           ),

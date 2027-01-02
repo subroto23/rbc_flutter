@@ -86,7 +86,7 @@ class AppActionService {
     if (!context.mounted) return;
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
-        backgroundColor: RbcColors.primary,
+        backgroundColor: RbcColors.deep,
         content: Text(message),
       ),
     );

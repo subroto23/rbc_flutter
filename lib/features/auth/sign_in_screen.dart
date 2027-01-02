@@ -20,7 +20,7 @@ class SignInScreen extends StatelessWidget {
         fit: StackFit.expand,
         children: [
           Image.asset('assets/images/background/login-background.png', fit: BoxFit.cover),
-          Container(color: RbcColors.primary.withOpacity(.50)),
+          Container(color: RbcColors.deep.withOpacity(.50)),
           SafeArea(
             // ছোট ফোনেও সব বোতাম পাওয়া যায়: না আঁটলে স্ক্রল হয়
             child: CustomScrollView(slivers: [
@@ -34,12 +34,12 @@ class SignInScreen extends StatelessWidget {
                       Container(
                         padding: const EdgeInsets.all(22),
                         decoration: BoxDecoration(
-                          color: RbcColors.surface.withOpacity(.96),
+                          color: RbcColors.card.withOpacity(.96),
                           borderRadius: BorderRadius.circular(34),
                           border: Border.all(color: RbcColors.accent, width: 1.2),
                           boxShadow: [
                             BoxShadow(
-                              color: RbcColors.primary.withOpacity(.26),
+                              color: RbcColors.deep.withOpacity(.26),
                               blurRadius: 32,
                               offset: const Offset(0, 16),
                             ),
@@ -50,13 +50,13 @@ class SignInScreen extends StatelessWidget {
                             Container(
                               width: 82,
                               height: 82,
-                              decoration: const BoxDecoration(color: RbcColors.primary, shape: BoxShape.circle),
+                              decoration: BoxDecoration(color: RbcColors.deep, shape: BoxShape.circle),
                               alignment: Alignment.center,
                               child: const Text('RBC',
                                   style: TextStyle(color: RbcColors.accent, fontWeight: FontWeight.w900, fontSize: 23)),
                             ),
                             const SizedBox(height: 18),
-                            const Text(
+                            Text(
                               'রূপসী বাংলা ক্লাব',
                               textAlign: TextAlign.center,
                               style: TextStyle(color: RbcColors.primary, fontWeight: FontWeight.w900, fontSize: 27),
@@ -95,7 +95,7 @@ class SignInScreen extends StatelessWidget {
                                                 width: 18,
                                                 height: 18,
                                                 child:
-                                                    CircularProgressIndicator(strokeWidth: 2, color: RbcColors.surface),
+                                                    CircularProgressIndicator(strokeWidth: 2, color: RbcColors.onDeep),
                                               )
                                             : const Icon(Icons.login_rounded),
                                         label: Text(auth.isBusy ? 'অপেক্ষা করুন...' : 'Google দিয়ে লগইন করুন'),
@@ -134,9 +134,9 @@ class SignInScreen extends StatelessWidget {
                       ),
                       const Spacer(),
                       Text('© Created By Subroto Das',
-                          style: TextStyle(color: RbcColors.surface.withOpacity(.88), fontWeight: FontWeight.w700)),
+                          style: TextStyle(color: RbcColors.onDeep.withOpacity(.88), fontWeight: FontWeight.w700)),
                       const SizedBox(height: 4),
-                      AppVersionText(color: RbcColors.surface.withOpacity(.88)),
+                      AppVersionText(color: RbcColors.onDeep.withOpacity(.88)),
                     ],
                   ),
                 ),

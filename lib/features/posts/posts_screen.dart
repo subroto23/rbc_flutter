@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:rbc_flutter_professional/features/shell/app_menu.dart';
 import 'package:rbc_flutter_professional/core/services/api_client.dart';
 import 'package:rbc_flutter_professional/features/posts/post_api.dart';
 import 'package:rbc_flutter_professional/features/posts/post_card.dart';
@@ -26,7 +27,7 @@ class _PostsScreenState extends State<PostsScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('পোস্ট সমূহ')),
+      appBar: AppBar(title: const Text('পোস্ট সমূহ'), actions: const [MenuButton()]),
       body: FutureBuilder<List<dynamic>>(
         future: future,
         builder: (context, snapshot) {

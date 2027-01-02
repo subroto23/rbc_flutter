@@ -13,6 +13,7 @@ import 'package:rbc_flutter_professional/firebase_options.dart';
 import 'package:timezone/data/latest.dart' as tz;
 import 'package:provider/provider.dart';
 import 'package:rbc_flutter_professional/providers/village_provider.dart';
+import 'package:rbc_flutter_professional/ui/colors.dart';
 
 Future<void> main() async {
   SteadyBinding.ensureInitialized();
@@ -23,6 +24,7 @@ Future<void> main() async {
   await _step('time zones', () async => tz.initializeTimeZones());
   await _step('roots', Steady.trustNewRoots);
   await _step('images', ApiCache.dropOldImages);
+  await _step('theme', C.load);
   await _step('server address', ServerAddress.instance.load);
 
   runApp(

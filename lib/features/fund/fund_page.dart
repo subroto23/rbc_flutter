@@ -20,6 +20,7 @@ import 'package:rbc_flutter_professional/features/fund/questions.dart';
 import 'package:rbc_flutter_professional/features/fund/report_tab.dart';
 import 'package:rbc_flutter_professional/features/fund/shell.dart';
 import 'package:rbc_flutter_professional/features/fund/team_panel.dart';
+import 'package:rbc_flutter_professional/features/shell/app_menu.dart';
 import 'package:rbc_flutter_professional/shared/widgets/pull_refresh.dart';
 
 const _tabs = [
@@ -65,7 +66,7 @@ class _FundBodyState extends State<_FundBody> with WidgetsBindingObserver {
   late String _tab = _tabs.any((t) => t.$1 == widget.tab) ? widget.tab : 'home';
   late J? _raw = _cache[_cacheKey];
   Object? _error;
-  bool _busy = false, _more = false;
+  bool _busy = false;
   (J?, J?)? _sheet; // (entry, preset)
   J? _detail;
   (J?,)? _ask;
@@ -152,6 +153,8 @@ class _FundBodyState extends State<_FundBody> with WidgetsBindingObserver {
     }
   }
 
+  void _plainMenu() => openAppMenu(context, logout: false);
+
   void _leave() {
     final nav = Navigator.of(context);
     nav.canPop() ? nav.pop() : nav.pushReplacement(MaterialPageRoute<void>(builder: (_) => const FundListPage()));
@@ -190,6 +193,12 @@ class _FundBodyState extends State<_FundBody> with WidgetsBindingObserver {
     final title = str(event['title']);
     final home = _tab == 'home';
     final media = MediaQuery.of(context);
+    void menu() => openAppMenu(context, logout: false, here: [
+          ('এই তহবিল', [
+            for (final (key, label, icon) in tabs) NavItem(key, icon, label, () => _go(key), active: _tab == key, badge: badges[key] ?? 0),
+            NavItem('all', 'wallet', 'সব তহবিল', _leave),
+          ]),
+        ]);
 
     return BackLayer(
       open: !home,
@@ -202,8 +211,8 @@ class _FundBodyState extends State<_FundBody> with WidgetsBindingObserver {
                 title: home ? title : tabs.firstWhere((t) => t.$1 == _tab).$2,
                 subtitle: home ? '$roleText · হালনাগাদ ${dateBn(data['at'], Df.hms)}' : title,
                 onBack: _leave,
-                onMenu: () => setState(() => _more = true),
-                right: [IconBtn(onTap: _refresh, icon: 'undo', iconSize: 19, size: 40, label: 'নতুন করে আনুন')],
+                menu: false,
+                right: [BarBtn(Icons.refresh_rounded, 'নতুন করে আনুন', _refresh)],
               ),
               box(
                 hScroll([
@@ -254,7 +263,7 @@ class _FundBodyState extends State<_FundBody> with WidgetsBindingObserver {
                 BottomTabs([
                   for (final (key, label, icon) in tabs)
                     if (_bottom.contains(key)) NavItem(key, icon, key == 'home' ? 'হোম' : label, () => _go(key), active: _tab == key),
-                  NavItem('menu', 'menu', 'মেনু', () => setState(() => _more = true), active: !_bottom.contains(_tab), badge: (scope.manager ? pending : 0) + questions),
+                  NavItem('menu', 'menu', 'মেনু', menu, active: !_bottom.contains(_tab), badge: (scope.manager ? pending : 0) + questions),
                 ]),
             ],
           ),
@@ -284,15 +293,6 @@ class _FundBodyState extends State<_FundBody> with WidgetsBindingObserver {
                 child: box(const Center(child: Ic('plus', size: 26, c: Colors.white)), w: 56, h: 56, r: 16, bg: C.solid, shadow: shadowLg),
               ),
             ),
-          SideDrawer(
-            open: _more,
-            onClose: () => setState(() => _more = false),
-            heading: title,
-            sections: [
-              ('এই তহবিল', [for (final (key, label, icon) in tabs) NavItem(key, icon, label, () => _go(key), active: _tab == key, badge: badges[key] ?? 0)]),
-              (null, [NavItem('all', 'wallet', 'সব তহবিল', _leave)]),
-            ],
-          ),
           if (_detail != null)
             EntryDetail(
               key: ValueKey(_detail!['_id']),
@@ -369,7 +369,7 @@ class _FundBodyState extends State<_FundBody> with WidgetsBindingObserver {
 
   Widget _loading() => Column(
         children: [
-          TopBar(title: 'তহবিল', subtitle: 'খোলা হচ্ছে…', onBack: _leave),
+          TopBar(title: 'তহবিল', subtitle: 'খোলা হচ্ছে…', onBack: _leave, onMenu: _plainMenu),
           Padding(padding: pa(12), child: vs([const Skel(h: 224, a: .6), const Skel(h: 192), const Skel(h: 192)], gap: 16)),
         ],
       );
@@ -378,7 +378,7 @@ class _FundBodyState extends State<_FundBody> with WidgetsBindingObserver {
     final status = error is DioException ? error.response?.statusCode : null;
     return Column(
       children: [
-        TopBar(title: 'তহবিল', onBack: _leave),
+        TopBar(title: 'তহবিল', onBack: _leave, onMenu: _plainMenu),
         Padding(
           padding: pd(16, 64),
           child: vs([

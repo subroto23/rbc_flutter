@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:rbc_flutter_professional/features/shell/app_menu.dart';
 import 'package:rbc_flutter_professional/core/services/api_client.dart';
 import 'package:rbc_flutter_professional/core/theme/app_colors.dart';
 import 'package:rbc_flutter_professional/features/calculation/calculation_api.dart';
@@ -99,8 +100,8 @@ class _PujaPronamiScreenState extends State<PujaPronamiScreen> {
                       textAlign: TextAlign.center,
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(
-                        color: RbcColors.primary,
+                      style: TextStyle(
+                        color: RbcColors.onAccent,
                         fontWeight: FontWeight.w900,
                         fontSize: 16,
                         height: 1.35,
@@ -163,14 +164,13 @@ class _PujaPronamiScreenState extends State<PujaPronamiScreen> {
     if (embed) return body;
 
     return Scaffold(
-      backgroundColor: const Color(0xffF5F7FA),
+      backgroundColor: RbcColors.page,
       appBar: AppBar(
         leading: IconButton(
-          icon: const Icon(Icons.arrow_back_ios_new_rounded),
+          icon: const Icon(Icons.arrow_back_rounded),
           onPressed: () => Navigator.of(context).maybePop(),
         ),
-        title: const Text('পূজার প্রণামী'),
-      ),
+        title: const Text('পূজার প্রণামী'), actions: const [MenuButton()]),
       body: body,
     );
   }

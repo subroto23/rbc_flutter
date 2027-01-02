@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:rbc_flutter_professional/ui/colors.dart';
 import 'package:rbc_flutter_professional/features/panjika/day.dart';
 import 'package:rbc_flutter_professional/features/panjika/kit.dart';
 
@@ -77,8 +78,8 @@ class _FeedState extends State<Feed> {
 
   Widget _list(List<Item> items) => box(
         vs([for (final (i, x) in items.indexed) EventRow(x, key: x.day.key == _nextDay ? _nextKey : null, next: x.day.key == _nextDay, line: i > 0)]),
-        bg: Colors.white,
-        bd: const Color(0xFFE9E3DC),
+        bg: P.card,
+        bd: lit(0xFFE9E3DC),
         r: 14,
         clip: true,
       );

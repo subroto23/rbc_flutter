@@ -28,7 +28,7 @@ void main() {
   }
 
   Future<void> privatePage(WidgetTester tester) => tester.pumpWidget(MaterialApp(
-        theme: AppTheme.light,
+        theme: AppTheme.now,
         home: const TvPrivate(child: Scaffold(body: Column(children: [Text('NID ১২৩'), TextField()]))),
       ));
 
@@ -90,17 +90,17 @@ void main() {
       addTearDown(tester.view.reset);
       mock(tester);
       opens = false;
-      await tester.pumpWidget(MaterialApp(theme: AppTheme.light, home: const ScreenCastPage()));
+      await tester.pumpWidget(MaterialApp(theme: AppTheme.now, home: const ScreenCastPage()));
       await tester.tap(find.text('টিভি বেছে নিন'));
       await tester.pumpAndSettle();
       expect(find.textContaining('পাওয়া যায়নি'), findsOneWidget);
       expect(cast.active, isFalse);
-      await tester.pumpWidget(MaterialApp(theme: AppTheme.light, home: const TvPrivate(child: SizedBox())));
+      await tester.pumpWidget(MaterialApp(theme: AppTheme.now, home: const TvPrivate(child: SizedBox())));
       await phoneSays(tester, true);
       expect(tester.takeException(), isNull);
       // ড্যাশবোর্ডের ট্যাবের মতো ছোট জায়গায়
       await tester.pumpWidget(MaterialApp(
-        theme: AppTheme.light,
+        theme: AppTheme.now,
         home: const Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [SizedBox(height: 120), Expanded(child: TvPrivate(compact: true, child: Text('ভেতর')))]),
       ));
       expect(find.text('ভেতর'), findsNothing);

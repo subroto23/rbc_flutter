@@ -1,3 +1,6 @@
+import 'package:rbc_flutter_professional/features/shell/app_menu.dart';
+import 'package:rbc_flutter_professional/ui/colors.dart';
+import 'package:rbc_flutter_professional/core/theme/app_colors.dart';
 // import 'package:flutter/material.dart';
 // import 'package:rbc_flutter_professional/core/services/api_client.dart';
 // import 'package:rbc_flutter_professional/core/utils/date_formatter.dart';
@@ -54,11 +57,10 @@
   @override
   Widget build(BuildContext context) {
   return Scaffold(
-  backgroundColor: Colors.grey[100],
+  backgroundColor: RbcColors.page,
   appBar: AppBar(
   title: const Text('উৎসব সমূহ'),
-  elevation: 0,
-  ),
+  elevation: 0, actions: const [MenuButton()]),
   body: FutureBuilder<List<dynamic>>(
     future: FestivalApi(ApiClient.instance).events(),
     builder: (context, snapshot) {
@@ -128,7 +130,7 @@
     subtitle,
     maxLines: 2,
     overflow: TextOverflow.ellipsis,
-    style: TextStyle(color: Colors.grey[600]),
+    style: TextStyle(color: C.muted),
     ),
     ),
 

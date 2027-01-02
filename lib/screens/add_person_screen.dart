@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:rbc_flutter_professional/features/shell/app_menu.dart';
 import 'package:provider/provider.dart';
 
 import '../models/person_model.dart';
@@ -124,7 +125,7 @@ final authController = context.read<AuthController>();
     final List<Person> mothers = provider.people.where((p) => p.gender == 'Female').toList();
 
     return Scaffold(
-      appBar: AppBar(title: const Text("নতুন সদস্য যুক্ত করুন")),
+      appBar: AppBar(title: const Text("নতুন সদস্য যুক্ত করুন"), actions: const [MenuButton()]),
       body: SingleChildScrollView(
         padding: const EdgeInsets.all(16),
         child: Form(
@@ -232,7 +233,7 @@ final authController = context.read<AuthController>();
                 child: ElevatedButton(
                   onPressed: provider.isLoading ? null : _submitData,
                   style: ElevatedButton.styleFrom(
-                    backgroundColor: RbcColors.primary,
+                    backgroundColor: RbcColors.button,
                     shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
                   ),
                   child: provider.isLoading

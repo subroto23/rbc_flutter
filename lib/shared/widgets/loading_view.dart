@@ -16,7 +16,7 @@ class LoadingView extends StatelessWidget {
         final isSmallHeight = constraints.maxHeight < 120;
 
         if (isSmallHeight || message == null) {
-          return const Center(
+          return Center(
             child: SizedBox(
               width: 26,
               height: 26,
@@ -34,7 +34,7 @@ class LoadingView extends StatelessWidget {
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                const SizedBox(
+                SizedBox(
                   width: 34,
                   height: 34,
                   child: CircularProgressIndicator(
@@ -86,7 +86,7 @@ class EmptyView extends StatelessWidget {
           width: double.infinity,
           padding: const EdgeInsets.fromLTRB(22, 28, 22, 24),
           decoration: BoxDecoration(
-            color: Colors.white,
+            color: RbcColors.sheet,
             borderRadius: BorderRadius.circular(28),
             border: Border.all(
               color: RbcColors.primary.withOpacity(.06),
@@ -102,16 +102,15 @@ class EmptyView extends StatelessWidget {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Image.asset(
-                imagePath,
-                height: 120,
-                fit: BoxFit.contain,
+              ClipRRect(
+                borderRadius: BorderRadius.circular(22),
+                child: Image.asset(imagePath, height: 120, fit: BoxFit.contain),
               ),
               const SizedBox(height: 16),
               Text(
                 title,
                 textAlign: TextAlign.center,
-                style: const TextStyle(
+                style: TextStyle(
                   color: RbcColors.primary,
                   fontWeight: FontWeight.w900,
                   fontSize: 18,
@@ -135,7 +134,7 @@ class EmptyView extends StatelessWidget {
                   height: 48,
                   child: FilledButton.icon(
                     style: FilledButton.styleFrom(
-                      backgroundColor: RbcColors.primary,
+                      backgroundColor: RbcColors.button,
                       foregroundColor: Colors.white,
                       padding: const EdgeInsets.symmetric(horizontal: 18),
                       shape: RoundedRectangleBorder(

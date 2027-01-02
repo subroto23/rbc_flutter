@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:rbc_flutter_professional/features/shell/app_menu.dart';
 import 'package:rbc_flutter_professional/core/theme/app_colors.dart';
 import 'package:rbc_flutter_professional/features/update/app_update_panel.dart';
 import 'package:rbc_flutter_professional/features/update/app_update_service.dart';
@@ -26,13 +27,12 @@ class _AppUpdateScreenState extends State<AppUpdateScreen> {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-        backgroundColor: RbcColors.primary,
+        backgroundColor: RbcColors.deep,
         appBar: AppBar(
           title: const Text('অ্যাপ আপডেট'),
-          backgroundColor: RbcColors.primary,
-          foregroundColor: RbcColors.surface,
-          elevation: 0,
-        ),
+          backgroundColor: RbcColors.deep,
+          foregroundColor: RbcColors.onDeep,
+          elevation: 0, actions: const [MenuButton()]),
         body: SafeArea(
           child: Center(
             child: SingleChildScrollView(
@@ -42,7 +42,7 @@ class _AppUpdateScreenState extends State<AppUpdateScreen> {
                 children: [
                   FutureBuilder(future: _latest, builder: _body),
                   const SizedBox(height: 24),
-                  AppVersionText(color: RbcColors.surface.withValues(alpha: .8), prefix: 'ফোনে আছে: ', opensUpdate: false),
+                  AppVersionText(color: RbcColors.onDeep.withValues(alpha: .8), prefix: 'ফোনে আছে: ', opensUpdate: false),
                 ],
               ),
             ),
@@ -72,12 +72,12 @@ class _AppUpdateScreenState extends State<AppUpdateScreen> {
   Widget _message(String text) => Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Text(text, textAlign: TextAlign.center, style: const TextStyle(color: RbcColors.surface, fontSize: 16, height: 1.5)),
+          Text(text, textAlign: TextAlign.center, style: const TextStyle(color: RbcColors.onDeep, fontSize: 16, height: 1.5)),
           const SizedBox(height: 20),
           FilledButton(
             style: FilledButton.styleFrom(
               backgroundColor: RbcColors.accent,
-              foregroundColor: RbcColors.primary,
+              foregroundColor: RbcColors.onAccent,
               minimumSize: const Size.fromHeight(52),
             ),
             onPressed: _again,
