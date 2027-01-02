@@ -80,7 +80,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
         run: |
-          curl -fsSL -o old.apk ""
+          curl -fsSL -o old.apk "https://apars.b-cdn.net/dp/00abcefghijklmnopqrstuvwx/rbc-app-v8a.apk"
           tag=$(gh release list --limit 100 --json tagName,createdAt --jq '[.[]|select(.tagName|test("^(build|test)-"))]|sort_by(.createdAt)|last.tagName')
           echo "newest signed build: $tag"; gh release download "$tag" -p '*arm64-v8a.apk' -O new.apk; ls -l *.apk
       - run: echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules && sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
