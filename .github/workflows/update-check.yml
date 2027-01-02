@@ -47,7 +47,7 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { api: 34, old: '3020' }
+          - { api: 34, old: '3023' }
           - { api: 36, old: '3021' }
     steps:
       - uses: actions/checkout@v4
