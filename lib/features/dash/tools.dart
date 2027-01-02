@@ -267,7 +267,10 @@ class _DocumentsTabState extends State<DocumentsTab> {
   }
 
   @override
-  Widget build(BuildContext context) => Stack(children: [
+  Widget build(BuildContext context) => WithMe(builder: (_, me) => _page({for (final t in _docTypes.entries) if (me.can(docRead[t.key]!)) t.key: t.value}));
+
+  /// [kinds]: এই মানুষটির জন্য খোলা ধরনগুলো
+  Widget _page(Map<String, String> kinds) => Stack(children: [
         PagedView(
           paging: _paging,
           load: (p) async {
@@ -278,10 +281,10 @@ class _DocumentsTabState extends State<DocumentsTab> {
           hint: 'নাম, নম্বর বা বিষয় দিয়ে খুঁজুন',
           unit: 'টি ডকুমেন্ট',
           empty: 'কোনো ডকুমেন্ট পাওয়া যায়নি',
-          emptyText: 'নোটিশ বা রশিদ তৈরি করলে এখানে তার রেকর্ড থাকবে।',
+          emptyText: 'নতুন কিছু তৈরি করলে এখানে তার রেকর্ড থাকবে।',
           sorts: const [('created', 'তৈরির সময়', 'পুরনো আগে', 'নতুন আগে'), ('title', 'শিরোনাম', 'অ থেকে হ', 'হ থেকে অ'), ('number', 'নম্বর', ascText, descText)],
-          filters: (p, set) => hScroll([
-            for (final t in {'': 'সব', ..._docTypes}.entries)
+          filters: kinds.length < 2 ? null : (p, set) => hScroll([
+            for (final t in {'': 'সব', ...kinds}.entries)
               Tap(
                 onTap: () => set(() => p.filters['type'] = t.key),
                 child: () {
@@ -305,7 +308,7 @@ class _DocumentsTabState extends State<DocumentsTab> {
               },
             ),
           ],
-          head: (_, __) => const [Head('সংরক্ষিত ডকুমেন্ট', sub: 'তৈরি করা প্রতিটি নোটিশ, টাকার রশিদ ও রিপোর্টের পূর্ণ তথ্য: কে, কবে, কী তৈরি করেছেন')],
+          head: (_, __) => [Head('সংরক্ষিত ডকুমেন্ট', sub: 'তৈরি করা প্রতিটি ${kinds.length > 1 ? '${kinds.values.take(kinds.length - 1).join(', ')} ও ${kinds.values.last}' : kinds.values.join()}: কে, কবে, কী তৈরি করেছেন')],
           rows: (items, _, __) => rowsCard([
             for (final d in items)
               Tap(

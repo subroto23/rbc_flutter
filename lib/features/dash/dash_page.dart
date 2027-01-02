@@ -244,7 +244,7 @@ class _DashHomeState extends State<DashHome> {
     final hits = [
       for (final h in hubs)
         if (h.open(me)) ...[
-          if ('${h.label} ${h.hint}'.toLowerCase().contains(q)) (h, null),
+          if ('${h.label} ${h.roles == null || h.roles!.contains(me.role) ? h.hint : ''}'.toLowerCase().contains(q)) (h, null),
           for (final t in h.tabsFor(me))
             if ('${t.label} ${t.short ?? ''}'.toLowerCase().contains(q)) (h, t),
         ],
