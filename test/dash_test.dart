@@ -48,6 +48,15 @@ void main() {
     final finance = findHub('finance')!.$1;
     expect([for (final t in finance.tabsFor(_me('rbc'))) t.key], ['earns', 'spends']);
     expect([for (final t in finance.tabsFor(_me('admin'))) t.key], contains('add-earn'));
+
+    // নোটিশের অনুমতি পেলে শুধু নোটিশ: রশিদ আলাদা অনুমতি, কিছু না পেলে বিভাগটিই নেই
+    final tools = findHub('tools')!.$1;
+    List<String> tabs(String role, [List<String> perms = const []]) => [for (final t in tools.tabsFor(_me(role, perms))) t.key];
+    expect(tools.open(_me('user')), isFalse);
+    expect(tabs('user', ['documents:create']), ['notice']);
+    expect(tabs('user', ['documents:read', 'documents:create']), ['notice', 'history']);
+    expect(tabs('user', ['receipts:create']), ['payslip']);
+    expect(tabs('admin'), ['notice', 'payslip', 'history', 'links']);
   });
 
   test('প্যাডের পাতা ভাগ: কোনো সারি বাদ বা দুবার নয়', () {

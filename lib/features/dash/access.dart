@@ -30,8 +30,11 @@ class Me {
   bool can(String perm, [List<String> roles = _admin]) => roles.contains(role) || perms.contains(perm);
 }
 
+/// সংরক্ষিত ডকুমেন্টের ধরন ও কোনটি দেখতে কোন অনুমতি লাগে (সার্ভারও একই নিয়ম মানে)
+const docRead = {'notice': 'documents:read', 'payslip': 'receipts:read', 'report': 'reports:read'};
+
 class DashTab {
-  const DashTab(this.key, this.label, this.icon, this.roles, {this.perm, this.short, this.form = false});
+  const DashTab(this.key, this.label, this.icon, this.roles, {this.perm, this.perms = const [], this.short, this.form = false});
 
   final String key, label, icon;
 
@@ -43,7 +46,10 @@ class DashTab {
   final List<String> roles;
   final String? perm;
 
-  bool open(Me me) => roles.contains(me.role) || perm != null && me.perms.contains(perm);
+  /// এর যেকোনো একটি থাকলেও খোলে
+  final List<String> perms;
+
+  bool open(Me me) => roles.contains(me.role) || perm != null && me.perms.contains(perm) || perms.any(me.perms.contains);
 }
 
 class Hub {
@@ -103,8 +109,8 @@ const hubs = <Hub>[
   ], also: [('manageusers', 'users'), ('village-people', 'villagers'), ('send-email', 'messages')]),
   Hub('/dashboard/tools', 'অন্যান্য টুলস', 'pen', hint: 'নোটিশ, টাকার রশিদ, সংরক্ষিত ডকুমেন্ট', roles: _admin, tabs: [
     DashTab('notice', 'নোটিশ ও প্যাড', 'pen', _admin, perm: 'documents:create', short: 'নোটিশ'),
-    DashTab('payslip', 'টাকার রশিদ', 'wallet', _admin, perm: 'documents:create', short: 'রশিদ'),
-    DashTab('history', 'সংরক্ষিত ডকুমেন্ট', 'history', _admin, perm: 'documents:read', short: 'ডকুমেন্ট'),
+    DashTab('payslip', 'টাকার রশিদ', 'wallet', _admin, perm: 'receipts:create', short: 'রশিদ'),
+    DashTab('history', 'সংরক্ষিত ডকুমেন্ট', 'history', _admin, perms: ['documents:read', 'receipts:read', 'reports:read'], short: 'ডকুমেন্ট'),
     DashTab('links', 'পুরনো টুলস', 'link', _admin, perm: 'links:read', short: 'পুরনো'),
   ], also: [('others-url', 'links')]),
   Hub('/dashboard/activity', 'কার্যক্রমের ইতিহাস', 'history', hint: 'কে কখন কী করেছে, আর্থিক সব পরিবর্তন', roles: _admin, tabs: [
